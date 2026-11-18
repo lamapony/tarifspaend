@@ -7,8 +7,8 @@ import { dateDa } from "@/lib/format";
 export function Wordmark() {
   // Approved mark (four bars: lavlast, højlast, spidslast, højlast) next to live text; the text carries the name.
   return (
-    <span className="inline-flex items-center gap-2 text-[20px] font-semibold tracking-tight text-foreground">
-      <Mark height={20} />
+    <span className="inline-flex items-baseline gap-2 text-[20px] font-semibold tracking-tight text-foreground">
+      <Mark height={18} />
       Tarifspænd
     </span>
   );
