@@ -1,0 +1,72 @@
+name: Data refresh
+
+# Weekly re-fetch from Energi Data Service. If a household C tariff, an Energinet tariff, elafgift or a validity date
+# changed, the workflow re-runs every check on the new data and opens a PR with the diff. Nothing is deployed.
+# A daily schedule can be switched on later by adding a second cron line, e.g. "40 8 * * *" (after DataHub's morning update).
+on:
+  schedule:
+    - cron: "23 7 * * 1" # Mondays 07:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: cp data/tariffs.json "$RUNNER_TEMP/tariffs.old.json"
+      - run: npm run data
+      - name: Compare with the committed tariffs
+        id: diff
+        run: |
+          set +e
+          node scripts/data-changes.mjs "$RUNNER_TEMP/tariffs.old.json" > "$RUNNER_TEMP/summary.md"
+          code=$?
+          set -e
+          if [ "$code" = "3" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          [ "$code" = "0" ] || exit "$code"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      # A PR opened with GITHUB_TOKEN does not trigger CI, so the full gate runs here, on the new data.
+      - name: Full checks on the new data
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm run data:build
+          npm run data:check
+          npm run lint
+          npm run typecheck
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Open a pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="data-refresh/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
+          title="Update Energi Data Service tariffs ($(date -u +%Y-%m-%d))"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add data
+          git commit -m "$title"
+          git push -u origin "$branch"
+          {
+            echo "Energi Data Service changed these tariff rows (current or upcoming):"
+            echo
+            cat "$RUNNER_TEMP/summary.md"
+            echo
+            echo "All checks passed on the new data in [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+            echo "Before merging: check the 'review' list in data/manifest.json for new C-tariff-like codes, and re-check docs/STATUS.md cross-checks if a verified company changed. No deploy happens from this workflow."
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
