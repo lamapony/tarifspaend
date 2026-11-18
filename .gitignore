@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+.env*
+.orchestra/
+ORCHESTRA_DONE.md
+ORCHESTRA_BLOCKED.md
