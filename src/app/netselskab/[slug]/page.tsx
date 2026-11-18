@@ -45,12 +45,15 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <p className="text-[14px]">
         <Link href="/netselskaber">Alle netselskaber</Link>
       </p>
-      <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}: nettarif time for time</h1>
+      <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
       <p className="mt-2 text-[16px]">
         {me?.status === "ranked" ? (
           <>
-            Nettariffen kl. 18–19 er nr. <span data-figure="rank">{me.rank}</span> af {ranked} netselskaber, hvor nr. 1 er den laveste (
-            <Link href="/netselskaber">se listen</Link>).
+            Nettariffen kl. 18–19 er <span data-figure="peak-now">{published(me.peak)}</span> kr./kWh ekskl. moms:{" "}
+            <Link href="/netselskaber">
+              nr. <span data-figure="rank">{me.rank}</span> af {ranked}
+            </Link>{" "}
+            netselskaber (nr. 1 er lavest).
           </>
         ) : (
           "Selskabet er ikke med i ranglisten; se forklaringen nedenfor."
@@ -65,7 +68,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
           <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
           <p className="mt-1 text-[14px] text-muted">
-            Nettariffen, der gælder nu ({cur.code}, til og med {lastDayDa(cur.validTo)}), plus spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)}.
+            Nettariffen, der gælder nu ({cur.code}, til og med {lastDayDa(cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
+            Energinets tariffer, elafgift og moms.
           </p>
           <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
             {[18, 2].map((h, i) => (
@@ -93,23 +97,24 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
         <div className="mt-4 space-y-6">
-          {cur && <TariffPeriod row={cur} label="Gælder nu" />}
+          {cur && <TariffPeriod row={cur} label="Gælder nu" checked={c.verified} />}
           {upcoming.slice(0, 3).map((r) => (
-            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" />
+            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={false} />
           ))}
         </div>
         {(upcoming.length > 3 || past.length > 0) && (
           <details className="mt-4">
-            <summary className="flex min-h-11 cursor-pointer items-center text-[16px] text-accent">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true">▸</span>
               Flere perioder ({upcoming.length > 3 ? `${upcoming.length - 3} kommende, ` : ""}
               {past.length} tidligere)
             </summary>
             <div className="mt-2 space-y-6">
               {upcoming.slice(3).map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={false} />
               ))}
               {past.map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={false} />
               ))}
             </div>
           </details>

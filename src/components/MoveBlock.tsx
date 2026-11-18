@@ -85,7 +85,8 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
           </p>
           {year && year.weeks > 0 && (
             <p className="mt-1 text-[20px] font-semibold" data-testid="year">
-              ca. {wholeKr(year.total)} {year.weeks === 52 ? "om året" : `over de næste ${year.weeks} uger`}{" "}
+              ca. {wholeKr(year.total)} {year.weeks === 52 ? "om året" : `over de næste ${year.weeks} uger`}
+              {year.weeks < 52 && year.lastDate ? <span className="text-[16px] font-normal"> (tarifferne er offentliggjort til {dateDa(year.lastDate)})</span> : null}{" "}
               <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
             </p>
           )}
@@ -95,8 +96,7 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
           <p className="mt-3 text-[12px] leading-relaxed text-muted">
             {year && year.weeks > 0 && (
               <>
-                Uge for uge med den nettarif, der er offentliggjort for den uge
-                {year.weeks < 52 && year.lastDate ? `. Tarifferne er kun offentliggjort til og med ugen fra ${dateDa(year.lastDate)}; senere uger er ikke regnet med` : ""}.{" "}
+                Regnet uge for uge med den nettarif, der er offentliggjort for hver uge; uger uden offentliggjort tarif er ikke med.{" "}
               </>
             )}
             {preset.kwhSource}{" "}

@@ -12,7 +12,7 @@ export function CompanyFlags({ company, compact = false }: { company: Company; c
     <div className={`mt-2 space-y-2 ${compact ? "text-[12px]" : "text-[14px]"}`}>
       {company.verified && company.crosscheck?.url ? (
         <p className="text-muted" data-testid="verified">
-          Krydstjekket mod{" "}
+          Gældende periode krydstjekket mod{" "}
           <a href={company.crosscheck.url} target="_blank" rel="noopener noreferrer">
             selskabets eget prisblad
           </a>{" "}

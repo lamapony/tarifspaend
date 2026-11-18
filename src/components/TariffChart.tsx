@@ -10,7 +10,7 @@ export const SERIES = [
   { key: "spot", label: "Spotpris, gennemsnit", color: "var(--s-spot)" },
   { key: "energinet", label: "Energinet", color: "var(--s-energinet)" },
   { key: "elafgift", label: "Elafgift", color: "var(--s-elafgift)" },
-  { key: "moms", label: "Moms", color: "var(--s-moms)" },
+  { key: "moms", label: "Moms (25 %)", color: "var(--s-moms)" },
 ] as const;
 type Key = (typeof SERIES)[number]["key"];
 
@@ -99,7 +99,7 @@ export function TariffChart({
         </div>
       </div>
 
-      <div className="mx-auto mt-4 max-w-[28rem] border-t border-border pt-4" aria-live="polite">
+      <div className="mt-6 max-w-[30rem] border-t border-border pt-4" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -123,7 +123,11 @@ export function TariffChart({
             ›
           </button>
         </div>
-        <ul className="mt-3 space-y-1 text-[14px]" aria-label="Fordeling af prisen">
+        <p className="mt-3 flex justify-between text-[12px] text-muted" aria-hidden="true">
+          <span>Del af prisen</span>
+          <span>kr./kWh ekskl. moms</span>
+        </p>
+        <ul className="mt-1 space-y-1 text-[14px]" aria-label="Fordeling af prisen, kr. pr. kWh ekskl. moms">
           {SERIES.map((s) => {
             const v = sel[s.key as Key];
             return (
@@ -151,13 +155,14 @@ export function TariffChart({
         {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
           <p className="mt-2 text-[12px] text-muted">
             Spotprisen er et gennemsnit over {spot[hour].days} dage for denne time; laveste dag {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste{" "}
-            {fixed((spot[hour].max as number) / 1000, 3)} kr. (ekskl. moms). Det er ikke dagens pris.
+            {fixed((spot[hour].max as number) / 1000, 3)} kr. (ekskl. moms). Det er ikke dagens pris. Elafgiften er nedsat til 0,8 øre/kWh i 2026–2027 (EA-001 i samme
+            prisliste).
           </p>
         )}
       </div>
 
-      <details className="mx-auto mt-2 max-w-[36rem]">
-        <summary className="flex min-h-11 cursor-pointer items-center text-[16px] text-accent">Se alle 24 timer som tabel</summary>
+      <details className="group mt-2">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>Se alle 24 timer som tabel</summary>
         <div className="pb-3">
           <table className="w-full text-right text-[12px] sm:text-[14px]" id={`${idPrefix}-table`}>
             <caption className="sr-only">Pris pr. kWh time for time, kr. inkl. moms og fordelt på dele</caption>

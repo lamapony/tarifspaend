@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("company page: tariff periods, cross-check state, source lines", async ({ page }) => {
   await page.goto("/netselskab/radius-elnet");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Radius Elnet A/S: nettarif time for time");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Radius Elnet A/S");
   await expect(page.getByTestId("verified")).toBeVisible();
   await expect(page.getByText(/Gælder nu: 1\. oktober 2026/)).toBeVisible();
   for (const s of await page.getByTestId("source").all()) await expect(s).toContainText("DatahubPricelist");
