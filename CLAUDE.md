@@ -19,3 +19,9 @@ No third-party requests, no cookies, no analytics.
 - The selected-hour breakdown doubles as the legend; prev/next buttons (44 px) are the tap targets, bars are not.
 - No eyebrow labels in caps, no "→" on links, no middle-dot meta strings, no numbered section markers.
 - Wordmark: "Tarifspænd" set in Plex Sans semibold with a small 4-bar glyph (low, high, peak, high) in the nettarif colour.
+- Critic round 1 (2026-11-18): no cards inside cards; result panels go full-bleed below 640 px; the answer (two
+  figures) comes right after the company name; validity text goes below the chart.
+- Moms is a neutral grey in the chart; nettarif orange is the only warm colour, so the subject stands out.
+- In "flyt forbruget" the per-run saving is the one big figure; the period saving is second; the two costs are one line.
+- Never say "om året" unless all 52 weeks have a published tariff; otherwise "over de næste N uger".
+- Season toggle labels say which row is current ("Vinter (nu)", "Sommer (fra apr. 2027)").

@@ -34,7 +34,7 @@ Flyt forbruget  [Elbil][Opvask][Vask][Varmepumpe]
 | warn | `#8a4b00` on `#fff3df` | `#ffc46b` on `#2e2210` | "not cross-checked", sample banner |
 
 Chart series (one colour per cost component, same on every page; validated with the dataviz validator, light and
-dark pass; light aqua/yellow/magenta are < 3:1 so the legend + table carry identity):
+dark pass for the four hues; aqua/yellow are < 3:1 on white so the readout legend + table carry identity; moms changed to a neutral grey after critic round 1):
 
 | Component | Light | Dark |
 |---|---|---|
@@ -42,7 +42,7 @@ dark pass; light aqua/yellow/magenta are < 3:1 so the legend + table carry ident
 | Spotpris (30-day average) | `#2a78d6` | `#3987e5` |
 | Energinet (transmission + system) | `#1baf7a` | `#199e70` |
 | Elafgift | `#eda100` | `#c98500` |
-| Moms | `#e87ba4` | `#d55181` |
+| Moms (neutral: a tax on everything, not a cost driver) | `#aab4bb` | `#5d6a73` |
 
 ## Type
 IBM Plex Sans (self-hosted by next/font, latin), tabular figures for all numbers. Utility/engineering heritage fits

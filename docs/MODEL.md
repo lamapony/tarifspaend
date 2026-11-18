@@ -47,8 +47,12 @@ are over the daily hour values.
 ### Loads ("flyt forbruget")
 A run uses *kWh* spread evenly over *n* whole clock hours from start *s*: `cost(s) = Σ_{i<n} total_{(s+i) mod 24} × kWh / n`.
 Hours past midnight wrap to 00:00 of the same representative day. The cheapest start minimises `cost(s)`; saving =
-`cost(18) − cost(best)`. Per year = (winter saving + summer saving) × runs per week × 26 weeks, when both season rows exist;
-otherwise the half-year figure for the one season is shown and labelled.
+`cost(18) − cost(best)` for the tariff row on screen.
+
+Longer-term figure (`yearlySaving`): for each of the next 52 weeks (week *k* starts at asOf + 7k) the row in force on that
+day gives that week's per-run saving × runs per week. Weeks with no published tariff are left out, never estimated; the
+screen says "om året" only when all 52 weeks are covered, otherwise "over de næste N uger" and the last covered week. The
+spot snapshot is the same for every week (stated on screen).
 
 ## Hand-computed cases (unit tests)
 
@@ -58,6 +62,11 @@ net = 1 + 0.955573 + 0.115 + 0.008 = 2.078573; moms = 0.51964325; total = 2.5982
 
 **Case B, a load.** Profile 1 kr. at 00–06, 2 kr. at 06–17 and 21–24, 4 kr. at 17–21. A 10 kWh run over 2 hours:
 start 18 → 5 × 4 + 5 × 4 = 40 kr.; start 23 → 5 × 2 + 5 × 1 = 15 kr.; cheapest start 00 → 10 kr.; saving 30 kr.
+
+**Case D, 52-week saving** (`yearlySaving` test). Rows 2026-10-01..2027-01-01 (peak 1.0, night 0.2) and
+2027-01-01..2027-04-01 (peak 1.8, night 0.2), zero spot and zero charges, 1 kWh over 1 hour, once a week, asOf 2026-11-18:
+per-run savings 0.8 × 1.25 = 1.0 and 1.6 × 1.25 = 2.0; weeks from 2026-11-18 to 2026-12-30 (7) on the first row and
+2027-01-06 to 2027-03-31 (13) on the second; total 7 × 1.0 + 13 × 2.0 = 33.0 kr. over 20 weeks; publication stops after that.
 
 **Case C, committed data, Radius Elnet on 2026-11-18** (asserted against the formula in `cost.test.ts`; the audit e2e
 checks the rendered nettarif equals the price list):
