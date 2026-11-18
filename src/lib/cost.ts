@@ -1,0 +1,130 @@
+// The cost model. Pure functions, no I/O. Documented with hand-computed cases in docs/MODEL.md.
+//
+// Price of one kWh in clock hour h (kr./kWh incl. moms):
+//   (spot_h + nettarif_h + transmission + system + elafgift) × (1 + moms)
+// spot_h is the snapshot average day-ahead price for the company's zone (DKK/MWh ÷ 1000).
+// The supplier's own markup and subscriptions are NOT included.
+import { currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
+import { MOMS } from "./constants";
+import type { AppData, Company, HourStat, PriceRow } from "./types";
+
+export type Components = {
+  spot: number | null;
+  grid: number | null;
+  energinet: number | null; // transmission + system
+  elafgift: number | null;
+  moms: number | null;
+  total: number | null;
+};
+
+export type Charges = { transmission: number | null; system: number | null; elafgift: number | null };
+
+const sum = (xs: (number | null)[]) => (xs.some((x) => x === null) ? null : (xs as number[]).reduce((a, b) => a + b, 0));
+
+/** One hour's price split into components. Any missing input makes the total missing (never 0). */
+export function hourComponents(spotDkkPerMWh: number | null, grid: number | null, c: Charges, moms = MOMS): Components {
+  const spot = spotDkkPerMWh === null ? null : spotDkkPerMWh / 1000;
+  const energinet = sum([c.transmission, c.system]);
+  const net = sum([spot, grid, energinet, c.elafgift]);
+  return {
+    spot,
+    grid,
+    energinet,
+    elafgift: c.elafgift,
+    moms: net === null ? null : net * moms,
+    total: net === null ? null : net * (1 + moms),
+  };
+}
+
+/** Energinet's flat charges in force on `date` (each row is a flat P1D price in Price1). */
+export function chargesOn(energinet: AppData["energinet"], date: string): Charges {
+  const flat = (rows: PriceRow[]) => {
+    const r = currentRow(rows, date);
+    return r ? hourlyPrices(r.prices)[0] : null;
+  };
+  return { transmission: flat(energinet.transmission), system: flat(energinet.system), elafgift: flat(energinet.elafgift) };
+}
+
+/** 24 hours of components for one tariff row. Energinet charges are taken on the row's own start date (or `asOf` if later). */
+export function dayProfile(row: PriceRow, spot: HourStat[], energinet: AppData["energinet"], asOf: string): Components[] {
+  const charges = chargesOn(energinet, row.validFrom > asOf ? row.validFrom : asOf);
+  const grid = hourlyPrices(row.prices);
+  return grid.map((g, h) => hourComponents(spot[h]?.avg ?? null, g, charges));
+}
+
+/**
+ * Cost (kr.) of a load of `kwh` spread evenly over `hours` consecutive clock hours from `start`.
+ * Hours past midnight wrap to 00:00 of the same representative day. Missing price -> null.
+ */
+export function loadCost(totals: (number | null)[], kwh: number, hours: number, start: number): number | null {
+  const n = Math.max(1, Math.round(hours));
+  let cost = 0;
+  for (let i = 0; i < n; i++) {
+    const p = totals[(start + i) % 24];
+    if (p === null || p === undefined) return null;
+    cost += (p * kwh) / n;
+  }
+  return cost;
+}
+
+/** The start hour with the lowest cost for that load (first one on ties). */
+export function cheapestStart(totals: (number | null)[], kwh: number, hours: number): { start: number; cost: number } | null {
+  let best: { start: number; cost: number } | null = null;
+  for (let s = 0; s < 24; s++) {
+    const c = loadCost(totals, kwh, hours, s);
+    if (c === null) continue;
+    if (!best || c < best.cost - 1e-12) best = { start: s, cost: c };
+  }
+  return best;
+}
+
+export type Move = { from: number; fromCost: number; to: number; toCost: number; saving: number };
+
+/** What starting the load at the cheapest hour instead of `from` saves, per run. */
+export function moveSaving(totals: (number | null)[], kwh: number, hours: number, from: number): Move | null {
+  const fromCost = loadCost(totals, kwh, hours, from);
+  const best = cheapestStart(totals, kwh, hours);
+  if (fromCost === null || !best) return null;
+  return { from, fromCost, to: best.start, toCost: best.cost, saving: fromCost - best.cost };
+}
+
+/** Tarifmodel 3.0 time band for a C customer, by clock hour. */
+export function band(hour: number): "lavlast" | "højlast" | "spidslast" {
+  if (hour < 6) return "lavlast";
+  if (hour >= 17 && hour < 21) return "spidslast";
+  return "højlast";
+}
+
+/** The row to show for a season: the current row if it is that season, else the next upcoming one, else the latest past one. */
+export function rowForSeason(company: Company, season: "vinter" | "sommer", asOf: string): { row: PriceRow; status: "current" | "upcoming" | "expired" } | null {
+  const cur = currentRow(company.rows, asOf);
+  if (cur && seasonOf(cur.validFrom) === season) return { row: cur, status: "current" };
+  const next = company.rows.find((r) => r.validFrom > asOf && seasonOf(r.validFrom) === season);
+  if (next) return { row: next, status: "upcoming" };
+  const past = company.rows.filter((r) => r.validTo !== null && r.validTo <= asOf && seasonOf(r.validFrom) === season);
+  return past.length ? { row: past[past.length - 1], status: "expired" } : null;
+}
+
+/** Grid tariff at a clock hour for the row in force on asOf, or null. */
+export function gridAt(company: Company, asOf: string, hour: number): number | null {
+  const r = currentRow(company.rows, asOf);
+  return r ? hourlyPrices(r.prices)[hour] : null;
+}
+
+export type RankStatus = "ranked" | "zero" | "missing";
+
+/** Leaderboard: companies with a real (non-zero) current tariff are ranked by the 18:00 price, lowest (rank 1) first. */
+export function leaderboard(companies: Company[], asOf: string) {
+  const rows = companies.map((c) => {
+    const r = currentRow(c.rows, asOf);
+    const h = r ? hourlyPrices(r.prices) : null;
+    const peak = h ? h[18] : null;
+    const night = h ? h[2] : null;
+    const status: RankStatus = !h || peak === null ? "missing" : h.every((v) => v === 0) ? "zero" : "ranked";
+    const flat = h ? h.every((v) => v === h[0]) : false;
+    return { company: c, row: r, peak, night, status, flat, rank: 0 };
+  });
+  const ranked = rows.filter((x) => x.status === "ranked").sort((a, b) => (a.peak as number) - (b.peak as number) || a.company.name.localeCompare(b.company.name, "da"));
+  ranked.forEach((x, i) => (x.rank = i + 1));
+  return [...ranked, ...rows.filter((x) => x.status !== "ranked")];
+}
