@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { checked, companies, current, dateDa, isZero, rowsOf } from "./live-data";
+import { asOf, checked, companies, current, dateDa, isZero, pick, rowsOf, verifiedNow } from "./live-data";
 
+// Radius while it has a row in force (the usual case), otherwise any company that has one: a publication gap right after
+// a refresh must not fail CI.
+const withRow = pick("791", (c) => !!current(c.number));
 test("company page: tariff periods, cross-check state, source lines", async ({ page }) => {
-  const cur = current("791")!;
-  await page.goto("/netselskab/radius-elnet");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Radius Elnet A/S");
+  test.skip(!withRow, "no company has a row in force in this snapshot");
+  const c = withRow!;
+  const cur = current(c.number)!;
+  await page.goto(`/netselskab/${c.slug}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.name);
   // The header label follows the row in force: verified only while the check still covers exactly that period.
-  await expect(page.getByTestId(checked("791") === cur ? "verified" : "unverified")).toBeVisible();
+  await expect(page.getByTestId(verifiedNow(c.number) ? "verified" : "unverified")).toBeVisible();
   await expect(page.getByText(`Gælder nu: ${dateDa(cur.validFrom)}`)).toBeVisible();
   for (const s of await page.getByTestId("source").all()) await expect(s).toContainText("DatahubPricelist");
 });
@@ -24,8 +29,21 @@ test("cross-check labels are per period: only the checked period carries it", as
   }
 });
 
+const noRow = companies.filter((c) => !current(c.number));
+test("a company with no row in force says so and is not marked as checked", async ({ page }) => {
+  test.skip(noRow.length === 0, "every company has a row in force in this snapshot");
+  for (const c of noRow) {
+    await page.goto(`/netselskab/${c.slug}`);
+    await expect(page.getByText(`Ingen C-tarif gælder pr. ${dateDa(asOf)} i prislisten.`), c.name).toBeVisible();
+    await expect(page.getByTestId("unverified"), c.name).toBeVisible();
+  }
+});
+
+// Dinel while its row in force is unchecked; a newly recorded check moves the test to another unchecked company.
+const unverified = pick("233", (c) => !verifiedNow(c.number));
 test("unverified company carries the label", async ({ page }) => {
-  await page.goto("/netselskab/dinel");
+  test.skip(!unverified, "every company's row in force is cross-checked");
+  await page.goto(`/netselskab/${unverified!.slug}`);
   await expect(page.getByTestId("unverified")).toHaveText("Ikke krydstjekket mod selskabets prisblad");
 });
 

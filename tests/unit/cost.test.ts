@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, moveSaving, rowForSeason, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { band, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { companyByNumber, data } from "@/lib/data";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
@@ -101,7 +101,7 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
   const company = (rows: PriceRow[]): Company => ({ number: "x", name: "X", slug: "x", zone: "DK1", gln: "1", checked: null, crosscheck: null, codes: ["C"], issues: [], rows, extras: [] });
   const spot = Array.from({ length: 24 }, (_, hour) => ({ hour, avg: 0, min: 0, max: 0, days: 1 }));
   const en = { transmission: [], system: [], elafgift: [] };
-  it("sums only weeks with a published tariff and never extrapolates", () => {
+  it("leaves out days whose saving cannot be computed (missing charges) and never extrapolates", () => {
     // 1 kWh, 1 hour; with zero spot and no Energinet rows the charges are missing -> total null -> no saving counted.
     const c = company([{ code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.1, 0.3, 0.9) }]);
     expect(yearlySaving(c, spot, en, "2026-11-18", 1, 1, 1).days).toBe(0);
@@ -125,6 +125,31 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
     expect(y.total).toBeCloseTo(3, 10); // 3 runs, not 7
     expect(y.lastDate).toBe("2026-11-20");
     expect(savingPeriod(y.days)).toBe("over de næste 3 dage");
+    expect(y.contiguous).toBe(true);
+    expect(savingLabel(y)).toBe("over de næste 3 dage");
+  });
+  it("covered days with a publication gap are not called 'the next N days' (only 18 and 25 November published)", () => {
+    const c = company([
+      { code: "C", note: null, validFrom: "2026-11-18", validTo: "2026-11-19", prices: prof(0.2, 0.4, 1.0) },
+      { code: "C", note: null, validFrom: "2026-11-25", validTo: "2026-11-26", prices: prof(0.2, 0.4, 1.0) },
+    ]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect(y.days).toBe(2);
+    expect(y.contiguous).toBe(false);
+    expect([y.firstDate, y.lastDate]).toEqual(["2026-11-18", "2026-11-25"]);
+    expect(savingLabel(y)).toBe("på 2 dage med offentliggjort tarif mellem 18. november 2026 og 25. november 2026");
+  });
+  it("coverage that starts after today is not 'the next N days' either", () => {
+    const c = company([{ code: "C", note: null, validFrom: "2026-11-20", validTo: "2026-11-23", prices: prof(0.2, 0.4, 1.0) }]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect([y.days, y.contiguous]).toEqual([3, false]);
+    expect(savingLabel(y)).toBe("på 3 dage med offentliggjort tarif mellem 20. november 2026 og 22. november 2026");
+    expect(savingLabel({ days: 1, firstDate: "2026-11-25", lastDate: "2026-11-25", contiguous: false })).toBe("på 1 dag med offentliggjort tarif, 25. november 2026");
+  });
+  it("a fully published year is contiguous and says 'om året'", () => {
+    const c = company([{ code: "C", note: null, validFrom: "2026-01-01", validTo: null, prices: prof(0.2, 0.4, 1.0) }]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect([y.days, y.contiguous, savingLabel(y)]).toEqual([364, true, "om året"]);
   });
   it("names the period: 'om året' only for a fully published year", () => {
     expect(savingPeriod(364)).toBe("om året");
@@ -161,5 +186,18 @@ describe("shown row and cross-check (pinned November 2026 fixtures)", () => {
     expect(isChecked(c, c.rows[2])).toBe(false); // the next period is not covered by an earlier check
     expect(isChecked(c, row("2026-09-01", "2027-02-01", 0))).toBe(false); // extended validity is a different period
     expect(isChecked(kimbrer, kimbrer.rows[1])).toBe(false);
+  });
+  // Cerius and Dinel as published on 2026-11-18 (named acceptance cases; the E2E suite picks live examples by condition).
+  const cerius: Company = {
+    ...kimbrer, number: "740", name: "Cerius A/S", slug: "cerius", zone: "DK2", codes: ["30TR_C_ET"],
+    rows: [row("2026-04-01", "2026-10-01", 0.449811), row("2026-10-01", "2027-01-01", 1.038025), row("2027-01-01", "2027-04-01", 1.109871), row("2027-04-01", "2027-05-17", 0.480944)],
+  };
+  it("Cerius: winter row in force, summer toggle shows the upcoming April row", () => {
+    expect(shownRow(cerius, null, "2026-11-18")).toMatchObject({ status: "current", season: "vinter", row: { validFrom: "2026-10-01" } });
+    expect(rowForSeason(cerius, "sommer", "2026-11-18")).toMatchObject({ status: "upcoming", row: { validFrom: "2027-04-01" } });
+  });
+  it("Dinel: no recorded check, so its row in force is not cross-checked", () => {
+    const dinel: Company = { ...kimbrer, number: "233", name: "Dinel A/S", slug: "dinel", rows: [row("2026-10-01", "2027-01-01", 0.5539)] };
+    expect(isChecked(dinel, shownRow(dinel, null, "2026-11-18")?.row)).toBe(false);
   });
 });
