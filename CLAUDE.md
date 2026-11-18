@@ -18,7 +18,8 @@ No third-party requests, no cookies, no analytics.
   decimals, computed components 3.
 - The selected-hour breakdown doubles as the legend; prev/next buttons (44 px) are the tap targets, bars are not.
 - No eyebrow labels in caps, no "→" on links, no middle-dot meta strings, no numbered section markers.
-- Wordmark: "Tarifspænd" set in Plex Sans semibold with a small 4-bar glyph (low, high, peak, high) in the nettarif colour.
+- Wordmark: the approved Recraft mark (direction B, four-bar peak: petrol bars, nettarif peak; 2026-11-18) next to live
+  "Tarifspænd" in Plex Sans semibold. The mark is the logo everywhere: header, favicon, touch icon, OG card.
 - Critic round 1 (2026-11-18): no cards inside cards; result panels go full-bleed below 640 px; the answer (two
   figures) comes right after the company name; validity text goes below the chart.
 - Moms is a neutral grey in the chart; nettarif orange is the only warm colour, so the subject stands out.

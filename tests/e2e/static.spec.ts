@@ -6,7 +6,7 @@ const out = path.resolve(__dirname, "../../out");
 const companies = JSON.parse(readFileSync(path.resolve(__dirname, "../../data/companies.json"), "utf8")).companies as { slug: string; name: string }[];
 
 test("static export contains every page, sitemap and robots", async () => {
-  for (const f of ["index.html", "netselskaber.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png"]) expect(existsSync(path.join(out, f)), f).toBe(true);
+  for (const f of ["index.html", "netselskaber.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "icon-32.png", "icon-64.png", "apple-touch-icon.png"]) expect(existsSync(path.join(out, f)), f).toBe(true);
   for (const c of companies) expect(existsSync(path.join(out, "netselskab", `${c.slug}.html`)), c.slug).toBe(true);
   const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");
   expect(sitemap.match(/<loc>/g)?.length).toBe(3 + companies.length);
@@ -29,6 +29,23 @@ test("every page has a unique Danish title, description and canonical", async ({
   }
   await page.goto("/netselskab/radius-elnet");
   expect(await page.title()).toContain("Radius Elnet A/S: nettarif og vintertarif");
+});
+
+test("header shows the approved mark and pages link the favicons", async ({ page }) => {
+  await page.goto("/");
+  const home = page.getByRole("link", { name: "Tarifspænd, forside" });
+  await expect(home).toContainText("Tarifspænd");
+  const mark = home.getByTestId("brand-mark");
+  await expect(mark).toBeVisible();
+  await expect(mark).toHaveAttribute("aria-hidden", "true");
+  await expect(mark.locator("path")).toHaveCount(4);
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute("href", "/icon.svg");
+  await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute("href", "/icon-32.png");
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute("href", "/apple-touch-icon.png");
+  for (const f of ["/icon.svg", "/icon-32.png", "/icon-64.png", "/apple-touch-icon.png", "/og.png"]) {
+    const res = await page.request.get(f);
+    expect(res.status(), f).toBe(200);
+  }
 });
 
 test("unknown path shows the Danish 404 page", async ({ page }) => {

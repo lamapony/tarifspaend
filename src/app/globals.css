@@ -18,6 +18,9 @@
   --s-energinet: #1baf7a;
   --s-elafgift: #eda100;
   --s-moms: #aab4bb;
+  /* Brand mark (docs/brand/mark.svg): petrol bars, nettarif peak; dark mode overrides below. */
+  --mark-bar: var(--accent);
+  --mark-peak: var(--s-grid);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,6 +41,9 @@
     --s-energinet: #199e70;
     --s-elafgift: #c98500;
     --s-moms: #5d6a73;
+    /* Mid petrol bars (4.4:1 on surface) under the approved orange peak, so the peak stays the lightest bar. */
+    --mark-bar: #2f8fa3;
+    --mark-peak: #eb6834;
   }
 }
 

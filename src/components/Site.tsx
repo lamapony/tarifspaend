@@ -1,18 +1,14 @@
 import Link from "next/link";
+import { Mark } from "@/components/Mark";
 import { FOOTER_DISCLAIMER } from "@/lib/constants";
 import { data } from "@/lib/data";
 import { dateDa } from "@/lib/format";
 
 export function Wordmark() {
-  // Four bars: lavlast, højlast, spidslast, højlast. Decorative; the text carries the name.
+  // Approved mark (four bars: lavlast, højlast, spidslast, højlast) next to live text; the text carries the name.
   return (
-    <span className="inline-flex items-center gap-2 text-[20px] font-semibold tracking-tight text-foreground">
-      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-        <rect x="1" y="13" width="3.5" height="6" rx="1" fill="var(--s-grid)" />
-        <rect x="6" y="8" width="3.5" height="11" rx="1" fill="var(--s-grid)" />
-        <rect x="11" y="1" width="3.5" height="18" rx="1" fill="var(--s-grid)" />
-        <rect x="16" y="8" width="3.5" height="11" rx="1" fill="var(--s-grid)" />
-      </svg>
+    <span className="inline-flex items-baseline gap-2 text-[20px] font-semibold tracking-tight text-foreground">
+      <Mark height={18} />
       Tarifspænd
     </span>
   );
