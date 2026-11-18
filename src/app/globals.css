@@ -18,6 +18,9 @@
   --s-energinet: #1baf7a;
   --s-elafgift: #eda100;
   --s-moms: #aab4bb;
+  /* Brand mark (docs/brand/mark.svg): petrol bars, nettarif peak. Follows the tokens, so dark mode gets the dark petrol. */
+  --mark-bar: var(--accent);
+  --mark-peak: var(--s-grid);
 }
 
 @media (prefers-color-scheme: dark) {
