@@ -30,13 +30,13 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   await expect(page.getByTestId("validity")).toContainText(/Sommer|sommer|april/i);
 
   // Move block.
-  await page.getByText("Opvaskemaskine", { exact: true }).click();
+  await page.getByText("Opvask", { exact: true }).click();
   await expect(page.getByTestId("move-result")).toContainText("Du sparer");
   await page.getByText("Elbil", { exact: true }).click();
   await page.getByLabel("kWh pr. gang").fill("0");
   await expect(page.getByRole("status")).toContainText("Skriv et antal kWh");
   await page.getByLabel("kWh pr. gang").fill("30");
-  await expect(page.getByTestId("move-result")).toContainText("om året");
+  await expect(page.getByTestId("move-result")).toContainText(/om året|over de næste \d+ uger/);
 
   // No horizontal scroll on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

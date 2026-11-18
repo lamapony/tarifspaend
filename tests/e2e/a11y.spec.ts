@@ -42,6 +42,6 @@ test("reflow at 320 px: no horizontal scroll", async ({ page }) => {
 
 test("the chart has a text alternative: readout and a 24-row table", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("list", { name: "Fordeling af prisen" }).getByRole("listitem")).toHaveCount(5);
+  await expect(page.getByRole("list", { name: "Fordeling af prisen" }).getByRole("listitem")).toHaveCount(6);
   await expect(page.locator("#home-table caption")).toHaveText(/time for time/);
 });

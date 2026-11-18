@@ -4,7 +4,7 @@
 //   (spot_h + nettarif_h + transmission + system + elafgift) × (1 + moms)
 // spot_h is the snapshot average day-ahead price for the company's zone (DKK/MWh ÷ 1000).
 // The supplier's own markup and subscriptions are NOT included.
-import { currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
+import { addDays, currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
 import { MOMS } from "./constants";
 import type { AppData, Company, HourStat, PriceRow } from "./types";
 
@@ -127,4 +127,44 @@ export function leaderboard(companies: Company[], asOf: string) {
   const ranked = rows.filter((x) => x.status === "ranked").sort((a, b) => (a.peak as number) - (b.peak as number) || a.company.name.localeCompare(b.company.name, "da"));
   ranked.forEach((x, i) => (x.rank = i + 1));
   return [...ranked, ...rows.filter((x) => x.status !== "ranked")];
+}
+
+export type YearSaving = { total: number; weeks: number; lastDate: string | null; rows: string[] };
+
+/**
+ * Saving over the next 52 weeks: for each week starting at asOf + 7k, the tariff row in force that day (if published)
+ * gives that week's per-run saving; weeks without a published tariff are left out, never estimated. The spot snapshot
+ * is the same for every week (a stated limitation).
+ */
+export function yearlySaving(
+  company: Company,
+  spot: HourStat[],
+  energinet: AppData["energinet"],
+  asOf: string,
+  kwh: number,
+  hours: number,
+  perWeek: number,
+  from = 18,
+): YearSaving {
+  let total = 0;
+  let weeks = 0;
+  let lastDate: string | null = null;
+  const rows = new Set<string>();
+  const cache = new Map<PriceRow, number | null>();
+  for (let k = 0; k < 52; k++) {
+    const d = addDays(asOf, 7 * k);
+    const row = currentRow(company.rows, d);
+    if (!row) continue;
+    if (!cache.has(row)) {
+      const m = moveSaving(dayProfile(row, spot, energinet, asOf).map((p) => p.total), kwh, hours, from);
+      cache.set(row, m ? m.saving : null);
+    }
+    const s = cache.get(row);
+    if (s === null || s === undefined) continue;
+    total += s * perWeek;
+    weeks++;
+    lastDate = d;
+    rows.add(row.validFrom);
+  }
+  return { total, weeks, lastDate, rows: [...rows] };
 }

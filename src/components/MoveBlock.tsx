@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
-import { PRESETS, WEEKS_PER_SEASON } from "@/lib/constants";
-import { moveSaving, type Components } from "@/lib/cost";
+import { PRESETS } from "@/lib/constants";
+import { moveSaving, yearlySaving, type Components } from "@/lib/cost";
+import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, wholeKr } from "@/lib/format";
-import type { Company, PriceRow } from "@/lib/types";
+import type { Company } from "@/lib/types";
 
-type SeasonProfile = { row: PriceRow; profile: Components[] } | null;
 const FROM = 18;
 
 function parseNum(s: string): number | null {
@@ -15,31 +15,34 @@ function parseNum(s: string): number | null {
   return Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
 }
 
-/** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and per year. */
-export function MoveBlock({ company, profile, seasonLabel, winter, summer }: { company: Company; profile: Components[]; seasonLabel: string; winter: SeasonProfile; summer: SeasonProfile }) {
+/** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
+export function MoveBlock({ company, profile, seasonLabel }: { company: Company; profile: Components[]; seasonLabel: string }) {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
   const [weekText, setWeekText] = useState(String(PRESETS[0].perWeek));
   const kwh = preset.editableKwh ? parseNum(kwhText) : preset.kwh;
   const perWeek = parseNum(weekText);
-  const totals = profile.map((p) => p.total);
-  const move = kwh !== null ? moveSaving(totals, kwh, preset.hours, FROM) : null;
-  const sw = winter && kwh !== null ? moveSaving(winter.profile.map((p) => p.total), kwh, preset.hours, FROM) : null;
-  const ss = summer && kwh !== null ? moveSaving(summer.profile.map((p) => p.total), kwh, preset.hours, FROM) : null;
-  const yearly = sw && ss && perWeek !== null ? (sw.saving + ss.saving) * perWeek * WEEKS_PER_SEASON : null;
-  const half = !yearly && move && perWeek !== null ? move.saving * perWeek * WEEKS_PER_SEASON : null;
+  const move = kwh !== null ? moveSaving(profile.map((p) => p.total), kwh, preset.hours, FROM) : null;
+  const year =
+    kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, data.asOf, kwh, preset.hours, perWeek, FROM) : null;
   const end = (s: number) => hh(s + preset.hours);
+  const times = perWeek !== null ? fixed(perWeek, perWeek % 1 ? 1 : 0) : "";
 
   return (
-    <section aria-labelledby="flyt" className="mt-8 rounded-[10px] border border-border bg-surface p-4 sm:p-6">
+    <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
       <h2 id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</h2>
-      <p className="mt-1 text-[14px] text-muted">Hvad koster det samme forbrug kl. 18 og i den billigste time hos {company.name}, med {seasonLabel}tariffen ovenfor?</p>
+      <p className="mt-1 text-[14px] text-muted">
+        Samme forbrug kl. 18 og i den billigste time hos {company.name}, med {seasonLabel}tariffen ovenfor.
+      </p>
       <fieldset className="mt-4">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 grid grid-cols-2 gap-2">
           {PRESETS.map((p) => (
-            <label key={p.id} className={`flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[16px] ${p.id === presetId ? "border-accent bg-accent text-accent-fg" : "border-border"}`}>
+            <label
+              key={p.id}
+              className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-3 text-center text-[16px] has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent ${p.id === presetId ? "border-accent bg-accent font-semibold text-accent-fg" : "border-border"}`}
+            >
               <input
                 type="radio"
                 name="preset"
@@ -76,37 +79,38 @@ export function MoveBlock({ company, profile, seasonLabel, winter, summer }: { c
       </div>
 
       {move && kwh !== null ? (
-        <div className="mt-4" data-testid="move-result">
-          <dl className="grid grid-cols-2 gap-3">
-            <div className="rounded-[10px] bg-background p-3">
-              <dt className="text-[14px] text-muted">Start kl. {hh(FROM)} ({hh(FROM)}–{end(FROM)})</dt>
-              <dd className="text-[28px] font-semibold leading-tight">{kr(move.fromCost)}</dd>
-            </div>
-            <div className="rounded-[10px] bg-background p-3">
-              <dt className="text-[14px] text-muted">Billigst: start kl. {hh(move.to)} ({hh(move.to)}–{end(move.to)})</dt>
-              <dd className="text-[28px] font-semibold leading-tight">{kr(move.toCost)}</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-[16px]">
-            Du sparer <strong>{kr(move.saving)}</strong> pr. gang.{" "}
-            {yearly !== null && (
-              <>
-                Ved {fixed(perWeek, perWeek && perWeek % 1 ? 1 : 0)} gange om ugen er det ca. <strong>{wholeKr(yearly)} om året</strong>, regnet med {WEEKS_PER_SEASON} uger på
-                vintertariffen fra {dateDa(winter!.row.validFrom)} og {WEEKS_PER_SEASON} uger på sommertariffen fra {dateDa(summer!.row.validFrom)}.
-              </>
-            )}
-            {half !== null && (
-              <>
-                Ved {fixed(perWeek, 0)} gange om ugen er det ca. <strong>{wholeKr(half)} over et halvt år</strong> ({WEEKS_PER_SEASON} uger). Der er kun én sæsontarif at regne med.
-              </>
-            )}
+        <div className="mt-5" data-testid="move-result">
+          <p className="text-[28px] font-semibold leading-tight">
+            Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
           </p>
-          <p className="mt-2 text-[12px] text-muted">
+          {year && year.weeks > 0 && (
+            <p className="mt-1 text-[20px] font-semibold" data-testid="year">
+              ca. {wholeKr(year.total)} {year.weeks === 52 ? "om året" : `over de næste ${year.weeks} uger`}{" "}
+              <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
+            </p>
+          )}
+          <p className="mt-2 text-[16px]">
+            Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)} Kl. {hh(move.to)}–{end(move.to)} (billigst): {kr(move.toCost)}
+          </p>
+          <p className="mt-3 text-[12px] leading-relaxed text-muted">
+            {year && year.weeks > 0 && (
+              <>
+                Uge for uge med den nettarif, der er offentliggjort for den uge
+                {year.weeks < 52 && year.lastDate ? `. Tarifferne er kun offentliggjort til og med ugen fra ${dateDa(year.lastDate)}; senere uger er ikke regnet med` : ""}.{" "}
+              </>
+            )}
             {preset.kwhSource}{" "}
             {preset.kwhUrl && (
-              <a href={preset.kwhUrl} target="_blank" rel="noopener noreferrer">Kilde</a>
-            )}{" "}
-            {preset.assumption} Priserne er inkl. moms og bygger på spotgennemsnittet ovenfor; den faktiske spotpris varierer fra dag til dag. Elselskabets tillæg og abonnementer er ikke med.
+              <>
+                Kilde:{" "}
+                <a href={preset.kwhUrl} target="_blank" rel="noopener noreferrer">
+                  {preset.kwhSourceName}
+                </a>
+                .{" "}
+              </>
+            )}
+            {preset.assumption} Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er
+            ikke med.
           </p>
         </div>
       ) : (

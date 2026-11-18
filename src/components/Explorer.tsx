@@ -10,11 +10,17 @@ import { TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { dayProfile, rowForSeason } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
-import { dateDa, fixed, lastDayDa } from "@/lib/format";
+import { dateDa, fixed, hourRange, lastDayDa } from "@/lib/format";
 import type { Company } from "@/lib/types";
 
 type Season = "vinter" | "sommer";
 const STATUS_TEXT = { current: "gælder nu", upcoming: "kommende", expired: "udløbet" } as const;
+const SHORT_MONTHS = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcoming" | "expired" }) {
+  if (r.status === "current") return "nu";
+  const [y, m] = r.row.validFrom.split("-").map(Number);
+  return r.status === "upcoming" ? `fra ${SHORT_MONTHS[m - 1]} ${y}` : `udløbet`;
+}
 
 function readHash(): { slug?: string; season?: Season } {
   if (typeof window === "undefined") return {};
@@ -47,8 +53,6 @@ export function Explorer() {
   const shown = season === "sommer" ? summer ?? winter : winter ?? summer;
   const spot = data.spot.zones[company.zone];
   const profile = shown ? dayProfile(shown.row, spot, data.energinet, data.asOf) : null;
-  const winterProfile = winter ? dayProfile(winter.row, spot, data.energinet, data.asOf) : null;
-  const summerProfile = summer ? dayProfile(summer.row, spot, data.energinet, data.asOf) : null;
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
 
@@ -117,47 +121,51 @@ export function Explorer() {
         </details>
       </section>
 
-      <section aria-labelledby="result" className="mt-8 rounded-[10px] border border-border bg-surface p-4 sm:p-6">
+      <section
+        aria-labelledby="result"
+        className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="result" className="text-[20px] font-semibold leading-tight">
               {company.name}
             </h2>
-            <p className="mt-1 text-[14px] text-muted">
-              Elspotområde {company.zone} ({company.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}).{" "}
-              <Link href={`/netselskab/${company.slug}`}>Alle tariffer for {company.name}</Link>
+            <p className="text-[14px] text-muted">
+              {company.zone}, {company.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}
             </p>
           </div>
           {winter && summer && (
             <div role="radiogroup" aria-label="Sæson" className="flex rounded-full border border-border p-1">
-              {(["vinter", "sommer"] as const).map((s) => (
+              {([["vinter", winter], ["sommer", summer]] as const).map(([s, r]) => (
                 <button
                   key={s}
                   type="button"
                   role="radio"
                   aria-checked={season === s}
                   onClick={() => choose(company, s)}
-                  className={`min-h-11 rounded-full px-4 text-[16px] capitalize ${season === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
+                  className={`min-h-11 rounded-full px-3 text-[14px] ${season === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
                 >
-                  {s}
+                  {s === "vinter" ? "Vinter" : "Sommer"} <span className="font-normal">({seasonTag(r)})</span>
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        <CompanyFlags company={company} />
+        <CompanyFlags company={company} compact />
 
         {shown && profile ? (
           <>
-            <p className="mt-4 text-[14px] text-muted" data-testid="validity">
-              Tarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}, {STATUS_TEXT[shown.status]}), gyldig {dateDa(shown.row.validFrom)} til og med {lastDayDa(shown.row.validTo)}.
-              {shown.status !== "current" && " Ikke den tarif, der gælder i dag."}
-            </p>
-            <dl className="mt-4 grid grid-cols-2 gap-3">
-              {[18, 2].map((h) => (
-                <div key={h} className="rounded-[10px] bg-background p-3">
-                  <dt className="text-[14px] text-muted">Kl. {String(h).padStart(2, "0")}–{String(h + 1).padStart(2, "0")}, i alt</dt>
+            {shown.status !== "current" && (
+              <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="season-note">
+                {shown.status === "upcoming" ? "Kommende" : "Udløbet"} {season}tarif, gyldig fra {dateDa(shown.row.validFrom)}, med spotgennemsnittet fra{" "}
+                {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {season}pris.
+              </p>
+            )}
+            <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
+              {[18, 2].map((h, i) => (
+                <div key={h} className={i ? "pl-4" : "pr-4"}>
+                  <dt className="text-[14px] text-muted">Kl. {hourRange(h)}, inkl. moms</dt>
                   <dd className="text-[28px] font-semibold leading-tight">
                     {fixed(profile[h].total)} <span className="text-[16px] font-normal">kr./kWh</span>
                   </dd>
@@ -165,9 +173,13 @@ export function Explorer() {
               ))}
             </dl>
             <TariffChart key={`${company.number}-${season}`} profile={profile} spot={spot} idPrefix="home" />
+            <p className="mt-4 text-[14px] text-muted" data-testid="validity">
+              Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {dateDa(shown.row.validFrom)} til og med{" "}
+              {lastDayDa(shown.row.validTo)}. <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
+            </p>
             <SourceLine
               kinds={["pricelist", "spot"]}
-              note={`Nettarif ${shown.row.code} for ${company.name}, Energinets tariffer (40000, 41000) og elafgift (EA-001) fra prislisten. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}
+              note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}
             />
           </>
         ) : (
@@ -180,8 +192,6 @@ export function Explorer() {
           company={company}
           profile={profile}
           seasonLabel={season}
-          winter={winter && winterProfile ? { row: winter.row, profile: winterProfile } : null}
-          summer={summer && summerProfile ? { row: summer.row, profile: summerProfile } : null}
         />
       )}
     </>

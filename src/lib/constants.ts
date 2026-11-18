@@ -61,6 +61,7 @@ export type Preset = {
   editableKwh: boolean;
   kwhSource: string;
   kwhUrl: string | null;
+  kwhSourceName: string;
   verifiedOn: string;
   assumption: string;
 };
@@ -75,43 +76,47 @@ export const PRESETS: Preset[] = [
     hours: 2,
     perWeek: 3,
     editableKwh: true,
-    kwhSource: "18 kWh svarer til 100 km med FDM's eksempel på 18 kWh pr. 100 km. Ret selv. Antagelse: 11 kW lader, så opladningen fordeles på 2 timer.",
+    kwhSource: "18 kWh rækker til ca. 100 km, når bilen bruger 18 kWh pr. 100 km som i FDM's eksempel. Med en 11 kW-lader tager det 2 timer (antagelse).",
+    kwhSourceName: "FDM",
     kwhUrl: "https://fdm.dk/vaerd-at-vide/ladeloesninger/hvad-koster-det-at-lade-en-elbil-op-hjemme",
     verifiedOn: "2026-11-18",
-    assumption: "3 opladninger om ugen (ca. 300 km) er en antagelse.",
+    assumption: "3 gange om ugen (ca. 300 km) er vores antagelse. Ret tallene ovenfor.",
   },
   {
     id: "opvask",
-    label: "Opvaskemaskine",
+    label: "Opvask",
     kwh: 0.9,
     hours: 2,
     perWeek: 5,
     editableKwh: false,
-    kwhSource: "0,9 kWh pr. opvask (energiklasse A++, 10 kuverter) ifølge Bolius. Antagelse: programmet varer 2 timer.",
+    kwhSource: "0,9 kWh pr. opvask (energiklasse A++, 10 kuverter). Programmet varer 2 timer (antagelse).",
+    kwhSourceName: "Bolius",
     kwhUrl: "https://www.bolius.dk/hvad-koster-det-at-bruge-en-opvaskemaskine-42601",
     verifiedOn: "2026-11-18",
     assumption: "5 opvaske om ugen er en antagelse.",
   },
   {
     id: "vask-tor",
-    label: "Vask og tørretumbler",
+    label: "Vask + tørring",
     kwh: 2.16,
     hours: 3,
     perWeek: 3,
     editableKwh: false,
-    kwhSource: "0,46 kWh pr. vask (vaskemaskine i klasse A, Bolius) + 1,7 kWh pr. tørring (øvre ende for varmepumpe-tørretumbler, Forbrugerrådet Tænk) = 2,16 kWh. Antagelse: 3 timer i alt.",
+    kwhSource: "0,46 kWh pr. vask (vaskemaskine i klasse A, Bolius) + 1,7 kWh pr. tørring (øvre ende for en varmepumpe-tørretumbler) = 2,16 kWh. 3 timer i alt (antagelse).",
+    kwhSourceName: "Forbrugerrådet Tænk",
     kwhUrl: "https://taenk.dk/test/toerretumblere/hvilken-type-toerretumbler-skal-jeg-vaelge",
     verifiedOn: "2026-11-18",
     assumption: "3 vaske om ugen er en antagelse.",
   },
   {
     id: "varmepumpe",
-    label: "Varmepumpe, 1 time",
+    label: "Varmepumpe",
     kwh: 1,
     hours: 1,
     perWeek: 7,
     editableKwh: false,
-    kwhSource: "Antagelse: 1 kWh el i én vintertime. Til sammenligning regner Bolius med 5.485 kWh om året for en luft-til-vand-varmepumpe i et hus på 130 m², i gennemsnit 0,63 kWh i timen over hele året.",
+    kwhSource: "1 kWh el i én vintertime er en antagelse. Til sammenligning regner Bolius med 5.485 kWh om året for en luft-til-vand-varmepumpe i et hus på 130 m², i gennemsnit 0,63 kWh i timen over året.",
+    kwhSourceName: "Bolius",
     kwhUrl: "https://www.bolius.dk/det-koster-de-forskellige-opvarmningsformer-887",
     verifiedOn: "2026-11-18",
     assumption: "Én times flytning om dagen er en antagelse. En varmepumpe kan ikke altid flyttes uden at det bliver koldere.",

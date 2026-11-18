@@ -4,12 +4,12 @@ import { dateDa, lastDayDa } from "@/lib/format";
 import type { Company } from "@/lib/types";
 
 /** Honest caveats for one company: cross-check status, zero rows, very short validity, extra charges not added. */
-export function CompanyFlags({ company }: { company: Company }) {
+export function CompanyFlags({ company, compact = false }: { company: Company; compact?: boolean }) {
   const cur = currentRow(company.rows, data.asOf);
   const zero = cur ? hourlyPrices(cur.prices).every((v) => v === 0) : false;
   const days = cur?.validTo ? (Date.parse(cur.validTo) - Date.parse(cur.validFrom)) / 86_400_000 : null;
   return (
-    <div className="mt-3 space-y-2 text-[14px]">
+    <div className={`mt-2 space-y-2 ${compact ? "text-[12px]" : "text-[14px]"}`}>
       {company.verified && company.crosscheck?.url ? (
         <p className="text-muted" data-testid="verified">
           Krydstjekket mod{" "}
@@ -35,7 +35,7 @@ export function CompanyFlags({ company }: { company: Company }) {
           weekender kan have andre priser.
         </p>
       )}
-      {company.extras.length > 0 && (
+      {!compact && company.extras.length > 0 && (
         <p className="text-muted">
           Prislisten har også{" "}
           {company.extras.map((e, i) => (

@@ -17,7 +17,7 @@
   --s-spot: #2a78d6;
   --s-energinet: #1baf7a;
   --s-elafgift: #eda100;
-  --s-moms: #e87ba4;
+  --s-moms: #aab4bb;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,7 +37,7 @@
     --s-spot: #3987e5;
     --s-energinet: #199e70;
     --s-elafgift: #c98500;
-    --s-moms: #d55181;
+    --s-moms: #5d6a73;
   }
 }
 

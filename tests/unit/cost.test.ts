@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, cheapestStart, chargesOn, dayProfile, hourComponents, leaderboard, loadCost, moveSaving, rowForSeason } from "@/lib/cost";
+import { band, cheapestStart, chargesOn, dayProfile, hourComponents, leaderboard, loadCost, moveSaving, rowForSeason, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { companyByNumber, data } from "@/lib/data";
 import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -85,5 +85,29 @@ describe("committed data", () => {
     for (let i = 1; i < ranked.length; i++) expect(ranked[i].peak as number).toBeGreaterThanOrEqual(ranked[i - 1].peak as number);
     const kimbrer = lb.find((x) => x.company.number === "084");
     if (kimbrer && kimbrer.row && hourlyPrices(kimbrer.row.prices).every((v) => v === 0)) expect(kimbrer.status).toBe("zero");
+  });
+});
+
+describe("yearlySaving (docs/MODEL.md, case D)", () => {
+  const prof = (night: number, day: number, peak: number) => shaped(night, day, peak);
+  const company = (rows: PriceRow[]): Company => ({ number: "x", name: "X", slug: "x", zone: "DK1", gln: "1", verified: false, crosscheck: null, codes: ["C"], issues: [], rows, extras: [] });
+  const spot = Array.from({ length: 24 }, (_, hour) => ({ hour, avg: 0, min: 0, max: 0, days: 1 }));
+  const en = { transmission: [], system: [], elafgift: [] };
+  it("sums only weeks with a published tariff and never extrapolates", () => {
+    // 1 kWh, 1 hour; with zero spot and no Energinet rows the charges are missing -> total null -> no saving counted.
+    const c = company([{ code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.1, 0.3, 0.9) }]);
+    expect(yearlySaving(c, spot, en, "2026-11-18", 1, 1, 1).weeks).toBe(0);
+  });
+  it("uses each week's own row: 7 weeks at one price, the rest at another, stops where publication stops", () => {
+    const flatCharges = { transmission: [{ code: "40000", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }], system: [{ code: "41000", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }], elafgift: [{ code: "EA-001", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }] };
+    const c = company([
+      { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.2, 0.4, 1.0) }, // saving 0.8 × 1.25 = 1.0
+      { code: "C", note: null, validFrom: "2027-01-01", validTo: "2027-04-01", prices: prof(0.2, 0.4, 1.8) }, // saving 1.6 × 1.25 = 2.0
+    ]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 1);
+    // Weeks starting 2026-11-18 .. 2026-12-30 (7 weeks) on row 1, 2027-01-06 .. 2027-03-31 (13 weeks) on row 2.
+    expect(y.weeks).toBe(20);
+    expect(y.total).toBeCloseTo(7 * 1.0 + 13 * 2.0, 10);
+    expect(y.lastDate).toBe("2027-03-31");
   });
 });

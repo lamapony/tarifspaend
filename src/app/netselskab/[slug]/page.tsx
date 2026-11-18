@@ -8,7 +8,7 @@ import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
 import { dayProfile, leaderboard } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
-import { dateDa, fixed, lastDayDa, published } from "@/lib/format";
+import { dateDa, fixed, hourRange, lastDayDa, published } from "@/lib/format";
 import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 
 export const dynamicParams = false;
@@ -37,7 +37,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const me = lb.find((x) => x.company.number === c.number);
   const ranked = lb.filter((x) => x.status === "ranked").length;
   const profile = cur ? dayProfile(cur, data.spot.zones[c.zone], data.energinet, data.asOf) : null;
-  const others = c.rows.filter((r) => r !== cur);
+  const upcoming = c.rows.filter((r) => r.validFrom > data.asOf);
+  const past = c.rows.filter((r) => r !== cur && r.validFrom <= data.asOf).reverse();
 
   return (
     <Page>
@@ -45,29 +46,31 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <Link href="/netselskaber">Alle netselskaber</Link>
       </p>
       <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}: nettarif time for time</h1>
-      <p className="mt-2 text-[16px] text-muted">
+      <p className="mt-2 text-[16px]">
+        {me?.status === "ranked" ? (
+          <>
+            Nettariffen kl. 18–19 er nr. <span data-figure="rank">{me.rank}</span> af {ranked} netselskaber, hvor nr. 1 er den laveste (
+            <Link href="/netselskaber">se listen</Link>).
+          </>
+        ) : (
+          "Selskabet er ikke med i ranglisten; se forklaringen nedenfor."
+        )}
+      </p>
+      <p className="mt-1 text-[14px] text-muted">
         Netselskab nr. {c.number}, GLN {c.gln}, elspotområde {c.zone} ({c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}).
       </p>
       <CompanyFlags company={c} />
 
       {cur && profile ? (
-        <section aria-labelledby="nu" className="mt-6 rounded-[10px] border border-border bg-surface p-4 sm:p-6">
-          <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh i dag, time for time</h2>
+        <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
+          <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
           <p className="mt-1 text-[14px] text-muted">
-            Tarif {cur.code} gyldig {dateDa(cur.validFrom)} til og med {lastDayDa(cur.validTo)}.{" "}
-            {me?.status === "ranked" ? (
-              <>
-                Nettariffen kl. 18 er nr. <span data-figure="rank">{me.rank}</span> af {ranked}, hvor nr. 1 er lavest (
-                <Link href="/netselskaber">se listen</Link>).
-              </>
-            ) : (
-              "Selskabet er ikke rangeret, se forklaringen ovenfor."
-            )}
+            Nettariffen, der gælder nu ({cur.code}, til og med {lastDayDa(cur.validTo)}), plus spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)}.
           </p>
-          <dl className="mt-4 grid grid-cols-2 gap-3">
-            {[18, 2].map((h) => (
-              <div key={h} className="rounded-[10px] bg-background p-3">
-                <dt className="text-[14px] text-muted">Kl. {String(h).padStart(2, "0")}, i alt inkl. moms</dt>
+          <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
+            {[18, 2].map((h, i) => (
+              <div key={h} className={i ? "pl-4" : "pr-4"}>
+                <dt className="text-[14px] text-muted">Kl. {hourRange(h)}, inkl. moms</dt>
                 <dd className="text-[28px] font-semibold leading-tight">
                   {fixed(profile[h].total)} <span className="text-[16px] font-normal">kr./kWh</span>
                 </dd>
@@ -75,6 +78,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             ))}
           </dl>
           <TariffChart profile={profile} spot={data.spot.zones[c.zone]} idPrefix="company" />
+          <p className="mt-4 text-[16px]">
+            <Link href={`/#selskab=${c.slug}&saeson=vinter`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
+          </p>
           <SourceLine kinds={["pricelist", "spot"]} note={`Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
         </section>
       ) : (
@@ -84,14 +90,30 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <section aria-labelledby="perioder" className="mt-8">
         <h2 id="perioder" className="text-[20px] font-semibold">Nettarif C som offentliggjort</h2>
         <p className="mt-1 text-[14px] text-muted">
-          Husholdningstariffen (C-kunder, 0,4 kV) med de koder, vi har gennemgået: {c.codes.join(", ")}. Timer med samme pris er slået sammen; intet er afrundet.
+          Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-6">
           {cur && <TariffPeriod row={cur} label="Gælder nu" />}
-          {others.map((r) => (
-            <TariffPeriod key={r.validFrom + r.code} row={r} label={r.validFrom > data.asOf ? "Kommende" : "Tidligere"} />
+          {upcoming.slice(0, 3).map((r) => (
+            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" />
           ))}
         </div>
+        {(upcoming.length > 3 || past.length > 0) && (
+          <details className="mt-4">
+            <summary className="flex min-h-11 cursor-pointer items-center text-[16px] text-accent">
+              Flere perioder ({upcoming.length > 3 ? `${upcoming.length - 3} kommende, ` : ""}
+              {past.length} tidligere)
+            </summary>
+            <div className="mt-2 space-y-6">
+              {upcoming.slice(3).map((r) => (
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" />
+              ))}
+              {past.map((r) => (
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" />
+              ))}
+            </div>
+          </details>
+        )}
         {c.extras.length > 0 && (
           <div className="mt-6">
             <h3 className="text-[16px] font-semibold">Andre takster i selskabets prisliste, som ikke er lagt til</h3>

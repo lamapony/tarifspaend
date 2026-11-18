@@ -49,7 +49,8 @@ export function TariffChart({
 
   return (
     <div>
-      <div className="relative mt-8 pl-9" aria-hidden="true">
+      <div className="relative mt-12 pl-9" aria-hidden="true">
+        <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
         <div className="relative h-56 sm:h-64">
           {/* spidslast band 17–21 */}
           <div className="absolute inset-y-0 rounded-sm bg-peak" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
@@ -68,7 +69,7 @@ export function TariffChart({
               return (
                 <div
                   key={h}
-                  className={`relative flex-1 cursor-pointer ${h === hour ? "rounded-sm outline outline-2 outline-offset-1 outline-foreground" : ""}`}
+                  className={`relative flex-1 cursor-pointer ${h === hour ? "rounded-sm outline outline-2 outline-offset-1 outline-accent" : ""}`}
                   onClick={() => setHour(h)}
                   data-hour={h}
                 >
@@ -98,7 +99,7 @@ export function TariffChart({
         </div>
       </div>
 
-      <div className="mt-4 rounded-[10px] border border-border bg-surface p-3 sm:p-4" aria-live="polite">
+      <div className="mx-auto mt-4 max-w-[28rem] border-t border-border pt-4" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -109,11 +110,9 @@ export function TariffChart({
             ‹
           </button>
           <p className="text-center text-[16px]">
-            <span className="font-semibold">Kl. {hourRange(hour)}</span> <span className="text-muted">({BAND_LABEL[band(hour)]})</span>
+            <span className="text-[20px] font-semibold">Kl. {hourRange(hour)}</span>
             <br />
-            <span className="text-[20px] font-semibold" data-testid="hour-total">
-              {sel.total === null ? "Mangler" : `${fixed(sel.total)} kr./kWh`}
-            </span>
+            <span className="text-[14px] text-muted">{BAND_LABEL[band(hour)]}</span>
           </p>
           <button
             type="button"
@@ -144,6 +143,10 @@ export function TariffChart({
               </li>
             );
           })}
+          <li className="flex items-center justify-between gap-3 border-t border-border pt-1 text-[16px] font-semibold">
+            <span>I alt inkl. moms</span>
+            <span data-testid="hour-total">{sel.total === null ? "Mangler" : `${fixed(sel.total)} kr./kWh`}</span>
+          </li>
         </ul>
         {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
           <p className="mt-2 text-[12px] text-muted">
@@ -153,9 +156,9 @@ export function TariffChart({
         )}
       </div>
 
-      <details className="mt-3 rounded-[10px] border border-border bg-surface">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 text-[16px] text-accent">Se alle 24 timer som tabel</summary>
-        <div className="px-2 pb-3 sm:px-4">
+      <details className="mx-auto mt-2 max-w-[36rem]">
+        <summary className="flex min-h-11 cursor-pointer items-center text-[16px] text-accent">Se alle 24 timer som tabel</summary>
+        <div className="pb-3">
           <table className="w-full text-right text-[12px] sm:text-[14px]" id={`${idPrefix}-table`}>
             <caption className="sr-only">Pris pr. kWh time for time, kr. inkl. moms og fordelt på dele</caption>
             <thead>

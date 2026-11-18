@@ -48,7 +48,7 @@ const app = {
       number: c.number, name: c.name, slug: c.slug, zone: c.zone, gln: c.gln, verified: c.verified,
       crosscheck: c.crosscheck ? { url: c.crosscheck.url ?? null, checkedOn: c.crosscheck.checkedOn ?? null, result: c.crosscheck.result ?? null } : null,
       codes: t.codes, issues: c.issues,
-      rows: displayRows(rows, asOf).map(slim),
+      rows: displayRows(rows, asOf, 60).map(slim), // all upcoming rows within the fetch window, for the 52-week saving
       extras: t.extras.map(slim),
     };
   }),

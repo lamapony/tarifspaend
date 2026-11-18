@@ -44,7 +44,7 @@ export function Footer() {
       <div className="mx-auto max-w-[46rem] space-y-2 px-4 py-8 text-[14px] text-muted">
         <p className="font-semibold text-foreground">{FOOTER_DISCLAIMER}</p>
         <p>
-          Tariffer pr. {dateDa(data.asOf)} fra Energinets DataHub-prisliste. {data.licence.attribution}
+          Tariffer pr. {dateDa(data.asOf)} fra Energinets DataHub-prisliste. Indeholder data fra Energi Data Service (www.energidataservice.dk), brugt efter vilkårene «Conditions for use of Danish public-sector data».
         </p>
         <p>
           Ingen cookies, ingen sporing. Det du vælger og skriver, bliver i din browser.{" "}

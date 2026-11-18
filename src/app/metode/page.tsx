@@ -155,7 +155,7 @@ export default function Metode() {
         </table>
       </div>
       <p className="mt-4 max-w-[40rem] text-[14px] leading-relaxed">
-        {data.licence.attribution} Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
+        Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
         offentliggjort, uden garanti.
       </p>
       {data.sample && <p className="mt-2 font-semibold text-warn">Siden viser eksempeldata, ikke rigtige tal.</p>}

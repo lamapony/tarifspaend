@@ -16,14 +16,12 @@ export function runs(prices: (number | null)[]) {
 
 export function TariffPeriod({ row, label }: { row: PriceRow; label: string }) {
   return (
-    <div className="rounded-[10px] border border-border bg-surface p-4" data-period={row.validFrom} data-code={row.code}>
+    <div className="border-t-2 border-foreground pt-2" data-period={row.validFrom} data-code={row.code}>
       <h3 className="text-[16px] font-semibold">
-        {label}: {dateDa(row.validFrom)} til og med {lastDayDa(row.validTo)}
+        {label}: {dateDa(row.validFrom)} til og med {lastDayDa(row.validTo)}{" "}
+        <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>
       </h3>
-      <p className="text-[14px] text-muted">
-        {seasonOf(row.validFrom) === "vinter" ? "Vinter" : "Sommer"}. Kode {row.code}, «{row.note ?? "uden note"}». Kr./kWh ekskl. moms, som offentliggjort.
-      </p>
-      <table className="mt-2 w-full text-[14px]">
+      <table className="mt-1 w-full max-w-[28rem] text-[14px]">
         <caption className="sr-only">Nettarif pr. time, {dateDa(row.validFrom)}</caption>
         <thead>
           <tr className="border-b border-border text-muted">
