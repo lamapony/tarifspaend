@@ -23,5 +23,9 @@ No third-party requests, no cookies, no analytics.
   figures) comes right after the company name; validity text goes below the chart.
 - Moms is a neutral grey in the chart; nettarif orange is the only warm colour, so the subject stands out.
 - In "flyt forbruget" the per-run saving is the one big figure; the period saving is second; the two costs are one line.
-- Never say "om året" unless all 52 weeks have a published tariff; otherwise "over de næste N uger".
+- Never say "om året" unless all 52 weeks (364 days) have a published tariff; otherwise "over de næste N uger", or
+  "over de næste N dage" when the covered days are not whole weeks (the saving is prorated per day, never a full week
+  for a few-day slice).
+- With no season in the URL the explorer shows the row in force now; the toggle marks that row's season as "(nu)".
+- "Krydstjekket" belongs to one period and its 24 prices, never to a company.
 - Season toggle labels say which row is current ("Vinter (nu)", "Sommer (fra apr. 2027)").
