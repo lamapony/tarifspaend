@@ -6,6 +6,7 @@
 // The supplier's own markup and subscriptions are NOT included.
 import { addDays, currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
 import { MOMS } from "./constants";
+import { dateDa } from "./format";
 import type { AppData, Company, HourStat, PriceRow } from "./types";
 
 export type Components = {
@@ -156,6 +157,10 @@ export type YearSaving = {
   total: number;
   /** Days out of the next 364 with a published tariff (and a computable saving). */
   days: number;
+  /** First covered day, or null. */
+  firstDate: string | null;
+  /** True when the covered days are one unbroken run starting on asOf, so they really are "the next N days". */
+  contiguous: boolean;
   /** Last day (inclusive) with a published tariff inside the 364-day window, i.e. the real expiry, not a sampled week start. */
   lastDate: string | null;
   rows: string[];
@@ -181,7 +186,9 @@ export function yearlySaving(
 ): YearSaving {
   let total = 0;
   let days = 0;
+  let firstDate: string | null = null;
   let lastDate: string | null = null;
+  let lastK = -1;
   const rows = new Set<string>();
   const cache = new Map<PriceRow, number | null>();
   for (let k = 0; k < YEAR_DAYS; k++) {
@@ -196,15 +203,28 @@ export function yearlySaving(
     if (s === null || s === undefined) continue;
     total += (s * perWeek) / 7;
     days++;
+    firstDate ??= d;
     lastDate = d;
+    lastK = k;
     rows.add(row.validFrom);
   }
-  return { total, days, lastDate, rows: [...rows] };
+  return { total, days, firstDate, lastDate, contiguous: days > 0 && firstDate === asOf && days === lastK + 1, rows: [...rows] };
 }
 
-/** How the saving period is named: "om året" only when all 364 days have a published tariff. */
+/** How an unbroken saving period from today is named: "om året" only when all 364 days have a published tariff. */
 export function savingPeriod(days: number): string {
   if (days >= YEAR_DAYS) return "om året";
   if (days % 7 === 0) return days === 7 ? "over den næste uge" : `over de næste ${days / 7} uger`;
   return days === 1 ? "over den næste dag" : `over de næste ${days} dage`;
+}
+
+/**
+ * The words after the saving figure. "Over de næste N dage/uger" (or "om året") only when the covered days run unbroken
+ * from today; with a publication gap (e.g. only 18 and 25 November published) the count and the date range are named
+ * instead, because the days in between contribute nothing.
+ */
+export function savingLabel(y: Pick<YearSaving, "days" | "firstDate" | "lastDate" | "contiguous">): string {
+  if (y.contiguous) return savingPeriod(y.days);
+  if (y.days === 1) return `på 1 dag med offentliggjort tarif, ${dateDa(y.firstDate)}`;
+  return `på ${y.days} dage med offentliggjort tarif mellem ${dateDa(y.firstDate)} og ${dateDa(y.lastDate)}`;
 }
