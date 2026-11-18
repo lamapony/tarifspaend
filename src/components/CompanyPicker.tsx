@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Company } from "@/lib/types";
 
 const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a");
@@ -15,6 +15,13 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The delayed close after blur. Cancelled when focus comes back, so a stale timer never wipes a new search.
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelBlur = () => {
+    if (blurTimer.current !== null) clearTimeout(blurTimer.current);
+    blurTimer.current = null;
+  };
+  useEffect(() => cancelBlur, []);
   const sorted = useMemo(() => [...companies].sort((a, b) => a.name.localeCompare(b.name, "da")), [companies]);
   const matches = useMemo(() => {
     const q = norm((query ?? "").trim());
@@ -45,21 +52,25 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
         className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground"
         value={text}
         onFocus={(e) => {
+          cancelBlur();
           e.currentTarget.select();
           setOpen(true);
           setActive(0);
         }}
         onChange={(e) => {
+          cancelBlur();
           setQuery(e.target.value);
           setOpen(true);
           setActive(0);
         }}
-        onBlur={() =>
-          setTimeout(() => {
+        onBlur={() => {
+          cancelBlur();
+          blurTimer.current = setTimeout(() => {
+            blurTimer.current = null;
             setOpen(false);
             setQuery(null); // an unfinished search never leaves a different name in the box than the one shown below
-          }, 150)
-        }
+          }, 150);
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
