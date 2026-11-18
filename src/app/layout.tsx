@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { IS_REAL_DOMAIN, SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
-// Self-hosted at build time by next/font: no request to Google from the browser.
-const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600"], display: "swap", variable: "--font-plex" });
+// IBM Plex Sans (SIL OFL 1.1, see fonts/OFL.txt), latin subset, variable weight, committed so builds never fetch fonts.
+const plex = localFont({ src: "./fonts/IBMPlexSans-latin-var.woff2", weight: "100 700", display: "swap", variable: "--font-plex" });
 
 const description = "Nettarif, spotpris, Energinets tariffer, elafgift og moms time for time for alle danske netselskaber. Tal fra Energinets Energi Data Service.";
 
