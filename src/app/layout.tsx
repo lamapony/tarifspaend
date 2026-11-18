@@ -12,6 +12,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Tarifspænd: nettarif time for time",
   description,
+  // Approved mark (docs/brand). SVG first for modern browsers, PNG fallbacks, 180 px touch icon on an opaque paper ground.
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/icon-64.png", type: "image/png", sizes: "64x64" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   robots: IS_REAL_DOMAIN ? { index: true, follow: true } : { index: false, follow: false },
   openGraph: {
     type: "website",
