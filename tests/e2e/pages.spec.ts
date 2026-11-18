@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { isFlat } from "../../src/lib/tariff-core.mjs";
 import { asOf, checked, companies, current, dateDa, isZero, pick, rowsOf, verifiedNow } from "./live-data";
 
 // Radius while it has a row in force (the usual case), otherwise any company that has one: a publication gap right after
@@ -69,9 +70,11 @@ test("leaderboard ranks by the 18:00 tariff and explains flat tariffs", async ({
   const peaks = (await page.locator('[data-testid="leaderboard"] tbody tr').evaluateAll((rows) =>
     rows.filter((r) => r.querySelector("td")?.textContent !== "–").map((r) => Number(r.querySelector('[data-figure="peak"]')!.textContent!.replace(",", "."))),
   )) as number[];
-  expect(peaks.length).toBeGreaterThan(30);
+  // Ranked = a row in force that is not 0 in every hour (in a publication gap there are fewer).
+  const ranked = companies.filter((c) => current(c.number) && !isZero(c.number));
+  expect(peaks.length).toBe(ranked.length);
   for (let i = 1; i < peaks.length; i++) expect(peaks[i]).toBeGreaterThanOrEqual(peaks[i - 1]);
-  await expect(page.getByText(/Flad tarif/).first()).toBeVisible();
+  if (ranked.some((c) => isFlat(current(c.number)!.prices))) await expect(page.getByText(/Flad tarif/).first()).toBeVisible();
   await expect(page.getByTestId("source")).toContainText("ElectricitySupplierChangePerGridArea");
 });
 

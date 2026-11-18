@@ -108,12 +108,16 @@ test("blur, refocus and type: the pending blur reset does not wipe the new searc
 });
 
 test("without a season in the link, the row in force is shown and the flags describe that row", async ({ page }) => {
-  // Every company whose current row starts in a summer month (Kimbrer from 1 September in November 2026) plus Radius.
-  const pick = companies.filter((c) => {
+  // Every company whose current row starts in a summer month (Kimbrer from 1 September in November 2026) plus Radius,
+  // or any company with a row in force when Radius has none.
+  const summer = companies.filter((c) => {
     const r = current(c.number);
     return r && c.number !== "791" && Number(r.validFrom.slice(5, 7)) >= 4 && Number(r.validFrom.slice(5, 7)) <= 9;
   });
-  for (const c of [companies.find((x) => x.number === "791")!, ...pick]) {
+  const base = pick("791", (c) => !!current(c.number));
+  const list = [...new Set([...(base ? [base] : []), ...summer])];
+  test.skip(list.length === 0, "no company has a row in force in this snapshot");
+  for (const c of list) {
     const r = current(c.number)!;
     await page.goto("about:blank"); // a hash-only goto would not reload the page
     await page.goto(`/#selskab=${c.slug}`);
