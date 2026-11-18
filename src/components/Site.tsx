@@ -26,10 +26,10 @@ export function Header() {
           <Wordmark />
         </Link>
         <nav aria-label="Hovedmenu" className="flex text-[16px]">
-          <Link href="/netselskaber" className="flex min-h-11 items-center px-2 text-foreground underline-offset-4 hover:underline">
+          <Link href="/netselskaber" className="flex min-h-11 items-center px-2 text-foreground no-underline hover:underline">
             Netselskaber
           </Link>
-          <Link href="/metode" className="flex min-h-11 items-center px-2 text-foreground underline-offset-4 hover:underline">
+          <Link href="/metode" className="flex min-h-11 items-center px-2 text-foreground no-underline hover:underline">
             Metode
           </Link>
         </nav>

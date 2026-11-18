@@ -22,7 +22,7 @@ export default function Leaderboard() {
         Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19.
         Kl. 18 ligger i spidslast for de fleste selskaber. Spotpris, Energinet, elafgift og moms er ens for alle selskaber i samme område og er ikke med her.
       </p>
-      <section aria-labelledby="liste" className="mt-6 rounded-[10px] border border-border bg-surface p-3 sm:p-6">
+      <section aria-labelledby="liste" className="mt-6 rounded-[10px] border border-border bg-surface p-2 sm:p-6">
         <h2 id="liste" className="sr-only">Rangliste</h2>
         <table className="w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
           <caption className="sr-only">Netselskaber efter nettarif kl. 18, laveste først</caption>
@@ -40,7 +40,7 @@ export default function Leaderboard() {
               return (
                 <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
                   <td className="py-2 pr-2">{x.status === "ranked" ? x.rank : "–"}</td>
-                  <td className="py-2">
+                  <td className="py-2 [overflow-wrap:anywhere]">
                     <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center">
                       {x.company.name}
                     </Link>
