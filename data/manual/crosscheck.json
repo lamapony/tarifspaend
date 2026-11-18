@@ -1,1 +1,51 @@
-{ "_comment": "Manual cross-check of the household C tariff against the grid company own price sheet. Filled by hand; see docs/STATUS.md." }
+{
+ "_comment": "Manual cross-check of the current household C tariff (winter 2026/27) against the grid company's own price sheet, done 2026-11-18 by reading the company website. Only 'verified: true' companies lose the 'Ikke krydstjekket' label. See docs/STATUS.md.",
+ "791": {
+  "verified": true,
+  "url": "https://app.cerius-radius.dk/assets/files/Radius%20-%201.%20april%202026%20-%20Fuld%20prisliste.pdf",
+  "checkedOn": "2026-11-18",
+  "result": "Prisliste pr. 1. april 2026, vinter C: 10,62 / 31,85 / 95,56 øre/kWh ekskl. moms = DataHub 0,106175 / 0,318524 / 0,955573 kr./kWh (afrundet). Selskabets side viser endnu ikke DataHub-priserne fra 1. januar 2027."
+ },
+ "740": {
+  "verified": true,
+  "url": "https://app.cerius-radius.dk/assets/files/Cerius%20-%201.%20april%202026%20-%20Fuld%20prisliste.pdf",
+  "checkedOn": "2026-11-18",
+  "result": "Prisliste pr. 1. april 2026, vinter C: 11,53 / 34,60 / 103,80 øre/kWh ekskl. moms = DataHub 0,115336 / 0,346008 / 1,038025 kr./kWh (afrundet). Selskabets side viser endnu ikke DataHub-priserne fra 1. januar 2027."
+ },
+ "016": {
+  "verified": true,
+  "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+  "checkedOn": "2026-11-18",
+  "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027."
+ },
+ "131": {
+  "verified": true,
+  "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+  "checkedOn": "2026-11-18",
+  "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027."
+ },
+ "344": {
+  "verified": true,
+  "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+  "checkedOn": "2026-11-18",
+  "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027."
+ },
+ "151": {
+  "verified": true,
+  "url": "https://konstant.dk/tariffer-priser-og-vilkaar/",
+  "checkedOn": "2026-11-18",
+  "result": "KONSTANT's side, vinter C: 6,05 / 18,16 / 54,49 øre/kWh ekskl. moms = DataHub 0,0605 / 0,1816 / 0,5449. Selskabet udbetaler desuden en samlet rabat (18,28 % 1.7.–31.12.2026, 16,33 % fra 1.1.2027), som ikke er trukket fra her. Sidens TLS-certifikat fejlede ved kontrollen."
+ },
+ "245": {
+  "verified": true,
+  "url": "https://konstant.dk/tariffer-priser-og-vilkaar/",
+  "checkedOn": "2026-11-18",
+  "result": "KONSTANT's side, vinter C: 6,05 / 18,16 / 54,49 øre/kWh ekskl. moms = DataHub 0,0605 / 0,1816 / 0,5449. Selskabet udbetaler desuden en samlet rabat (18,28 % 1.7.–31.12.2026, 16,33 % fra 1.1.2027), som ikke er trukket fra her. Sidens TLS-certifikat fejlede ved kontrollen."
+ },
+ "244": {
+  "verified": true,
+  "url": "https://www.trefor.dk/priser/",
+  "checkedOn": "2026-11-18",
+  "result": "TREFOR El-net prisblad pr. 1. juli 2026, vinter okt.–dec. 2026 C: 4,29 / 12,88 / 38,63 øre/kWh ekskl. moms = DataHub 0,0429 / 0,1288 / 0,3863. Fra 1. januar 2027 ændres timerne (00–03 bliver højlast); DataHub har allerede de nye priser."
+ }
+}

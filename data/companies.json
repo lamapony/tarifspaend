@@ -7,8 +7,13 @@
    "gln": "5790002502699",
    "slug": "n1-016",
    "zone": "DK1",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+    "checkedOn": "2026-11-18",
+    "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027."
+   },
    "codes": [
     "C-Tarif"
    ],
@@ -72,8 +77,13 @@
    "gln": "5790001089030",
    "slug": "n1-131",
    "zone": "DK1",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+    "checkedOn": "2026-11-18",
+    "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027."
+   },
    "codes": [
     "CD"
    ],
@@ -98,8 +108,13 @@
    "gln": "5790000704842",
    "slug": "konstant-net-151",
    "zone": "DK1",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://konstant.dk/tariffer-priser-og-vilkaar/",
+    "checkedOn": "2026-11-18",
+    "result": "KONSTANT's side, vinter C: 6,05 / 18,16 / 54,49 øre/kWh ekskl. moms = DataHub 0,0605 / 0,1816 / 0,5449. Selskabet udbetaler desuden en samlet rabat (18,28 % 1.7.–31.12.2026, 16,33 % fra 1.1.2027), som ikke er trukket fra her. Sidens TLS-certifikat fejlede ved kontrollen."
+   },
    "codes": [
     "C_FBTNTR_B"
    ],
@@ -138,8 +153,13 @@
    "gln": "5790000392261",
    "slug": "trefor-el-net",
    "zone": "DK1",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://www.trefor.dk/priser/",
+    "checkedOn": "2026-11-18",
+    "result": "TREFOR El-net prisblad pr. 1. juli 2026, vinter okt.–dec. 2026 C: 4,29 / 12,88 / 38,63 øre/kWh ekskl. moms = DataHub 0,0429 / 0,1288 / 0,3863. Fra 1. januar 2027 ændres timerne (00–03 bliver højlast); DataHub har allerede de nye priser."
+   },
    "codes": [
     "C"
    ],
@@ -151,8 +171,13 @@
    "gln": "5790000683345",
    "slug": "konstant-net-245",
    "zone": "DK1",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://konstant.dk/tariffer-priser-og-vilkaar/",
+    "checkedOn": "2026-11-18",
+    "result": "KONSTANT's side, vinter C: 6,05 / 18,16 / 54,49 øre/kWh ekskl. moms = DataHub 0,0605 / 0,1816 / 0,5449. Selskabet udbetaler desuden en samlet rabat (18,28 % 1.7.–31.12.2026, 16,33 % fra 1.1.2027), som ikke er trukket fra her. Sidens TLS-certifikat fejlede ved kontrollen."
+   },
    "codes": [
     "C_FBTNTR_B"
    ],
@@ -204,8 +229,13 @@
    "gln": "5790000611003",
    "slug": "n1-344",
    "zone": "DK1",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+    "checkedOn": "2026-11-18",
+    "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027."
+   },
    "codes": [
     "T-C-F-F-TD",
     "T-C-F-T-TD"
@@ -403,8 +433,13 @@
    "gln": "5790000705184",
    "slug": "cerius",
    "zone": "DK2",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://app.cerius-radius.dk/assets/files/Cerius%20-%201.%20april%202026%20-%20Fuld%20prisliste.pdf",
+    "checkedOn": "2026-11-18",
+    "result": "Prisliste pr. 1. april 2026, vinter C: 11,53 / 34,60 / 103,80 øre/kWh ekskl. moms = DataHub 0,115336 / 0,346008 / 1,038025 kr./kWh (afrundet). Selskabets side viser endnu ikke DataHub-priserne fra 1. januar 2027."
+   },
    "codes": [
     "30TR_C_ET"
    ],
@@ -429,8 +464,13 @@
    "gln": "5790000705689",
    "slug": "radius-elnet",
    "zone": "DK2",
-   "verified": false,
-   "crosscheck": null,
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://app.cerius-radius.dk/assets/files/Radius%20-%201.%20april%202026%20-%20Fuld%20prisliste.pdf",
+    "checkedOn": "2026-11-18",
+    "result": "Prisliste pr. 1. april 2026, vinter C: 10,62 / 31,85 / 95,56 øre/kWh ekskl. moms = DataHub 0,106175 / 0,318524 / 0,955573 kr./kWh (afrundet). Selskabets side viser endnu ikke DataHub-priserne fra 1. januar 2027."
+   },
    "codes": [
     "DT_C_01"
    ],

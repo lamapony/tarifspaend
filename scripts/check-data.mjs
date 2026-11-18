@@ -12,6 +12,7 @@ const { tariffs, energinet } = await load("tariffs.json");
 const spot = await load("spot.json");
 const kommuner = await load("kommuner.json");
 
+const crosscheck = await load("manual/crosscheck.json");
 const CEILING = 5; // DKK/kWh excl. VAT; no household grid tariff is anywhere near this
 const flagged = [];
 let ok = 0;
@@ -30,6 +31,8 @@ for (const c of companies) {
   assert.ok(/^\d{3}$/.test(c.number), `${c.name}: grid company number`);
   assert.ok(c.gln && /^\d{13}$/.test(c.gln), `${c.name}: GLN`);
   assert.ok(["DK1", "DK2"].includes(c.zone), `${c.name}: zone DK1/DK2`);
+  assert.equal(c.verified, Boolean(crosscheck[c.number]?.verified), `${c.name}: verified flag matches data/manual/crosscheck.json (re-run npm run data)`);
+  if (c.verified) assert.ok(c.crosscheck?.url, `${c.name}: verified needs a price-sheet URL`);
   const t = tariffs[c.number];
   assert.ok(t, `${c.name}: tariff entry`);
   for (const r of [...t.rows, ...t.extras]) {

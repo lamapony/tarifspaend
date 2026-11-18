@@ -1,0 +1,58 @@
+# Tarifspænd: design tokens
+
+## Layout (one choice, justified)
+One centred column (max 46rem), task order top to bottom: pick company → chart → "flyt forbruget" → sources.
+Why: the chart needs the full width on a 375 px phone, the reading order equals the task order, and a desktop
+two-column split would separate the chart from the numbers it explains. On 1440 px the column stays readable
+(< 80 characters) and the chart grows to the column width.
+
+```
+[Tarifspænd]                 Netselskaber  Metode
+H1  Hvad koster en kWh hos dit netselskab?
+    [ Søg netselskab ......... ]   Ved du ikke hvilket? (kommune) | Find via adresse
+──────────────────────────────────────────────
+Radius Elnet A/S  ·DK2·  Vinter | Sommer
+Kl. 18: 3,52 kr.    Kl. 02: 1,92 kr.   (incl. moms)
+[ 24 stacked bars, 17–21 band shaded ]
+[ ‹ ] Kl. 18–19 spidslast [ › ]   breakdown = legend
+Se alle 24 timer som tabel ▸
+Kilde: …
+──────────────────────────────────────────────
+Flyt forbruget  [Elbil][Opvask][Vask][Varmepumpe]
+```
+
+## Colour
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| background | `#eef1f3` | `#0e1418` | page (cool "grid grey" paper, not cream) |
+| surface | `#ffffff` | `#162026` | panels, chart surface |
+| foreground | `#10181e` | `#e8edf0` | text |
+| muted | `#4f5d66` | `#a3b1ba` | secondary text (≥ 4.5:1) |
+| border | `#d4dbe0` | `#2a363e` | hairlines |
+| accent | `#005f73` | `#5cc4d6` | links, focus, selected controls (petrol) |
+| peak | `#f3e7dc` | `#2c2219` | shaded 17–21 band behind the chart |
+| warn | `#8a4b00` on `#fff3df` | `#ffc46b` on `#2e2210` | "not cross-checked", sample banner |
+
+Chart series (one colour per cost component, same on every page; validated with the dataviz validator, light and
+dark pass; light aqua/yellow/magenta are < 3:1 so the legend + table carry identity):
+
+| Component | Light | Dark |
+|---|---|---|
+| Nettarif (bottom, the subject) | `#eb6834` | `#d95926` |
+| Spotpris (30-day average) | `#2a78d6` | `#3987e5` |
+| Energinet (transmission + system) | `#1baf7a` | `#199e70` |
+| Elafgift | `#eda100` | `#c98500` |
+| Moms | `#e87ba4` | `#d55181` |
+
+## Type
+IBM Plex Sans (self-hosted by next/font, latin), tabular figures for all numbers. Utility/engineering heritage fits
+grid infrastructure; distinct from Lønspænd's Schibsted Grotesk.
+
+Six sizes only: 12 (fine print, axis), 14 (secondary), 16 (body), 20 (section titles), 28 (company/result figures),
+36 (H1 on ≥ 640 px; 28 on phones).
+
+## Spacing
+4 px base: 4, 8, 12, 16, 24, 32, 48, 64. Panels pad 16 (phone) / 24 (desktop). Tap targets ≥ 44 px.
+
+## Shape
+Radius 10 for panels, 999 for chips, 3 for bar ends. No shadows except focus rings. Borders 1 px.

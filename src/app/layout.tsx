@@ -1,12 +1,42 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans } from "next/font/google";
+import { IS_REAL_DOMAIN, SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Tarifspænd", description: "Nettarif time for time." };
+// Self-hosted at build time by next/font: no request to Google from the browser.
+const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600"], display: "swap", variable: "--font-plex" });
+
+const description = "Nettarif, spotpris, Energinets tariffer, elafgift og moms time for time for alle danske netselskaber. Tal fra Energinets Energi Data Service.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: "Tarifspænd: nettarif time for time",
+  description,
+  robots: IS_REAL_DOMAIN ? { index: true, follow: true } : { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    locale: "da_DK",
+    siteName: "Tarifspænd",
+    title: "Hvad koster en kWh hos dit netselskab?",
+    description,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Tarifspænd: nettarif time for time" }],
+  },
+  twitter: { card: "summary_large_image", title: "Hvad koster en kWh hos dit netselskab?", description, images: ["/og.png"] },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef1f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1418" },
+  ],
+};
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="da">
-      <body>{children}</body>
+    <html lang="da" className={plex.variable}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
