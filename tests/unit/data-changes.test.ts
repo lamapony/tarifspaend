@@ -23,7 +23,7 @@ describe("diffTariffs", () => {
       ["net 791", "effective", "2027-01-01"],
       ["Energinet 40000", "effective", "2027-01-01"],
     ]);
-    expect(summary(changes)).toContain("row in force changed: from 2026-10-01 → from 2027-01-01");
+    expect(summary(changes)).toContain("row in force changed: from 2026-10-01 to 2027-01-01 → from 2027-01-01 to 2027-04-01");
   });
   it("a row that expires with nothing after it is reported as no tariff in force", () => {
     const rows = [r("2026-11-16", "2026-11-21", 1)];
@@ -35,5 +35,18 @@ describe("diffTariffs", () => {
     const old = t("2026-11-18", [r("2026-10-01", "2027-01-01", 1, "A"), r("2026-10-01", "2027-01-01", 1, "B")]);
     const neu = t("2026-11-25", [r("2026-10-01", "2027-01-01", 1, "B"), r("2026-10-01", "2027-01-01", 1, "A")]);
     expect(diffTariffs(old, neu)).toEqual([]);
+  });
+  it("two rows start on the same date: the shorter one expires while the other stays in force, source rows unchanged", () => {
+    // Same ValidFrom, different ValidTo and prices. Neither row is edited and the start date of the row in force does
+    // not move, but the price that applies does, so the site must be rebuilt.
+    const rows = [r("2026-10-01", "2026-11-20", 1), r("2026-10-01", "2027-01-01", 2)];
+    const changes = diffTariffs(t("2026-11-18", rows), t("2026-11-25", rows));
+    expect(changes.map((c) => [c.kind, c.validFrom])).toEqual([["effective", "2026-10-01"]]);
+    expect(summary(changes)).toContain("from 2026-10-01 to 2026-11-20 → from 2026-10-01 to 2027-01-01");
+  });
+  it("the same period under two codes with equal prices does not flap, whatever order they are published in", () => {
+    const a = r("2026-10-01", "2027-01-01", 1, "A");
+    const b = { ...r("2026-10-01", "2027-01-01", 1, "B"), prices: [1, 1, ...Array(22).fill(null)] }; // same hourly prices, written out
+    expect(diffTariffs(t("2026-11-18", [a, b]), t("2026-11-25", [b, a]))).toEqual([]);
   });
 });
