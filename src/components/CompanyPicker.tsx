@@ -8,20 +8,23 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g
 /** Accessible combobox (ARIA 1.2 pattern): type to filter, arrows to move, Enter to pick. */
 export function CompanyPicker({ companies, value, onChange }: { companies: Company[]; value: Company; onChange: (c: Company) => void }) {
   const id = useId();
-  const [query, setQuery] = useState(value.name);
+  // What the user is typing; null = not editing, so the box shows the selected company (also after a hash link or a
+  // choice made elsewhere, e.g. the kommune helper).
+  const [query, setQuery] = useState<string | null>(null);
+  const text = query ?? value.name;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const sorted = useMemo(() => [...companies].sort((a, b) => a.name.localeCompare(b.name, "da")), [companies]);
   const matches = useMemo(() => {
-    const q = norm(query.trim());
+    const q = norm((query ?? "").trim());
     if (!q || query === value.name) return sorted;
     return sorted.filter((c) => norm(c.name).includes(q) || c.number.includes(q));
   }, [query, sorted, value.name]);
 
   const pick = (c: Company) => {
     onChange(c);
-    setQuery(c.name);
+    setQuery(null);
     setOpen(false);
   };
 
@@ -40,7 +43,7 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
         aria-activedescendant={open && matches[active] ? `${id}-opt-${matches[active].number}` : undefined}
         autoComplete="off"
         className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground"
-        value={query}
+        value={text}
         onFocus={(e) => {
           e.currentTarget.select();
           setOpen(true);
@@ -51,7 +54,12 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
           setOpen(true);
           setActive(0);
         }}
-        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onBlur={() =>
+          setTimeout(() => {
+            setOpen(false);
+            setQuery(null); // an unfinished search never leaves a different name in the box than the one shown below
+          }, 150)
+        }
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -65,7 +73,7 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
             pick(matches[active]);
           } else if (e.key === "Escape") {
             setOpen(false);
-            setQuery(value.name);
+            setQuery(null);
           }
         }}
       />
@@ -76,7 +84,7 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
           aria-label="Netselskaber"
           className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[10px] border border-border bg-surface py-1 shadow-lg"
         >
-          {matches.length === 0 && <li className="px-3 py-3 text-[16px] text-muted">Intet netselskab matcher «{query}»</li>}
+          {matches.length === 0 && <li className="px-3 py-3 text-[16px] text-muted">Intet netselskab matcher «{text}»</li>}
           {matches.map((c, i) => (
             <li
               key={c.number}

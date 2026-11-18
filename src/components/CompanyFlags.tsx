@@ -1,18 +1,23 @@
+import { isChecked } from "@/lib/cost";
 import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, lastDayDa } from "@/lib/format";
-import type { Company } from "@/lib/types";
+import type { Company, PriceRow } from "@/lib/types";
 
-/** Honest caveats for one company: cross-check status, zero rows, very short validity, extra charges not added. */
-export function CompanyFlags({ company, compact = false }: { company: Company; compact?: boolean }) {
-  const cur = currentRow(company.rows, data.asOf);
+/**
+ * Honest caveats for the tariff row on screen (`row`, default: the row in force now): cross-check status of that
+ * period, zero rows, very short validity, extra charges not added.
+ */
+export function CompanyFlags({ company, row, compact = false }: { company: Company; row?: PriceRow | null; compact?: boolean }) {
+  const cur = row === undefined ? currentRow(company.rows, data.asOf) : row;
+  const isCurrent = !!cur && cur === currentRow(company.rows, data.asOf);
   const zero = cur ? hourlyPrices(cur.prices).every((v) => v === 0) : false;
   const days = cur?.validTo ? (Date.parse(cur.validTo) - Date.parse(cur.validFrom)) / 86_400_000 : null;
   return (
     <div className={`mt-2 space-y-2 ${compact ? "text-[12px]" : "text-[14px]"}`}>
-      {company.verified && company.crosscheck?.url ? (
+      {isChecked(company, cur) && company.crosscheck?.url ? (
         <p className="text-muted" data-testid="verified">
-          Gældende periode krydstjekket mod{" "}
+          {isCurrent ? "Gældende periode" : `Perioden fra ${dateDa(cur?.validFrom ?? null)}`} krydstjekket mod{" "}
           <a href={company.crosscheck.url} target="_blank" rel="noopener noreferrer">
             selskabets eget prisblad
           </a>{" "}

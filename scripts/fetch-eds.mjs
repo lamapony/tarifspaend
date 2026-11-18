@@ -10,7 +10,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { addDays, conflictingDates, covers, currentRow } from "../src/lib/tariff-core.mjs";
+import { addDays, checkedRow, conflictingDates, covers, currentRow } from "../src/lib/tariff-core.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "data");
@@ -172,10 +172,12 @@ async function main() {
       review.push({ number, name, code: row.code, note: row.note, validFrom: row.validFrom, validTo: row.validTo });
     }
 
+    // A manual check certifies one period and its 24 prices; it lapses if DataHub re-prices or drops that row.
     const cc = crosscheck[number];
+    const ccMeta = cc ? Object.fromEntries(Object.entries(cc).filter(([k]) => k !== "hours")) : null;
     companies.push({
       number, name, gln, slug: slugify(name), zone: null,
-      verified: Boolean(cc?.verified), crosscheck: cc ?? null,
+      verified: Boolean(checkedRow(cc, rows)), crosscheck: ccMeta,
       codes, issues,
     });
     tariffs[number] = { codes, rows, extras, ignored: wl?.ignored ?? {} };

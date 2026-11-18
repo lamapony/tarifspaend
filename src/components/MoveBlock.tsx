@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { PRESETS } from "@/lib/constants";
-import { moveSaving, yearlySaving, type Components } from "@/lib/cost";
+import { moveSaving, savingPeriod, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, wholeKr } from "@/lib/format";
 import type { Company } from "@/lib/types";
@@ -83,10 +83,12 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
           <p className="text-[28px] font-semibold leading-tight">
             Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
           </p>
-          {year && year.weeks > 0 && (
+          {year && year.days > 0 && (
             <p className="mt-1 text-[20px] font-semibold" data-testid="year">
-              ca. {wholeKr(year.total)} {year.weeks === 52 ? "om året" : `over de næste ${year.weeks} uger`}
-              {year.weeks < 52 && year.lastDate ? <span className="text-[16px] font-normal"> (tarifferne er offentliggjort til {dateDa(year.lastDate)})</span> : null}{" "}
+              ca. {wholeKr(year.total)} {savingPeriod(year.days)}
+              {year.days < YEAR_DAYS && year.lastDate ? (
+                <span className="text-[16px] font-normal"> (tarifferne er offentliggjort til og med {dateDa(year.lastDate)})</span>
+              ) : null}{" "}
               <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
             </p>
           )}
@@ -94,9 +96,10 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
             Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)} Kl. {hh(move.to)}–{end(move.to)} (billigst): {kr(move.toCost)}
           </p>
           <p className="mt-3 text-[12px] leading-relaxed text-muted">
-            {year && year.weeks > 0 && (
+            {year && year.days > 0 && (
               <>
-                Regnet uge for uge med den nettarif, der er offentliggjort for hver uge; uger uden offentliggjort tarif er ikke med.{" "}
+                Regnet dag for dag med den nettarif, der er offentliggjort for hver dag, og gangene fordelt jævnt over ugens dage; dage uden offentliggjort
+                tarif er ikke med.{" "}
               </>
             )}
             {preset.kwhSource}{" "}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
-import { leaderboard } from "@/lib/cost";
+import { isChecked, leaderboard } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, lastDayDa, published } from "@/lib/format";
 
@@ -46,11 +46,11 @@ export default function Leaderboard() {
                     </Link>
                     <span className="block text-[12px] text-muted">
                       {x.company.zone}
-                      {x.flat && ". Flad tarif: samme pris hele døgnet, så det sparer intet at flytte forbrug"}
+                      {x.flat && ". Flad tarif: samme nettarif hele døgnet, så flytning sparer kun på spotprisen"}
                       {short && x.row && `. Gælder kun til og med ${lastDayDa(x.row.validTo)}`}
                       {x.status === "zero" && ". Prislisten viser 0,00 i alle timer. Ikke rangeret"}
                       {x.status === "missing" && ". Ingen gældende tarif. Ikke rangeret"}
-                      {!x.company.verified && ". Ikke krydstjekket mod selskabets prisblad"}
+                      {!isChecked(x.company, x.row) && ". Ikke krydstjekket mod selskabets prisblad"}
                     </span>
                   </td>
                   <td className="py-2 text-right">

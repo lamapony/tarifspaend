@@ -105,6 +105,29 @@ export function rowForSeason(company: Company, season: "vinter" | "sommer", asOf
   return past.length ? { row: past[past.length - 1], status: "expired" } : null;
 }
 
+export type Shown = { row: PriceRow; status: "current" | "upcoming" | "expired"; season: "vinter" | "sommer" };
+
+/**
+ * The row the explorer shows. Without an explicit season choice it is the row in force on asOf, whatever season its
+ * start date falls in (e.g. a row from 1 September is "sommer" but is still the current tariff in November).
+ * With an explicit choice it is rowForSeason. Falls back to the other season only when the asked one has no row.
+ */
+export function shownRow(company: Company, season: "vinter" | "sommer" | null, asOf: string): Shown | null {
+  const cur = currentRow(company.rows, asOf);
+  const want = season ?? (cur ? seasonOf(cur.validFrom) : "vinter");
+  const other = want === "vinter" ? "sommer" : "vinter";
+  const hit = rowForSeason(company, want, asOf);
+  if (hit) return { ...hit, season: want };
+  const alt = rowForSeason(company, other, asOf);
+  return alt ? { ...alt, season: other } : null;
+}
+
+/** True when `row` is the period a manual price-sheet check certifies (and DataHub has not re-priced it since). */
+export function isChecked(company: Company, row: PriceRow | null | undefined): boolean {
+  const c = company.checked;
+  return !!row && !!c && row.code === c.code && row.validFrom === c.validFrom && row.validTo === c.validTo;
+}
+
 /** Grid tariff at a clock hour for the row in force on asOf, or null. */
 export function gridAt(company: Company, asOf: string, hour: number): number | null {
   const r = currentRow(company.rows, asOf);
@@ -129,12 +152,22 @@ export function leaderboard(companies: Company[], asOf: string) {
   return [...ranked, ...rows.filter((x) => x.status !== "ranked")];
 }
 
-export type YearSaving = { total: number; weeks: number; lastDate: string | null; rows: string[] };
+export type YearSaving = {
+  total: number;
+  /** Days out of the next 364 with a published tariff (and a computable saving). */
+  days: number;
+  /** Last day (inclusive) with a published tariff inside the 364-day window, i.e. the real expiry, not a sampled week start. */
+  lastDate: string | null;
+  rows: string[];
+};
+
+export const YEAR_DAYS = 364; // 52 weeks
 
 /**
- * Saving over the next 52 weeks: for each week starting at asOf + 7k, the tariff row in force that day (if published)
- * gives that week's per-run saving; weeks without a published tariff are left out, never estimated. The spot snapshot
- * is the same for every week (a stated limitation).
+ * Saving over the next 52 weeks, counted day by day: `perWeek` runs are spread evenly over the 7 days of a week, and
+ * each day earns its share (perWeek / 7 runs) at the per-run saving of the tariff row in force that day. Days without
+ * a published tariff are left out, never estimated, so a row that covers 3 days earns 3/7 of a week. The spot
+ * snapshot is the same for every day (a stated limitation).
  */
 export function yearlySaving(
   company: Company,
@@ -147,12 +180,12 @@ export function yearlySaving(
   from = 18,
 ): YearSaving {
   let total = 0;
-  let weeks = 0;
+  let days = 0;
   let lastDate: string | null = null;
   const rows = new Set<string>();
   const cache = new Map<PriceRow, number | null>();
-  for (let k = 0; k < 52; k++) {
-    const d = addDays(asOf, 7 * k);
+  for (let k = 0; k < YEAR_DAYS; k++) {
+    const d = addDays(asOf, k);
     const row = currentRow(company.rows, d);
     if (!row) continue;
     if (!cache.has(row)) {
@@ -161,10 +194,17 @@ export function yearlySaving(
     }
     const s = cache.get(row);
     if (s === null || s === undefined) continue;
-    total += s * perWeek;
-    weeks++;
+    total += (s * perWeek) / 7;
+    days++;
     lastDate = d;
     rows.add(row.validFrom);
   }
-  return { total, weeks, lastDate, rows: [...rows] };
+  return { total, days, lastDate, rows: [...rows] };
+}
+
+/** How the saving period is named: "om året" only when all 364 days have a published tariff. */
+export function savingPeriod(days: number): string {
+  if (days >= YEAR_DAYS) return "om året";
+  if (days % 7 === 0) return days === 7 ? "over den næste uge" : `over de næste ${days / 7} uger`;
+  return days === 1 ? "over den næste dag" : `over de næste ${days} dage`;
 }

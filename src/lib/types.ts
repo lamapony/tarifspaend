@@ -27,7 +27,8 @@ export type Company = {
   slug: string;
   zone: Zone;
   gln: string;
-  verified: boolean;
+  /** The period (one row) a manual price-sheet check certifies; null if none, or if DataHub has re-priced it since. */
+  checked: { code: string; validFrom: string; validTo: string | null } | null;
   crosscheck: { url: string | null; checkedOn: string | null; result: string | null } | null;
   codes: string[];
   issues: string[];

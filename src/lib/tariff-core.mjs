@@ -131,3 +131,26 @@ export function addDays(/** @type {string} */ date, /** @type {number} */ days) 
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/**
+ * @typedef {Object} Crosscheck
+ * @property {boolean} [verified]
+ * @property {{ code: string, validFrom: string, validTo: string | null }} [period] the row that was compared
+ * @property {(number | null)[]} [hours] its 24 hourly DataHub prices at the time of the check
+ */
+
+/**
+ * The row a manual price-sheet check certifies, or null. A check covers exactly one period (code, ValidFrom, ValidTo)
+ * and the 24 hourly prices seen at the time: if DataHub later re-prices that row, or the row is gone, the check no
+ * longer applies. Any other row (a later one, or a corrected one) is not cross-checked.
+ * @template {PriceRow} T
+ * @param {Crosscheck | null | undefined} cc
+ * @param {T[]} rows
+ * @returns {T | null}
+ */
+export function checkedRow(cc, rows) {
+  if (!cc?.verified || !cc.period || !Array.isArray(cc.hours) || cc.hours.length !== 24) return null;
+  const { code, validFrom, validTo } = cc.period;
+  const want = JSON.stringify(cc.hours);
+  return rows.find((r) => r.code === code && r.validFrom === validFrom && r.validTo === validTo && JSON.stringify(hourlyPrices(r.prices)) === want) ?? null;
+}

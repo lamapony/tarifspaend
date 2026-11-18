@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conflictingDates, currentRow, dedupeByPeriod, displayRows, hourlyPrices, isFlat, seasonOf } from "@/lib/tariff-core.mjs";
+import { checkedRow, conflictingDates, currentRow, dedupeByPeriod, displayRows, hourlyPrices, isFlat, seasonOf } from "@/lib/tariff-core.mjs";
 
 const flat = (p: number) => [p, ...Array(23).fill(null)];
 const shaped = (night: number, day: number, peak: number) =>
@@ -72,5 +72,27 @@ describe("codes and periods", () => {
       row("C", "2027-01-01", "2027-04-01", flat(4)),
     ];
     expect(displayRows(rows, "2026-11-18").map((r) => r.validFrom)).toEqual(["2025-10-01", "2026-04-01", "2026-10-01", "2027-01-01"]);
+  });
+});
+
+describe("checkedRow (a price-sheet check is bound to one period and its 24 prices)", () => {
+  const winter = row("DT_C_01", "2026-10-01", "2027-01-01", shaped(0.106175, 0.318524, 0.955573));
+  const next = row("DT_C_01", "2027-01-01", "2027-04-01", shaped(0.11, 0.33, 1.043399));
+  const cc = { verified: true, period: { code: "DT_C_01", validFrom: "2026-10-01", validTo: "2027-01-01" }, hours: hourlyPrices(winter.prices) };
+  it("matches the checked period with unchanged prices", () => {
+    expect(checkedRow(cc, [winter, next])).toBe(winter);
+  });
+  it("lapses when DataHub corrects a price of the checked period", () => {
+    const fixed = row("DT_C_01", "2026-10-01", "2027-01-01", shaped(0.106175, 0.318524, 0.96));
+    expect(checkedRow(cc, [fixed, next])).toBeNull();
+  });
+  it("lapses when the period's validity or code changes, or the check has no period", () => {
+    expect(checkedRow(cc, [row("DT_C_01", "2026-10-01", "2027-02-01", winter.prices)])).toBeNull();
+    expect(checkedRow(cc, [row("DT_C_02", "2026-10-01", "2027-01-01", winter.prices)])).toBeNull();
+    expect(checkedRow({ verified: true }, [winter])).toBeNull();
+    expect(checkedRow({ ...cc, verified: false }, [winter])).toBeNull();
+  });
+  it("never certifies a later row, even once it is in force", () => {
+    expect(checkedRow(cc, [next])).toBeNull();
   });
 });

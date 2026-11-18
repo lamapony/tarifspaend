@@ -8,7 +8,7 @@ import { MoveBlock } from "@/components/MoveBlock";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { dayProfile, rowForSeason } from "@/lib/cost";
+import { dayProfile, rowForSeason, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, hourRange, lastDayDa } from "@/lib/format";
 import type { Company } from "@/lib/types";
@@ -32,7 +32,8 @@ function readHash(): { slug?: string; season?: Season } {
 export function Explorer() {
   const byNumber = useMemo(() => new Map(data.companies.map((c) => [c.number, c])), []);
   const [company, setCompany] = useState<Company>(byNumber.get(DEFAULT_COMPANY) ?? data.companies[0]);
-  const [season, setSeason] = useState<Season>("vinter");
+  // null = no explicit choice: show the row in force now, whatever season its start date falls in.
+  const [season, setSeason] = useState<Season | null>(null);
   const [kommune, setKommune] = useState("");
 
   useEffect(() => {
@@ -42,15 +43,16 @@ export function Explorer() {
     if (h.season) setSeason(h.season);
   }, []);
 
-  const choose = (c: Company, s: Season = season) => {
+  const choose = (c: Company, s: Season | null = season) => {
     setCompany(c);
     setSeason(s);
-    history.replaceState(null, "", `#selskab=${c.slug}&saeson=${s}`);
+    history.replaceState(null, "", `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`);
   };
 
   const winter = rowForSeason(company, "vinter", data.asOf);
   const summer = rowForSeason(company, "sommer", data.asOf);
-  const shown = season === "sommer" ? summer ?? winter : winter ?? summer;
+  const shown = shownRow(company, season, data.asOf);
+  const shownSeason = shown?.season ?? "vinter";
   const spot = data.spot.zones[company.zone];
   const profile = shown ? dayProfile(shown.row, spot, data.energinet, data.asOf) : null;
   const kom = data.kommuner.list.find((k) => k.code === kommune);
@@ -141,9 +143,9 @@ export function Explorer() {
                   key={s}
                   type="button"
                   role="radio"
-                  aria-checked={season === s}
+                  aria-checked={shownSeason === s}
                   onClick={() => choose(company, s)}
-                  className={`min-h-11 rounded-full px-3 text-[14px] ${season === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
+                  className={`min-h-11 rounded-full px-3 text-[14px] ${shownSeason === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
                 >
                   {s === "vinter" ? "Vinter" : "Sommer"} <span className="font-normal">({seasonTag(r)})</span>
                 </button>
@@ -152,14 +154,14 @@ export function Explorer() {
           )}
         </div>
 
-        <CompanyFlags company={company} compact />
+        <CompanyFlags company={company} row={shown?.row ?? null} compact />
 
         {shown && profile ? (
           <>
             {shown.status !== "current" && (
               <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="season-note">
-                {shown.status === "upcoming" ? "Kommende" : "Udløbet"} {season}tarif, gyldig fra {dateDa(shown.row.validFrom)}, med spotgennemsnittet fra{" "}
-                {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {season}pris.
+                {shown.status === "upcoming" ? "Kommende" : "Udløbet"} {shownSeason}tarif, gyldig fra {dateDa(shown.row.validFrom)}, med spotgennemsnittet fra{" "}
+                {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {shownSeason}pris.
               </p>
             )}
             <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
@@ -172,7 +174,7 @@ export function Explorer() {
                 </div>
               ))}
             </dl>
-            <TariffChart key={`${company.number}-${season}`} profile={profile} spot={spot} idPrefix="home" />
+            <TariffChart key={`${company.number}-${shown.row.validFrom}`} profile={profile} spot={spot} idPrefix="home" />
             <p className="mt-4 text-[14px] text-muted" data-testid="validity">
               Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {dateDa(shown.row.validFrom)} til og med{" "}
               {lastDayDa(shown.row.validTo)}. <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
@@ -191,7 +193,7 @@ export function Explorer() {
         <MoveBlock
           company={company}
           profile={profile}
-          seasonLabel={season}
+          seasonLabel={shownSeason}
         />
       )}
     </>
