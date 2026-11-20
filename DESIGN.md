@@ -70,3 +70,9 @@ højlast), petrol `#005f73` with the peak in nettarif `#eb6834`. Source files in
 - Favicon: `public/icon.svg` (same dark-scheme swap via an embedded media query), `icon-32.png`, `icon-64.png`,
   `apple-touch-icon.png` (180, opaque paper ground). Social card `public/og.png` from `scripts/make-og.mjs`.
 
+## Figures and measure (redesign round 1)
+- Number columns (readout, 24-hour table, period tables, leaderboard) align on the decimal comma: integer part
+  right-aligned, fraction in a fixed `ch` width sized to the widest value in the column (`src/components/Dec.tsx`).
+- Paragraphs: max 62ch (about 78 characters of Plex), `text-wrap: pretty`; headings `text-wrap: balance`.
+- Readout and period tables max 32rem on wide screens, so labels and figures stay close.
+- Source label: semibold "Kilde:", rest regular muted 12 px.

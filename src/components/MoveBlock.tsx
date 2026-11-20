@@ -6,6 +6,7 @@ import { PRESETS } from "@/lib/constants";
 import { moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
+import { hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { Company } from "@/lib/types";
 
 const FROM = 18;
@@ -27,6 +28,17 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
   const times = perWeek !== null ? fixed(perWeek, perWeek % 1 ? 1 : 0) : "";
   // A flat (or zero) nettarif earns nothing by moving: say so, or the spot-driven saving reads as a tariff saving.
   const flatGrid = profile.every((p) => p.grid !== null && p.grid === profile[0].grid);
+  // The period saving uses each day's own tariff, so it is not "per run × runs" once another tariff takes over inside
+  // the covered days: name the first such day (from the published rows, nothing assumed).
+  const nextChange =
+    year && year.days > 0
+      ? (company.rows.find(
+          (r) =>
+            r.validFrom > date &&
+            (year.lastDate === null || r.validFrom <= year.lastDate) &&
+            hourlyPrices(r.prices).some((v, h) => v !== profile[h].grid),
+        )?.validFrom ?? null)
+      : null;
 
   return (
     <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
@@ -100,11 +112,19 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
           {year && year.days > 0 && (
             <>
               <p className="mt-1 text-[20px] font-semibold leading-snug" data-testid="year">
-                ca. {wholeKr(year.total)} {savingLabel(year)} <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
+                ca. {wholeKr(year.total)} {savingLabel(year)}{" "}
+                <span className="whitespace-nowrap text-[16px] font-normal">ved {times} gange om ugen</span>
               </p>
-              {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? (
-                <p className="text-[14px] text-muted">Tarifferne er offentliggjort til og med {dateDa(year.lastDate)}.</p>
-              ) : null}
+              {(nextChange || (year.contiguous && year.days < YEAR_DAYS && year.lastDate)) && (
+                <p className="text-[14px] text-muted" data-testid="year-note">
+                  {nextChange && (
+                    <>
+                      Regnet med hver dags egen tarif; fra {dateDa(nextChange)} gælder en anden, så beløbet er ikke prisen pr. gang gange antal gange.{" "}
+                    </>
+                  )}
+                  {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? `Tarifferne er offentliggjort til og med ${dateDa(year.lastDate)}.` : null}
+                </p>
+              )}
             </>
           )}
           <p className="mt-3 text-[16px]" data-testid="move-costs">

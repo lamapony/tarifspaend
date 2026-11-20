@@ -68,7 +68,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <Link href="/netselskaber">
               nr. <span data-figure="rank">{me.rank}</span> af {ranked}
             </Link>{" "}
-            netselskaber (nr. 1 er lavest).
+            rangerede netselskaber (nr. 1 er lavest).
           </>
         ) : me?.status === "zero" ? (
           "Selskabet er ikke med i ranglisten; noten lige nedenfor forklarer hvorfor."

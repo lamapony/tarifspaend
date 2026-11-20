@@ -39,12 +39,12 @@ export default function Leaderboard() {
           <caption className="sr-only">Netselskaber efter nettarif kl. 18–19, laveste først, kr. pr. kWh ekskl. moms</caption>
           <thead>
             <tr className="border-b border-border text-left align-bottom text-[14px] text-muted">
-              <th scope="col" className="py-2 pr-2 font-normal">Nr.</th>
+              <th scope="col" className="py-2 pr-1 font-normal">Nr.</th>
               <th scope="col" className="py-2 font-normal">Netselskab</th>
               <th scope="col" className="whitespace-nowrap py-2 text-right font-normal">
                 Kl. 18–19<span className="block text-[12px]">kr./kWh</span>
               </th>
-              <th scope="col" className="whitespace-nowrap py-2 pl-3 text-right font-normal">
+              <th scope="col" className="whitespace-nowrap py-2 pl-5 text-right font-normal">
                 Kl. 02–03<span className="block text-[12px]">kr./kWh</span>
               </th>
             </tr>
@@ -62,14 +62,14 @@ export default function Leaderboard() {
               ].filter(Boolean);
               return (
                 <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
-                  <td className="pr-2">
+                  <td className="pr-1">
                     <span className="flex min-h-11 items-center">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
                   <td className="pb-2 pr-3 [overflow-wrap:anywhere]">
-                    <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center">
+                    <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center py-1">
                       {x.company.name}
                     </Link>
-                    <span className="-mt-1 block text-[12px] text-muted">{notes.join(". ")}</span>
+                    <span className="block text-[12px] text-muted">{notes.join(". ")}</span>
                   </td>
                   <td className="text-right">
                     <span className="flex min-h-11 items-center justify-end">
@@ -78,7 +78,7 @@ export default function Leaderboard() {
                       </span>
                     </span>
                   </td>
-                  <td className="pl-3 text-right">
+                  <td className="pl-5 text-right">
                     <span className="flex min-h-11 items-center justify-end">
                       <span data-figure="night">
                         <Dec v={published(x.night)} frac={nightFrac} />

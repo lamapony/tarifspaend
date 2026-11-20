@@ -88,13 +88,32 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 ## 404 (`not-found.tsx`)
 - H1 "Siden findes ikke", links to `/` and `/netselskaber`. `noindex`.
 
-## States checklist (data-testid)
+## States checklist (data-testid; plus the ids `kwh-error`, `perweek-error`)
 `source`, `verified`, `unverified`, `zero`, `short-validity`, `no-current`, `season-note`, `validity`, `data-age`,
 `row-ended`, `rows-ended`, `elafgift-note`, `hour-total`, `negative-spot-note`, `kommune-result`, `move-result`, `year`,
-`kwh-error`, `perweek-error`, `leaderboard`, `formula`, `constants`, `manifest`, `brand-mark`.
+`leaderboard`, `formula`, `constants`, `manifest`, `brand-mark`.
+
+## Added in round 1
+- Picker hint "Skriv navnet eller nummeret for at søge blandt alle N." (`aria-describedby`) and a muted chevron.
+- `<noscript>` note in the explorer pointing to the company pages and the list (they work without JavaScript).
+- `flat-grid-note` in "flyt forbruget" when the shown nettarif is the same in all hours.
+- `crosscheck-evidence` under the period the recorded check was made for (fallback "Krydstjek: …" at the end).
+- `leaderboard-notes` (labelled "Flad tarif" / "Krydstjekket" legend) above the leaderboard; `move-costs`.
+- Per-page `og:title`, `og:description`, `og:url`; 404 title "Siden findes ikke | Tarifspænd".
+
+## Moved in round 1 (nothing dropped)
+| Item | Before | After |
+|---|---|---|
+| Netselskab nr. and GLN (company page) | meta line under the name | the period section's source line |
+| Chart intro (code, period, spot window) | above the figures | `validity` line below the chart |
+| Cross-check status (`verified`/`unverified`) | flags above the figures | `CheckLine` below the chart, with the validity text |
+| "Krydstjek: <result>" | end of the periods section | under the checked period |
+| "(tarifferne er offentliggjort til og med …)" | inside the period-saving line | muted line under it |
+| Flat-tariff and cross-check caveats (leaderboard) | full sentence in every row | short label per row + one labelled note |
+| Data sources (`/metode`) below 640 px | clipped table | stacked, labelled cells (same table element) |
 
 ## End-of-round check
 
 | Round | Date | Result |
 |---|---|---|
-| 1 | 2026-11-20 | See the round-1 section in `docs/redesign/ROUNDS.md`. |
+| 1 | 2026-11-20 | Every route, section, control, state and data-testid above was re-checked on the after-3 build: all present (e2e 40 passed, 1 skipped as before; the moved items are listed above). No figure or source line dropped. |
