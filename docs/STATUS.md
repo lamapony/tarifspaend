@@ -61,6 +61,11 @@ Every endpoint, field and code below was called live before use. HTTP status as 
 | KONSTANT Net (151, 245) | 151, 245 | [konstant.dk tariffer](https://konstant.dk/tariffer-priser-og-vilkaar/) | Match: 6,05 / 18,16 / 54,49. KONSTANT pays out a separate rebate (18,28 % H2 2026, 16,33 % from 2027) that is not deducted. The site's TLS chain failed verification at check time |
 | TREFOR El-net | 244 | [trefor.dk/priser](https://www.trefor.dk/priser/) | Match: 4,29 / 12,88 / 38,63 (sheet 1 July 2026). From 2027 the hours change |
 
+Each check is bound to one period: `data/manual/crosscheck.json` records the period (code, ValidFrom, ValidTo) and the 24
+hourly DataHub prices that were compared (all eight: the winter row 2026-10-01 to 2027-01-01, KONSTANT to 2027-02-01).
+If DataHub re-prices that row, or a later row takes effect (1 January 2027 for most), the site shows "Ikke krydstjekket"
+for the row on screen until a new check is recorded; `npm run data:check` lists such lapsed checks.
+
 All other companies are shown with the label "Ikke krydstjekket mod selskabets prisblad". DataHub values for Dinel, Nord
 Energi, Vores Elnet, Zeanet, FLOW, Forsyning, Hurup and Aal were read but not compared with their own sites.
 

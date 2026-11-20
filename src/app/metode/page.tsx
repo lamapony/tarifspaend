@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
-import { ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS, WEEKS_PER_SEASON } from "@/lib/constants";
-import { chargesOn } from "@/lib/cost";
+import { ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
+import { chargesOn, isChecked } from "@/lib/cost";
+import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, published } from "@/lib/format";
 
@@ -20,7 +21,8 @@ const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
 
 export default function Metode() {
   const ch = chargesOn(data.energinet, data.asOf);
-  const verified = data.companies.filter((c) => c.verified);
+  const verified = data.companies.filter((c) => isChecked(c, currentRow(c.rows, data.asOf)));
+  const checkedOn = [...new Set(verified.map((c) => c.crosscheck?.checkedOn).filter((d): d is string => !!d))].sort();
   return (
     <Page>
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Sådan regner vi</h1>
@@ -59,8 +61,10 @@ export default function Metode() {
         </p>
         <p>
           <strong>Flyt forbruget:</strong> en opgave bruger et antal kWh fordelt ligeligt over et helt antal timer. Vi sammenligner start kl. 18 med den starttid, der giver
-          den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn). Årstallet er {WEEKS_PER_SEASON} uger på vintertariffen plus{" "}
-          {WEEKS_PER_SEASON} uger på sommertariffen, når begge findes; ellers et halvt år.
+          den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn). Besparelsen over de næste 52 uger regnes dag for dag: gangene om
+          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag. Dage uden offentliggjort tarif
+          tæller ikke med; så skriver vi «over de næste N uger» (eller dage) i stedet for «om året». Er der et hul i de offentliggjorte dage, skriver vi antallet
+          af dage og datoerne i stedet for «de næste». Spotgennemsnittet er det samme for alle dage.
         </p>
       </div>
 
@@ -74,8 +78,13 @@ export default function Metode() {
           En tarif gælder fra «gyldig fra» og til, men ikke med, «gyldig til». Dækker flere rækker samme dag, gælder den nyeste. Tariffer kan være startet i et tidligere år.
         </p>
         <p>
-          Krydstjekket mod selskabets eget prisblad den 18. november 2026: {verified.map((c) => c.name).join(", ")}. De øvrige selskaber vises med mærket «Ikke krydstjekket
-          mod selskabets prisblad».
+          {verified.length > 0 && (
+            <>
+              Den gældende periode er krydstjekket mod selskabets eget prisblad ({checkedOn.map(dateDa).join(", ")}): {verified.map((c) => c.name).join(", ")}.{" "}
+            </>
+          )}
+          Et krydstjek gælder én periode og de 24 timepriser, vi sammenlignede. Ændrer DataHub prisen, eller træder en ny periode i kraft, vises perioden med mærket
+          «Ikke krydstjekket mod selskabets prisblad», indtil den er tjekket igen. Det gælder også alle andre selskaber.
         </p>
         <p>
           Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {data.kommuner.month}). Den afgør ikke dit

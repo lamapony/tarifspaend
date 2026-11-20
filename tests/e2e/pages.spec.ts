@@ -1,25 +1,68 @@
 import { expect, test } from "@playwright/test";
+import { isFlat } from "../../src/lib/tariff-core.mjs";
+import { asOf, checked, companies, current, dateDa, isZero, pick, rowsOf, verifiedNow } from "./live-data";
 
+// Radius while it has a row in force (the usual case), otherwise any company that has one: a publication gap right after
+// a refresh must not fail CI.
+const withRow = pick("791", (c) => !!current(c.number));
 test("company page: tariff periods, cross-check state, source lines", async ({ page }) => {
-  await page.goto("/netselskab/radius-elnet");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Radius Elnet A/S");
-  await expect(page.getByTestId("verified")).toBeVisible();
-  await expect(page.getByText(/Gælder nu: 1\. oktober 2026/)).toBeVisible();
+  test.skip(!withRow, "no company has a row in force in this snapshot");
+  const c = withRow!;
+  const cur = current(c.number)!;
+  await page.goto(`/netselskab/${c.slug}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.name);
+  // The header label follows the row in force: verified only while the check still covers exactly that period.
+  await expect(page.getByTestId(verifiedNow(c.number) ? "verified" : "unverified")).toBeVisible();
+  await expect(page.getByText(`Gælder nu: ${dateDa(cur.validFrom)}`)).toBeVisible();
   for (const s of await page.getByTestId("source").all()) await expect(s).toContainText("DatahubPricelist");
 });
 
+test("cross-check labels are per period: only the checked period carries it", async ({ page }) => {
+  for (const c of companies.filter((x) => checked(x.number))) {
+    await page.goto(`/netselskab/${c.slug}`);
+    const ok = checked(c.number)!;
+    for (const r of rowsOf(c.number)) {
+      const el = page.locator(`[data-period="${r.validFrom}"]`);
+      if ((await el.count()) === 0) continue; // period outside the displayed window
+      const isOk = r.validFrom === ok.validFrom && r.validTo === ok.validTo;
+      await expect(el.first(), `${c.name} ${r.validFrom}`).toContainText(isOk ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad");
+    }
+  }
+});
+
+const noRow = companies.filter((c) => !current(c.number));
+test("a company with no row in force says so and is not marked as checked", async ({ page }) => {
+  test.skip(noRow.length === 0, "every company has a row in force in this snapshot");
+  for (const c of noRow) {
+    await page.goto(`/netselskab/${c.slug}`);
+    await expect(page.getByText(`Ingen C-tarif gælder pr. ${dateDa(asOf)} i prislisten.`), c.name).toBeVisible();
+    await expect(page.getByTestId("unverified"), c.name).toBeVisible();
+  }
+});
+
+// Dinel while its row in force is unchecked; a newly recorded check moves the test to another unchecked company.
+const unverified = pick("233", (c) => !verifiedNow(c.number));
 test("unverified company carries the label", async ({ page }) => {
-  await page.goto("/netselskab/dinel");
+  test.skip(!unverified, "every company's row in force is cross-checked");
+  await page.goto(`/netselskab/${unverified!.slug}`);
   await expect(page.getByTestId("unverified")).toHaveText("Ikke krydstjekket mod selskabets prisblad");
 });
 
+const zero = companies.filter((c) => isZero(c.number));
 test("zero row is shown as published, flagged and not ranked", async ({ page }) => {
-  await page.goto("/netselskab/kimbrer-elnet");
-  await expect(page.getByTestId("zero")).toContainText("0,00 kr. i alle timer");
+  // Live data: whichever companies publish 0.00 in every hour today (Kimbrer on 18 November 2026). The fixed case is a
+  // unit test; this one must not fail a refresh once Kimbrer's 2027 row takes effect.
+  test.skip(zero.length === 0, "no company publishes an all-zero current row in this snapshot");
+  for (const c of zero) {
+    await page.goto(`/netselskab/${c.slug}`);
+    await expect(page.getByTestId("zero")).toContainText("0,00 kr. i alle timer");
+  }
   await page.goto("/netselskaber");
-  const row = page.locator('tr[data-company="084"]');
-  await expect(row.locator("td").first()).toHaveText("–");
-  await expect(row).toContainText("Ikke rangeret");
+  for (const c of zero) {
+    const row = page.locator(`tr[data-company="${c.number}"]`);
+    await expect(row.locator("td").first()).toHaveText("–");
+    await expect(row).toContainText("Ikke rangeret");
+  }
 });
 
 test("leaderboard ranks by the 18:00 tariff and explains flat tariffs", async ({ page }) => {
@@ -27,9 +70,11 @@ test("leaderboard ranks by the 18:00 tariff and explains flat tariffs", async ({
   const peaks = (await page.locator('[data-testid="leaderboard"] tbody tr').evaluateAll((rows) =>
     rows.filter((r) => r.querySelector("td")?.textContent !== "–").map((r) => Number(r.querySelector('[data-figure="peak"]')!.textContent!.replace(",", "."))),
   )) as number[];
-  expect(peaks.length).toBeGreaterThan(30);
+  // Ranked = a row in force that is not 0 in every hour (in a publication gap there are fewer).
+  const ranked = companies.filter((c) => current(c.number) && !isZero(c.number));
+  expect(peaks.length).toBe(ranked.length);
   for (let i = 1; i < peaks.length; i++) expect(peaks[i]).toBeGreaterThanOrEqual(peaks[i - 1]);
-  await expect(page.getByText(/Flad tarif/).first()).toBeVisible();
+  if (ranked.some((c) => isFlat(current(c.number)!.prices))) await expect(page.getByText(/Flad tarif/).first()).toBeVisible();
   await expect(page.getByTestId("source")).toContainText("ElectricitySupplierChangePerGridArea");
 });
 

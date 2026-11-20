@@ -49,9 +49,6 @@ export const SEASONS: Sourced<string> = {
   verifiedOn: "2026-11-18",
 };
 
-/** Weeks per season used for the yearly figure (26 winter + 26 summer weeks). A plain calendar assumption. */
-export const WEEKS_PER_SEASON = 26;
-
 export type Preset = {
   id: string;
   label: string;

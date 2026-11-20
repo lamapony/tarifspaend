@@ -6,7 +6,7 @@ import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
-import { dayProfile, leaderboard } from "@/lib/cost";
+import { dayProfile, isChecked, leaderboard } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
 import { dateDa, fixed, hourRange, lastDayDa, published } from "@/lib/format";
 import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -83,7 +83,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           </dl>
           <TariffChart profile={profile} spot={data.spot.zones[c.zone]} idPrefix="company" />
           <p className="mt-4 text-[16px]">
-            <Link href={`/#selskab=${c.slug}&saeson=vinter`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
+            <Link href={`/#selskab=${c.slug}`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
           </p>
           <SourceLine kinds={["pricelist", "spot"]} note={`Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
         </section>
@@ -97,9 +97,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
         <div className="mt-4 space-y-6">
-          {cur && <TariffPeriod row={cur} label="Gælder nu" checked={c.verified} />}
+          {cur && <TariffPeriod row={cur} label="Gælder nu" checked={isChecked(c, cur)} />}
           {upcoming.slice(0, 3).map((r) => (
-            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={false} />
+            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
           ))}
         </div>
         {(upcoming.length > 3 || past.length > 0) && (
@@ -111,10 +111,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </summary>
             <div className="mt-2 space-y-6">
               {upcoming.slice(3).map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={false} />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
               ))}
               {past.map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={false} />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={isChecked(c, r)} />
               ))}
             </div>
           </details>

@@ -6,7 +6,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dedupeByPeriod, displayRows } from "../src/lib/tariff-core.mjs";
+import { checkedRow, dedupeByPeriod, displayRows } from "../src/lib/tariff-core.mjs";
 import { hourlyProfile } from "../src/lib/spot-core.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,6 +17,7 @@ const { companies, asOf } = await load("companies.json");
 const { tariffs, energinet } = await load("tariffs.json");
 const spot = await load("spot.json");
 const kommuner = await load("kommuner.json");
+const crosscheck = await load("manual/crosscheck.json");
 
 const slim = (r) => ({ code: r.code, note: r.note, validFrom: r.validFrom, validTo: r.validTo, prices: r.prices });
 const src = (id) => {
@@ -44,9 +45,13 @@ const app = {
   companies: companies.map((c) => {
     const t = tariffs[c.number];
     const rows = dedupeByPeriod(t.rows, t.codes);
+    // The one period a manual price-sheet check certifies, only while its 24 prices still match DataHub.
+    const cc = crosscheck[c.number];
+    const checked = checkedRow(cc, rows);
     return {
-      number: c.number, name: c.name, slug: c.slug, zone: c.zone, gln: c.gln, verified: c.verified,
-      crosscheck: c.crosscheck ? { url: c.crosscheck.url ?? null, checkedOn: c.crosscheck.checkedOn ?? null, result: c.crosscheck.result ?? null } : null,
+      number: c.number, name: c.name, slug: c.slug, zone: c.zone, gln: c.gln,
+      checked: checked ? { code: checked.code, validFrom: checked.validFrom, validTo: checked.validTo } : null,
+      crosscheck: cc ? { url: cc.url ?? null, checkedOn: cc.checkedOn ?? null, result: cc.result ?? null } : null,
       codes: t.codes, issues: c.issues,
       rows: displayRows(rows, asOf, 60).map(slim), // all upcoming rows within the fetch window, for the 52-week saving
       extras: t.extras.map(slim),
