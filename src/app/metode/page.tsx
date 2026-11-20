@@ -6,12 +6,13 @@ import { chargesOn, isChecked } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, published } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Metode: sådan regner Tarifspænd prisen pr. kWh | Tarifspænd",
   description: "Formel, kilder og datagrundlag: nettarif fra Energinets DataHub-prisliste, spotpris fra DayAheadPrices, Energinets tariffer, elafgift og 25 % moms.",
-  alternates: { canonical: "/metode" },
-};
+  path: "/metode",
+});
 
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <h2 id={id} className="mt-10 text-[20px] font-semibold">
@@ -26,13 +27,13 @@ export default function Metode() {
   return (
     <Page>
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Sådan regner vi</h1>
-      <div className="mt-4 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
+      <div className="mt-4 max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <p>
           Prisen for én kWh i en given time er summen af fem dele. Alle tal kommer fra Energinets Energi Data Service, undtagen momssatsen og antagelserne om
           forbrug nedenfor.
         </p>
         <p className="rounded-[10px] border border-border bg-surface p-4 font-semibold" data-testid="formula">
-          Pris pr. kWh = (spotpris + nettarif + Energinets nettarif + systemtarif + elafgift) × 1,25
+          Pris pr. kWh = (spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift) × 1,25
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -62,17 +63,20 @@ export default function Metode() {
         <p>
           <strong>Flyt forbruget:</strong> en opgave bruger et antal kWh fordelt ligeligt over et helt antal timer. Vi sammenligner start kl. 18 med den starttid, der giver
           den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn). Besparelsen over de næste 52 uger regnes dag for dag: gangene om
-          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag. Dage uden offentliggjort tarif
+          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag.
+        </p>
+        <p>
+          Dage uden offentliggjort tarif
           tæller ikke med; så skriver vi «over de næste N uger» (eller dage) i stedet for «om året». Er der et hul i de offentliggjorte dage, skriver vi antallet
           af dage og datoerne i stedet for «de næste». Spotgennemsnittet er det samme for alle dage.
         </p>
       </div>
 
       <H2 id="valg">Hvilken tarif er husholdningens?</H2>
-      <div className="mt-3 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
+      <div className="mt-3 max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <p>
-          Hvert netselskab har mange takster i prislisten. Vi har gennemgået teksterne (Note og Description) og valgt husholdningstariffen, typisk «Nettarif C». Listen
-          over koder ligger i projektets data/manual/c-tariff-codes.json. Ved hver opdatering melder scriptet nye koder, der ligner en C-tarif.
+          Hvert netselskab har mange takster i prislisten. Vi har gennemgået teksterne (Note og Description) og valgt husholdningstariffen, typisk «Nettarif C». Koden
+          står ved hver tabel på selskabets side. Ved hver opdatering melder scriptet nye koder, der ligner en C-tarif.
         </p>
         <p>
           En tarif gælder fra «gyldig fra» og til, men ikke med, «gyldig til». Dækker flere rækker samme dag, gælder den nyeste. Tariffer kan være startet i et tidligere år.
@@ -94,7 +98,7 @@ export default function Metode() {
 
       <H2 id="konstanter">Konstanter og antagelser</H2>
       <p className="mt-2 text-[14px] text-muted">Tal, der ikke kommer fra de hentede data. Hver har en kilde og en dato for kontrol.</p>
-      <ul className="mt-3 space-y-3 text-[14px]" data-testid="constants">
+      <ul className="mt-3 max-w-[36rem] space-y-3 text-[14px]" data-testid="constants">
         {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS].map((c) => (
           <li key={c.label} className="rounded-[10px] border border-border bg-surface p-3">
             <strong>{c.label}</strong>
@@ -102,7 +106,7 @@ export default function Metode() {
             {Array.isArray(c.value) ? <>: {c.value.map((b) => `${b.name} ${b.hours}`).join(", ")}</> : null}
             {typeof c.value === "string" ? <>: {c.value}</> : null}
             <br />
-            {c.source}.{" "}
+            {/[.»]$/.test(c.source) ? c.source : `${c.source}.`}{" "}
             <a href={c.url} target="_blank" rel="noopener noreferrer">
               Kilde
             </a>
@@ -113,7 +117,7 @@ export default function Metode() {
           <li key={p.id} className="rounded-[10px] border border-border bg-surface p-3">
             <strong>{p.label}</strong>: {published(p.kwh)} kWh over {p.hours} {p.hours === 1 ? "time" : "timer"}, {p.perWeek} gange om ugen.
             <br />
-            {p.kwhSource} {p.assumption}{" "}
+            {p.kwhSource} {p.assumption.replace(" Ret tallene ovenfor.", "")}{" "}
             {p.kwhUrl && (
               <a href={p.kwhUrl} target="_blank" rel="noopener noreferrer">
                 Kilde
@@ -125,11 +129,11 @@ export default function Metode() {
       </ul>
 
       <H2 id="kilder">Datakilder</H2>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-left text-[14px]" data-testid="manifest">
+      <div className="mt-3">
+        <table className="manifest w-full text-left text-[14px]" data-testid="manifest">
           <caption className="sr-only">Datakilder med periode, hentetidspunkt og antal rækker</caption>
           <thead>
-            <tr className="border-b border-border text-muted">
+            <tr className="border-b border-border text-muted max-sm:sr-only">
               <th scope="col" className="py-1 font-normal">Datasæt</th>
               <th scope="col" className="font-normal">Udgiver</th>
               <th scope="col" className="font-normal">Periode</th>
@@ -151,10 +155,10 @@ export default function Metode() {
                     </a>
                   </span>
                 </td>
-                <td className="pr-2">{m.publisher}</td>
-                <td className="pr-2">{m.period}</td>
-                <td className="pr-2">{dateDa(m.fetchedAt)}</td>
-                <td className="text-right">
+                <td className="pr-2" data-label="Udgiver">{m.publisher}</td>
+                <td className="pr-2" data-label="Periode">{m.period}</td>
+                <td className="pr-2" data-label="Hentet">{dateDa(m.fetchedAt)}</td>
+                <td className="text-right" data-label="Rækker">
                   {m.rows.toLocaleString("da-DK")}
                   <span className="block text-[12px] text-muted">{m.kept.toLocaleString("da-DK")} brugt</span>
                 </td>
@@ -163,7 +167,7 @@ export default function Metode() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-[40rem] text-[14px] leading-relaxed">
+      <p className="mt-4 max-w-[36rem] text-[14px] leading-relaxed">
         Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
         offentliggjort, uden garanti.
       </p>

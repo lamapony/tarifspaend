@@ -7,10 +7,11 @@ export const published = (v: number | null): string => (v === null ? "Ikke offen
 export const fixed = (v: number | null, digits = 2): string =>
   v === null ? "Mangler" : v.toLocaleString("da-DK", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
-export const kr = (v: number | null, digits = 2): string => (v === null ? "Mangler" : `${fixed(v, digits)} kr.`);
+/** "37,16 kr." with a no-break space, so the amount and "kr." never part at a line end. */
+export const kr = (v: number | null, digits = 2): string => (v === null ? "Mangler" : `${fixed(v, digits)}\u00a0kr.`);
 
 export const wholeKr = (v: number | null): string =>
-  v === null ? "Mangler" : `${Math.round(v).toLocaleString("da-DK")} kr.`;
+  v === null ? "Mangler" : `${Math.round(v).toLocaleString("da-DK")}\u00a0kr.`;
 
 const MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
 

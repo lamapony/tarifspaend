@@ -1,4 +1,5 @@
 import { hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
+import { Dec, fracLen } from "@/components/Dec";
 import { dateDa, hh, periodDa, published } from "@/lib/format";
 import type { PriceRow } from "@/lib/types";
 
@@ -14,17 +15,25 @@ export function runs(prices: (number | null)[]) {
   return out;
 }
 
-export function TariffPeriod({ row, label, checked }: { row: PriceRow; label: string; checked: boolean }) {
+/** One published period. `evidence`: the recorded cross-check result, shown only under the period it was made for. */
+export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow; label: string; checked: boolean; evidence?: string | null }) {
+  const rs = runs(row.prices);
+  const frac = Math.max(0, ...rs.map((r) => fracLen(published(r.price))));
   return (
-    <div className="border-t-2 border-foreground pt-2" data-period={row.validFrom} data-code={row.code}>
+    <div className="max-w-[32rem] border-t border-border pt-3" data-period={row.validFrom} data-code={row.code}>
       <h3 className="text-[16px] font-semibold">
         {label}: {periodDa(row.validFrom, row.validTo)}{" "}
         <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>
       </h3>
-      <p className={`mt-1 inline-block rounded-md px-2 py-0.5 text-[12px] ${checked ? "text-muted" : "bg-warn-bg font-semibold text-warn"}`}>
+      <p className="mt-1 text-[12px] text-muted">
         {checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}
       </p>
-      <table className="mt-1 w-full max-w-[28rem] text-[14px]">
+      {checked && evidence && (
+        <p className="mt-1 text-[12px] text-muted" data-testid="crosscheck-evidence">
+          Krydstjek af denne periode: {evidence}
+        </p>
+      )}
+      <table className="mt-2 w-full text-[14px]">
         <caption className="sr-only">Nettarif pr. time, {dateDa(row.validFrom)}</caption>
         <thead>
           <tr className="border-b border-border text-muted">
@@ -33,14 +42,14 @@ export function TariffPeriod({ row, label, checked }: { row: PriceRow; label: st
           </tr>
         </thead>
         <tbody>
-          {runs(row.prices).map((r) => (
+          {rs.map((r) => (
             <tr key={r.from} className="border-b border-border last:border-0">
               <th scope="row" className="py-1 text-left font-normal">
                 {hh(r.from)}–{r.to === 24 ? "24" : hh(r.to)}
               </th>
               <td className="text-right">
                 <span data-figure="tariff" data-from={r.from} data-to={r.to}>
-                  {published(r.price)}
+                  <Dec v={published(r.price)} frac={frac} />
                 </span>
               </td>
             </tr>

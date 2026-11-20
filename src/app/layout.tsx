@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { IS_REAL_DOMAIN, SITE_URL } from "@/lib/constants";
+import { OG_IMAGE } from "@/lib/seo";
 import "./globals.css";
 
 // IBM Plex Sans (SIL OFL 1.1, see fonts/OFL.txt), latin subset, variable weight, committed so builds never fetch fonts.
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
     siteName: "Tarifspænd",
     title: "Hvad koster en kWh hos dit netselskab?",
     description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Tarifspænd: nettarif time for time" }],
+    images: [OG_IMAGE],
   },
   twitter: { card: "summary_large_image", title: "Hvad koster en kWh hos dit netselskab?", description, images: ["/og.png"] },
 };

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CompanyFlags } from "@/components/CompanyFlags";
+import { AnswerFigures } from "@/components/AnswerFigures";
+import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
@@ -9,8 +10,9 @@ import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
 import { chargeDate, dayProfile, isChecked, leaderboard } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
-import { dateDa, fixed, hourRange, periodDa, published } from "@/lib/format";
+import { dateDa, periodDa, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -31,11 +33,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const cur = currentRow(c.rows, data.asOf);
   const h = cur ? hourlyPrices(cur.prices) : null;
   const peak = h?.[18] ?? null;
-  return {
+  return pageMeta({
     title: companyTitle(c.name),
     description: `${c.name} nettarif for husholdninger (C-kunder) gældende ${dateDa(data.asOf)}${peak !== null ? `: ${published(peak)} kr./kWh kl. 18 ekskl. moms` : ""}. Alle 24 timer${seasonsText(c.rows)}, pris pr. kWh inkl. spot, elafgift og moms.`,
-    alternates: { canonical: `/netselskab/${c.slug}` },
-  };
+    path: `/netselskab/${c.slug}`,
+  });
 }
 
 export default async function CompanyPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -48,6 +50,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const profile = cur ? dayProfile(cur, data.spot.zones[c.zone], data.energinet, data.asOf) : null;
   const upcoming = c.rows.filter((r) => r.validFrom > data.asOf);
   const past = c.rows.filter((r) => r !== cur && r.validFrom <= data.asOf).reverse();
+  // The recorded cross-check result sits under the one period it was made for; if no listed period is that period any
+  // more (re-priced or ended), it falls back to the end of the section, as before.
+  const evidence = c.crosscheck?.result ?? null;
+  const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
 
   return (
     <Page>
@@ -59,39 +65,33 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         {me?.status === "ranked" ? (
           <>
             Nettariffen kl. 18–19 pr. {dateDa(data.asOf)} er <span data-figure="peak-now">{published(me.peak)}</span> kr./kWh ekskl. moms:{" "}
-            <Link href="/netselskaber">
+            <Link href="/netselskaber" className="whitespace-nowrap">
               nr. <span data-figure="rank">{me.rank}</span> af {ranked}
             </Link>{" "}
-            netselskaber (nr. 1 er lavest).
+            rangerede netselskaber (nr. 1 er lavest).
           </>
+        ) : me?.status === "zero" ? (
+          "Selskabet er ikke med i ranglisten; noten nedenfor siger hvorfor."
         ) : (
-          "Selskabet er ikke med i ranglisten; se forklaringen nedenfor."
+          `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`
         )}
       </p>
       <p className="mt-1 text-[14px] text-muted">
-        Netselskab nr. {c.number}, {c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, elspotområde {c.zone} ({c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}).
+        Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}.
       </p>
       <CompanyFlags company={c} />
 
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
           <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
-          <p className="mt-1 text-[14px] text-muted">
-            Nettariffen ({cur.code}, {periodDa(cur.validFrom, cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
-            Energinets tariffer, elafgift og moms.
-          </p>
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
-          <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
-            {[18, 2].map((h, i) => (
-              <div key={h} className={i ? "pl-4" : "pr-4"}>
-                <dt className="text-[14px] text-muted">Kl. {hourRange(h)}, inkl. moms</dt>
-                <dd className="text-[28px] font-semibold leading-tight">
-                  {fixed(profile[h].total)} <span className="text-[16px] font-normal">kr./kWh</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <AnswerFigures profile={profile} />
           <TariffChart profile={profile} spot={data.spot.zones[c.zone]} chargeDate={chargeDate(cur, data.asOf)} idPrefix="company" />
+          <p className="mt-4 text-[14px] text-muted" data-testid="validity">
+            Nettarif «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}, pr. {dateDa(data.asOf)}. Spotprisen er gennemsnittet{" "}
+            {dateDa(data.spot.from)} til {dateDa(data.spot.to)}.
+          </p>
+          <CheckLine company={c} row={cur} />
           <p className="mt-4 text-[16px]">
             <Link href={`/#selskab=${c.slug}`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
           </p>
@@ -110,9 +110,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
         <div className="mt-4 space-y-6">
-          {cur && <TariffPeriod row={cur} label={`Gælder pr. ${dateDa(data.asOf)}`} checked={isChecked(c, cur)} />}
+          {cur && <TariffPeriod row={cur} label={`Gælder pr. ${dateDa(data.asOf)}`} checked={isChecked(c, cur)} evidence={evidence} />}
           {upcoming.slice(0, 3).map((r) => (
-            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
+            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} evidence={evidence} />
           ))}
         </div>
         {(upcoming.length > 3 || past.length > 0) && (
@@ -124,10 +124,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </summary>
             <div className="mt-2 space-y-6">
               {upcoming.slice(3).map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} evidence={evidence} />
               ))}
               {past.map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={isChecked(c, r)} />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={isChecked(c, r)} evidence={evidence} />
               ))}
             </div>
           </details>
@@ -151,8 +151,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </ul>
           </div>
         )}
-        {c.crosscheck?.result && <p className="mt-4 text-[14px] text-muted">Krydstjek: {c.crosscheck.result}</p>}
-        <SourceLine kinds={["pricelist"]} note={c.gln ? `GLN ${c.gln}, ChargeType D03.` : "ChargeType D03. Selskabets GLN blev ikke fundet i prislisten."} />
+        {evidence && !evidenceShown && <p className="mt-4 text-[14px] text-muted">Krydstjek: {evidence}</p>}
+        <SourceLine kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
       </section>
     </Page>
   );

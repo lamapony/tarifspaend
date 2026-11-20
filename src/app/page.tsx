@@ -3,12 +3,14 @@ import { Explorer } from "@/components/Explorer";
 import { Page } from "@/components/Site";
 import { data } from "@/lib/data";
 import { dateDa } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Nettarif time for time: hvad koster en kWh hos dit netselskab? | Tarifspænd",
+  socialTitle: "Hvad koster en kWh hos dit netselskab, time for time?",
   description: `Se nettarif, spotpris, Energinets tariffer, elafgift og moms time for time for alle ${data.companies.length} netselskaber, og hvad det er værd at flytte elbil og vask væk fra kl. 17–21. Tal fra Energinet.`,
-  alternates: { canonical: "/" },
-};
+  path: "/",
+});
 
 const HASH_PENDING =
   "if(/(^#|&)selskab=/.test(location.hash)){var d=document.documentElement;d.setAttribute('data-hash-pending','');setTimeout(function(){d.removeAttribute('data-hash-pending')},3000)}";

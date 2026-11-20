@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Dec, fracLen } from "@/components/Dec";
 import { band, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { fixed, hourRange, hh, periodDa, published } from "@/lib/format";
@@ -55,6 +56,9 @@ export function TariffChart({
   const ea = currentRow(data.energinet.elafgift, chargeDate);
   const eaValue = ea ? hourlyPrices(ea.prices)[0] : null;
   const negativeSpot = profile.some((p) => p.spot !== null && p.spot < 0);
+  // One fraction width for every hour, so stepping through the hours never shifts the column.
+  const readoutFrac = Math.max(3, ...profile.map((p) => fracLen(published(p.grid))));
+  const gridFrac = Math.max(0, ...profile.map((p) => fracLen(published(p.grid))));
 
   return (
     <div>
@@ -108,7 +112,7 @@ export function TariffChart({
         </div>
       </div>
 
-      <div className="mt-6 max-w-[30rem] border-t border-border pt-4" aria-live="polite">
+      <div className="mt-6 max-w-[32rem] border-t border-border pt-4" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -134,11 +138,12 @@ export function TariffChart({
         </div>
         <p className="mt-3 flex justify-between text-[12px] text-muted" aria-hidden="true">
           <span>Del af prisen</span>
-          <span>kr./kWh ekskl. moms</span>
+          <span>kr./kWh</span>
         </p>
-        <ul className="mt-1 space-y-1 text-[14px]" aria-label="Fordeling af prisen, kr. pr. kWh ekskl. moms">
+        <ul className="mt-1 space-y-1 text-[14px]" aria-label="Fordeling af prisen, kr. pr. kWh">
           {SERIES.map((s) => {
             const v = sel[s.key as Key];
+            const text = s.key === "grid" ? published(v) : fixed(v, 3);
             return (
               <li key={s.key} className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
@@ -147,18 +152,21 @@ export function TariffChart({
                 </span>
                 <span className="tabular-nums">
                   {s.key === "grid" ? (
-                    <span data-figure="grid" data-hour={hour}>{published(v)}</span>
+                    <span data-figure="grid" data-hour={hour}>
+                      <Dec v={text} frac={readoutFrac} />
+                    </span>
                   ) : (
-                    fixed(v, 3)
-                  )}{" "}
-                  kr.
+                    <Dec v={text} frac={readoutFrac} />
+                  )}
                 </span>
               </li>
             );
           })}
           <li className="flex items-center justify-between gap-3 border-t border-border pt-1 text-[16px] font-semibold">
             <span>I alt inkl. moms</span>
-            <span data-testid="hour-total">{sel.total === null ? "Mangler" : `${fixed(sel.total)} kr./kWh`}</span>
+            <span data-testid="hour-total" className="tabular-nums">
+              {sel.total === null ? "Mangler" : <Dec v={fixed(sel.total)} frac={((readoutFrac + 0.5) * 14) / 16 - 0.5} />}
+            </span>
           </li>
         </ul>
         {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
@@ -194,7 +202,7 @@ export function TariffChart({
               {profile.map((p, h) => (
                 <tr key={h} className={`border-b border-border last:border-0 ${band(h) === "spidslast" ? "bg-peak" : ""}`} data-row-hour={h}>
                   <th scope="row" className="py-1 text-left font-normal">{hourRange(h)}</th>
-                  <td><span data-figure="grid-table" data-hour={h}>{published(p.grid)}</span></td>
+                  <td><span data-figure="grid-table" data-hour={h}><Dec v={published(p.grid)} frac={gridFrac} /></span></td>
                   <td>{fixed(p.spot, 3)}</td>
                   <td>{fixed(p.energinet, 3)}</td>
                   <td>{fixed(p.elafgift, 3)}</td>

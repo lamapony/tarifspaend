@@ -58,7 +58,7 @@ test("zero row is shown as published, flagged and not ranked", async ({ page }) 
   test.skip(zero.length === 0, "no company publishes an all-zero current row in this snapshot");
   for (const c of zero) {
     await page.goto(`/netselskab/${c.slug}`);
-    await expect(page.getByTestId("zero")).toContainText("0,00 kr. i alle timer");
+    await expect(page.getByTestId("zero")).toContainText("0 kr. i alle timer");
   }
   await page.goto("/netselskaber");
   for (const c of zero) {

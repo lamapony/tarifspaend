@@ -37,3 +37,15 @@ No third-party requests, no cookies, no analytics.
 - Validity wording: closed rows "X til og med Y"; open rows "fra X, uden slutdato" (never "til og med indtil videre").
 - The elafgift sentence is read from EA-001 with its period; no rate is typed into component text.
 - Company page titles name no season ("<navn>: nettarif time for time").
+- Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):
+  - The answer figures say "Hele prisen kl. 18–19, inkl. moms"; nettarif-only figures always say "ekskl. moms".
+  - Company page: name, rank sentence, zone, then the chart block opens with the two figures. Netselskab nr. and GLN
+    live in the source line; code, period and spot window in the validity line below the chart.
+  - The cross-check status (CheckLine) sits with the validity text below the chart, as a muted line in both states;
+    the warm block is kept for the one notice above the figures. The recorded check result sits under its period.
+  - Columns of figures align on the decimal comma (`Dec`, text unchanged, never wraps inside a number).
+  - Leaderboard: short row labels ("Flad tarif", "Krydstjekket") explained once in a labelled note above the table;
+    only cross-checked rows are marked.
+  - Every source line starts with a semibold "Kilde:". Every page builds its own OG card (`src/lib/seo.ts`).
+  - Running text has a 62ch measure and text-wrap pretty; headings balance.
+  - A flat shown nettarif gets a muted note in "flyt forbruget": the per-run saving then comes from spot only.

@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CompanyPicker } from "@/components/CompanyPicker";
-import { CompanyFlags } from "@/components/CompanyFlags";
+import { AnswerFigures } from "@/components/AnswerFigures";
+import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { MoveBlock } from "@/components/MoveBlock";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { chargeDate, dayProfile, rowForSeason, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
-import { dateDa, fixed, hourRange, periodDa } from "@/lib/format";
+import { dateDa, fixed, periodDa } from "@/lib/format";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
@@ -77,6 +78,12 @@ export function Explorer() {
       <section aria-labelledby="pick" className="mt-6">
         <h2 id="pick" className="sr-only">Vælg netselskab</h2>
         <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
+        <noscript>
+          <p className="mt-3 border-l-[3px] border-border pl-3 text-[14px]">
+            Uden JavaScript kan du ikke skifte selskab her, så siden viser {company.name}. Hvert netselskab har sin egen side, der virker uden JavaScript:{" "}
+            <a href="/netselskaber">se alle netselskaber</a>.
+          </p>
+        </noscript>
         <details className="mt-3 text-[16px]">
           <summary className="flex min-h-11 cursor-pointer items-center text-accent">Ved du ikke, hvilket netselskab du har?</summary>
           <div className="mt-1 space-y-3 rounded-[10px] border border-border bg-surface p-4">
@@ -183,21 +190,13 @@ export function Explorer() {
                 {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {shownSeason}pris.
               </p>
             )}
-            <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
-              {[18, 2].map((h, i) => (
-                <div key={h} className={i ? "pl-4" : "pr-4"}>
-                  <dt className="text-[14px] text-muted">Kl. {hourRange(h)}, inkl. moms</dt>
-                  <dd className="text-[28px] font-semibold leading-tight">
-                    {fixed(profile[h].total)} <span className="text-[16px] font-normal">kr./kWh</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <AnswerFigures profile={profile} />
             <TariffChart key={`${company.number}-${shown.row.validFrom}`} profile={profile} spot={spot} chargeDate={chargeDate(shown.row, date)} idPrefix="home" />
             <p className="mt-4 text-[14px] text-muted" data-testid="validity">
               Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
             </p>
+            <CheckLine company={company} row={shown.row} />
             {inForce && isStale(data.asOf, today) && (
               <p className="mt-1 text-[14px] text-muted" data-testid="data-age">
                 Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.

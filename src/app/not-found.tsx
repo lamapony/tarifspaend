@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/Site";
+
+export const metadata: Metadata = { title: "Siden findes ikke | Tarifspænd", robots: { index: false, follow: true } };
 
 export default function NotFound() {
   return (
