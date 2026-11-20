@@ -63,17 +63,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
       {me?.status === "ranked" ? (
         <>
-          {/* The rank is the headline; the figure behind it follows with its date. */}
+          {/* The rank is the headline; the nettarif it ranks by follows as a figure, dated. */}
           <p className="mt-3 text-[20px] font-semibold leading-snug">
-            <Link href="/netselskaber" className="whitespace-nowrap">
-              Nr. <span data-figure="rank">{me.rank}</span> af {ranked}
-            </Link>{" "}
-            rangerede netselskaber kl. 18–19 <span className="whitespace-nowrap text-[16px] font-normal text-muted">(nr. 1 er lavest)</span>
+            Nr. <span data-figure="rank">{me.rank}</span> af {ranked} i <Link href="/netselskaber">ranglisten</Link> kl. 18–19, hvor nr. 1 er billigst.
           </p>
-          <p className="mt-1 text-[16px]">
-            Nettariffen kl. 18–19 er <span data-figure="peak-now" className="whitespace-nowrap">{published(me.peak)} kr./kWh</span> ekskl. moms, pr.{" "}
-            {dateDa(data.asOf)}.
-          </p>
+          <dl className="mt-3">
+            <dt className="text-[14px] text-muted">Nettarif kl. 18–19, ekskl. moms, pr. {dateDa(data.asOf)}</dt>
+            <dd className="text-[20px] font-semibold leading-tight">
+              <span data-figure="peak-now">{published(me.peak)}</span>&nbsp;<span className="text-[16px] font-normal">kr./kWh</span>
+            </dd>
+          </dl>
         </>
       ) : (
         <p className="mt-3 text-[16px]">
@@ -82,14 +81,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             : `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`}
         </p>
       )}
-      <p className="mt-1 text-[14px] text-muted">
+      <p className="mt-2 text-[14px] text-muted">
         Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}.
       </p>
       <CompanyFlags company={c} />
 
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-          <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
+          <h2 id="nu" className="text-[20px] font-semibold">
+            Hele prisen time for time <span className="block text-[14px] font-normal text-muted sm:inline">kr./kWh inkl. moms</span>
+          </h2>
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <AnswerFigures profile={profile} />
           <TariffChart
@@ -97,16 +98,29 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             spot={data.spot.zones[c.zone]}
             chargeDate={chargeDate(cur, data.asOf)}
             idPrefix="company"
+            title={false}
             notes={
               <>
                 <p data-testid="validity">
-                  Nettarif «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}, pr. {dateDa(data.asOf)}. Spotprisen er gennemsnittet{" "}
-                  {dateDa(data.spot.from)} til {dateDa(data.spot.to)}.
+                  <span className="font-semibold">Tarif:</span> «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}, pr.{" "}
+                  {dateDa(data.asOf)}.
+                </p>
+                <p>
+                  <span className="font-semibold">Spotperiode:</span> gennemsnittet {dateDa(data.spot.from)} til {dateDa(data.spot.to)}.
                 </p>
                 <CheckLine company={c} row={cur} />
               </>
             }
           />
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-[16px]">Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?</p>
+            <Link
+              href={`/#selskab=${c.slug}`}
+              className="inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[16px] font-semibold text-accent-fg no-underline hover:opacity-90"
+            >
+              Beregn besparelsen
+            </Link>
+          </div>
           <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
         </section>
       ) : (
@@ -114,18 +128,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <p className="mt-6">Ingen C-tarif gælder pr. {dateDa(data.asOf)} i prislisten.</p>
           <SnapshotNotice />
         </>
-      )}
-
-      {cur && profile && (
-        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
-          <Link
-            href={`/#selskab=${c.slug}`}
-            className="inline-flex min-h-11 items-center rounded-full border border-accent px-4 text-[16px] font-semibold text-accent no-underline hover:bg-accent-soft"
-          >
-            Beregn, hvad du sparer
-          </Link>
-          ved at flytte elbil, opvask eller vask væk fra kl. 18.
-        </p>
       )}
 
       <section aria-labelledby="perioder" className="mt-10">

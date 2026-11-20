@@ -14,7 +14,8 @@ const FROM = 18;
 const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
 
 /** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
-export function MoveBlock({ company, profile, seasonLabel, date }: { company: Company; profile: Components[]; seasonLabel: string; date: string }) {
+/** `tariffName`: how the shown row is named in running text ("vintertariffen", or "tariffen for sep.–dec. 2026"). */
+export function MoveBlock({ company, profile, tariffName, date }: { company: Company; profile: Components[]; tariffName: string; date: string }) {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
@@ -44,7 +45,7 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
     <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
       <h2 id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</h2>
       <p className="mt-1 text-[14px] text-muted">
-        Samme forbrug startet kl. 18 og på den billigste starttid hos {company.name}, med {seasonLabel}tariffen ovenfor.
+        Hvad koster det samme forbrug, startet kl. 18 eller på døgnets billigste starttid? Regnet med {tariffName} hos {company.name} ovenfor.
       </p>
       <fieldset className="mt-4">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
@@ -142,9 +143,9 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
                 ca. {wholeKr(year.total)} {savingLabel(year)}
               </p>
               <p className="mt-1 text-[14px] text-muted" data-testid="year-note">
+                {nextChange && <>Fra {dateDa(nextChange)} gælder en anden tarif, så beløbet er ikke bare prisen pr. gang ganget op. </>}
                 Ved {times} gange om ugen, fordelt jævnt over ugens dage og regnet med den nettarif, der er offentliggjort for hver dag; dage uden
                 offentliggjort tarif er ikke med.
-                {nextChange && <> Fra {dateDa(nextChange)} gælder en anden tarif, så beløbet er ikke bare prisen pr. gang ganget op.</>}
                 {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` Tarifferne er offentliggjort til og med ${dateDa(year.lastDate)}.` : null}
               </p>
             </>

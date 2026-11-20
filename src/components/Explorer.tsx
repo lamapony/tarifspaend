@@ -21,6 +21,25 @@ import { NOTICE } from "@/lib/ui";
 type Season = "vinter" | "sommer";
 const STATUS_TEXT = { current: "gælder nu", upcoming: "kommende", expired: "udløbet" } as const;
 const SHORT_MONTHS = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+/**
+ * A row's season follows the month it starts in (docs/MODEL.md). When most of the row's months belong to the other
+ * season (Kimbrer: 1 September to 31 December, "sommer"), the season name contradicts the calendar, so the row is
+ * named by its months instead: "sep.–dec. 2026". Null when the season name fits.
+ */
+function monthsLabel(row: { validFrom: string; validTo: string | null }, season: Season): string | null {
+  const [y0, m0] = row.validFrom.split("-").map(Number);
+  if (!row.validTo) return null;
+  const last = new Date(`${row.validTo}T00:00:00Z`);
+  last.setUTCDate(last.getUTCDate() - 1);
+  const y1 = last.getUTCFullYear();
+  const m1 = last.getUTCMonth() + 1;
+  const months: number[] = [];
+  for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m === 12 ? ((m = 1), y++) : m++) months.push(m);
+  const fits = months.filter((m) => (m >= 4 && m <= 9 ? "sommer" : "vinter") === season).length;
+  if (fits * 2 >= months.length) return null;
+  return `${SHORT_MONTHS[m0 - 1]}${y0 !== y1 ? ` ${y0}` : ""}–${SHORT_MONTHS[m1 - 1]} ${y1}`;
+}
+
 function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcoming" | "expired" }) {
   if (r.status === "current") return "nu";
   const [y, m] = r.row.validFrom.split("-").map(Number);
@@ -150,7 +169,7 @@ export function Explorer() {
         className="-mx-4 mt-4 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="flex flex-wrap items-baseline gap-x-2">
             <h2 id="result" className="text-[20px] font-semibold leading-tight">
               {company.name}
             </h2>
@@ -169,7 +188,11 @@ export function Explorer() {
                   onClick={() => choose(company, s)}
                   className={`min-h-11 rounded-full px-3 text-[14px] ${shownSeason === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
                 >
-                  {s === "vinter" ? "Vinter" : "Sommer"} <span className="font-normal">({seasonTag(r)})</span>
+                  {(() => {
+                    const months = monthsLabel(r.row, s);
+                    return months ? months.charAt(0).toUpperCase() + months.slice(1) : s === "vinter" ? "Vinter" : "Sommer";
+                  })()}{" "}
+                  <span className="font-normal">({seasonTag(r)})</span>
                 </button>
               ))}
             </div>
@@ -201,7 +224,7 @@ export function Explorer() {
               notes={
                 <>
                   <p data-testid="validity">
-                    Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
+                    <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
                     <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
                   </p>
                   <CheckLine company={company} row={shown.row} />
@@ -227,7 +250,10 @@ export function Explorer() {
         <MoveBlock
           company={company}
           profile={profile}
-          seasonLabel={shownSeason}
+          tariffName={(() => {
+            const months = monthsLabel(shown.row, shownSeason);
+            return months ? `tariffen for ${months}` : `${shownSeason}tariffen`;
+          })()}
           date={date}
         />
       )}

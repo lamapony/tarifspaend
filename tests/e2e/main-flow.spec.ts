@@ -27,9 +27,9 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
 
   // Selected hour readout = legend; prev/next move it.
   const readout = page.locator('[aria-live="polite"]');
-  await expect(readout.getByText("Kl. 18–19")).toBeVisible();
+  await expect(readout.getByText("Kl. 18–19", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Næste time" }).click();
-  await expect(readout.getByText("Kl. 19–20")).toBeVisible();
+  await expect(readout.getByText("Kl. 19–20", { exact: true })).toBeVisible();
 
   // Table alternative.
   await page.getByText("Se alle 24 timer som tabel").click();

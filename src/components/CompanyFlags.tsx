@@ -10,17 +10,20 @@ import { NOTICE } from "@/lib/ui";
  * company. Placed in the chart's note group with the validity text, where the period is named (inherits its muted 14 px).
  */
 export function CheckLine({ company, row }: { company: Company; row: PriceRow | null }) {
-  return isChecked(company, row) && company.crosscheck?.url ? (
-    <p data-testid="verified">
-      Perioden {row ? periodDa(row.validFrom, row.validTo) : ""} er krydstjekket mod{" "}
-      <a href={company.crosscheck.url} target="_blank" rel="noopener noreferrer">
-        selskabets eget prisblad
-      </a>
-      {company.crosscheck.checkedOn ? ` den ${dateDa(company.crosscheck.checkedOn)}` : ""}.
-    </p>
-  ) : (
-    <p data-testid="unverified">
-      Ikke krydstjekket mod selskabets prisblad
+  return (
+    <p>
+      <span className="font-semibold">Krydstjek:</span>{" "}
+      {isChecked(company, row) && company.crosscheck?.url ? (
+        <span data-testid="verified">
+          Perioden {row ? periodDa(row.validFrom, row.validTo) : ""} er krydstjekket mod{" "}
+          <a href={company.crosscheck.url} target="_blank" rel="noopener noreferrer">
+            selskabets eget prisblad
+          </a>
+          {company.crosscheck.checkedOn ? ` den ${dateDa(company.crosscheck.checkedOn)}` : ""}.
+        </span>
+      ) : (
+        <span data-testid="unverified">Ikke krydstjekket mod selskabets prisblad</span>
+      )}
     </p>
   );
 }
