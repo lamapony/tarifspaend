@@ -24,7 +24,7 @@ export function SourceLine({ kinds, note }: { kinds: Kind[]; note?: string }) {
   });
   return (
     <p className="mt-4 border-t border-border pt-3 text-[12px] leading-relaxed text-muted" data-testid="source">
-      Kilde: Energinet, Energi Data Service:{" "}
+      <span className="font-semibold">Kilde:</span> Energinet, Energi Data Service:{" "}
       {parts.map((p, i) => (
         <span key={i}>
           {i > 0 ? "; " : ""}

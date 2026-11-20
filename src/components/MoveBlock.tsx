@@ -96,16 +96,17 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
             </p>
           )}
           {year && year.days > 0 && (
-            <p className="mt-1 text-[20px] font-semibold" data-testid="year">
-              ca. {wholeKr(year.total)} {savingLabel(year)}
+            <>
+              <p className="mt-1 text-[20px] font-semibold leading-snug" data-testid="year">
+                ca. {wholeKr(year.total)} {savingLabel(year)} <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
+              </p>
               {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? (
-                <span className="text-[16px] font-normal"> (tarifferne er offentliggjort til og med {dateDa(year.lastDate)})</span>
-              ) : null}{" "}
-              <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
-            </p>
+                <p className="text-[14px] text-muted">Tarifferne er offentliggjort til og med {dateDa(year.lastDate)}.</p>
+              ) : null}
+            </>
           )}
-          <p className="mt-2 text-[16px]">
-            Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)} Kl. {hh(move.to)}–{end(move.to)} (billigst): {kr(move.toCost)}
+          <p className="mt-3 text-[16px]" data-testid="move-costs">
+            Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}; kl. {hh(move.to)}–{end(move.to)} (billigst): {kr(move.toCost)}
           </p>
           <p className="mt-3 text-[12px] leading-relaxed text-muted">
             {year && year.days > 0 && (
