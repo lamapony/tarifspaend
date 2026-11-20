@@ -7,13 +7,23 @@
 // Usage: node scripts/data-changes.mjs <old-tariffs.json> [<new-tariffs.json>]
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { currentRow } from "../src/lib/tariff-core.mjs";
+import { covers, currentRow, hourlyPrices } from "../src/lib/tariff-core.mjs";
 
 const live = (r, asOf) => r.validTo === null || r.validTo > asOf;
 const key = (r) => `${r.code}|${r.validFrom}`;
-// Which period is in force, whatever code it is published under (some companies publish one row under 2 codes).
-// Edits to that row's prices or ValidTo are reported as "prices" / "validity" above, so only the start date matters here.
-const sig = (r) => (r ? r.validFrom : "none");
+// Which tariff is in force: the period (ValidFrom, ValidTo) and its 24 normalised hourly prices, whatever code it is
+// published under (some companies publish one row under 2 codes, so code-only differences are ignored). Two rows can
+// start on the same date with different prices or end dates; when one expires and the other stays in force, the start
+// date alone would not change, so the whole period and price list is compared. All rows covering asOf that share the
+// winning ValidFrom are included, sorted, so the order rows are published in cannot make the signature flap.
+export function inForce(rows, asOf) {
+  const cur = currentRow(rows, asOf);
+  if (!cur) return "none";
+  const sigs = rows
+    .filter((r) => r.validFrom === cur.validFrom && covers(r, asOf))
+    .map((r) => `${r.validFrom}|${r.validTo ?? "open"}|${JSON.stringify(hourlyPrices(r.prices))}`);
+  return [...new Set(sigs)].sort().join(" + ");
+}
 
 /** Pure diff. Returns [{ owner, code, validFrom, kind, before?, after? }]. */
 export function diffTariffs(oldT, newT) {
@@ -37,7 +47,9 @@ export function diffTariffs(oldT, newT) {
     for (const [k, r] of o) if (!n.has(k)) changes.push({ owner, code: r.code, validFrom: r.validFrom, kind: "removed", before: r });
     const curOld = currentRow(before[owner] ?? [], oldT.asOf);
     const curNew = currentRow(after[owner] ?? [], newT.asOf);
-    if (sig(curOld) !== sig(curNew)) {
+    // An edit of the row in force is already reported above as "prices" / "validity"; do not report it twice.
+    const edited = curNew && changes.some((c) => c.owner === owner && c.code === curNew.code && c.validFrom === curNew.validFrom);
+    if (!edited && inForce(before[owner] ?? [], oldT.asOf) !== inForce(after[owner] ?? [], newT.asOf)) {
       const ref = curNew ?? curOld;
       changes.push({ owner, code: ref.code, validFrom: curNew?.validFrom ?? null, kind: "effective", before: curOld, after: curNew });
     }
@@ -45,11 +57,13 @@ export function diffTariffs(oldT, newT) {
   return changes;
 }
 
+const period = (r) => (r ? `from ${r.validFrom} to ${r.validTo ?? "open"}` : "none");
+
 export function summary(changes) {
   const lines = ["| Owner | Code | Valid from | Change |", "|---|---|---|---|"];
   for (const c of changes) {
     const what =
-      c.kind === "effective" ? `row in force changed: ${c.before ? `from ${c.before.validFrom}` : "none"} → ${c.after ? `from ${c.after.validFrom}` : "none"}`
+      c.kind === "effective" ? `row in force changed: ${period(c.before)} → ${period(c.after)}`
       : c.kind === "new" ? `new row, valid to ${c.after.validTo ?? "open"}, Price1 ${c.after.prices[0]}`
       : c.kind === "removed" ? "row no longer published"
       : c.kind === "validity" ? `ValidTo ${c.before.validTo ?? "open"} → ${c.after.validTo ?? "open"}`

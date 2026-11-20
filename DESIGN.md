@@ -56,3 +56,17 @@ Six sizes only: 12 (fine print, axis), 14 (secondary), 16 (body), 20 (section ti
 
 ## Shape
 Radius 10 for panels, 999 for chips, 3 for bar ends. No shadows except focus rings. Borders 1 px.
+
+## Logo
+Approved mark (Recraft direction B "four-bar peak", Dima 2026-11-18): four rounded bars (lavlast, højlast, spidslast,
+højlast), petrol `#005f73` with the peak in nettarif `#eb6834`. Source files in `docs/brand/`
+(`mark.svg`, `mark-512.png`, `wordmark-reference.svg` is reference only).
+- Header: the mark (`src/components/Mark.tsx`, viewBox cropped to the bars, 18 px tall, bars standing on the text
+  baseline) next to live "Tarifspænd" in Plex Sans semibold 20. The outlined wordmark SVG is not used live: it cannot
+  follow dark mode or the site font.
+- Dark mode: bars take a mid petrol `#2f8fa3` (4.4:1 on the dark surface; the approved `#005f73` is about 2.2:1) and
+  the peak keeps the approved `#eb6834`, so the peak stays the lightest bar. Critic round 1: the light-cyan accent
+  made the three plain bars outshine the peak.
+- Favicon: `public/icon.svg` (same dark-scheme swap via an embedded media query), `icon-32.png`, `icon-64.png`,
+  `apple-touch-icon.png` (180, opaque paper ground). Social card `public/og.png` from `scripts/make-og.mjs`.
+

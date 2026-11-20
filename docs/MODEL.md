@@ -53,7 +53,9 @@ Longer-term figure (`yearlySaving`): counted day by day over the next 364 days (
 evenly over the 7 days, so each day earns per-run saving × runs per week ÷ 7 at the row in force on that day. Days with no
 published tariff are left out, never estimated, so a row that covers 3 days earns 3/7 of a week (Aal's few-day slices).
 The screen says "om året" only when all 364 days are covered, otherwise "over de næste N uger" (or "N dage" when the
-count is not whole weeks) and the last covered day, which is the tariff's real last day. The spot snapshot is the same for
+count is not whole weeks) and the last covered day, which is the tariff's real last day. "De næste" is used only when the
+covered days run unbroken from today; with a publication gap (say only 18 and 25 November) the screen names the count and
+the range instead: "på 2 dage med offentliggjort tarif mellem 18. november 2026 og 25. november 2026" (`savingLabel`). The spot snapshot is the same for
 every day (stated on screen).
 
 ## Hand-computed cases (unit tests)

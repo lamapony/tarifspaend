@@ -1,18 +1,26 @@
 import { expect, test } from "@playwright/test";
-import { companies, current, dateDa, isZero } from "./live-data";
+import { companies, current, dateDa, hasBothSeasons, isZero, pick } from "./live-data";
 
 test.use({ viewport: { width: 375, height: 800 } });
 
+// Cerius while it has a row in force and both seasons (a toggle to flip); otherwise another company that does, or at least
+// one with a row in force. Never the default company (Radius), so picking it changes the screen.
+const subject =
+  pick("740", (c) => c.number !== "791" && hasBothSeasons(c.number)) ?? pick("740", (c) => c.number !== "791" && !!current(c.number));
+
 test("pick a company, read the chart, switch season, move a load", async ({ page }) => {
+  test.skip(!subject, "no company besides the default has a row in force in this snapshot");
+  const c = subject!;
+  const slug = c.slug; // kebab-case, no regex metacharacters
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
   await expect(box).toHaveValue("Radius Elnet A/S");
   await box.click();
-  await box.fill("ceri");
-  await page.getByRole("option", { name: /Cerius A\/S/ }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Cerius A/S" })).toBeVisible();
-  await expect(box).toHaveValue("Cerius A/S");
-  await expect(page).toHaveURL(/#selskab=cerius$/); // no season chosen yet: the row in force is shown
+  await box.fill(c.name.slice(0, 4).toLowerCase());
+  await page.getByRole("option", { name: c.name, exact: false }).first().click();
+  await expect(page.getByRole("heading", { level: 2, name: c.name })).toBeVisible();
+  await expect(box).toHaveValue(c.name);
+  await expect(page).toHaveURL(new RegExp(`#selskab=${slug}$`)); // no season chosen yet: the row in force is shown
 
   // Selected hour readout = legend; prev/next move it.
   const readout = page.locator('[aria-live="polite"]');
@@ -29,10 +37,14 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
 
   // Season toggle: the selected radio is the row in force; the other one shows a labelled non-current row.
   await expect(page.getByTestId("validity")).toContainText("gælder nu");
-  await page.locator('[role="radiogroup"] [role="radio"][aria-checked="false"]').click();
-  await expect(page.getByTestId("validity")).toContainText(/kommende|udløbet/);
-  await expect(page.getByTestId("season-note")).toBeVisible();
-  await expect(page).toHaveURL(/#selskab=cerius&saeson=(vinter|sommer)$/);
+  if (hasBothSeasons(c.number)) {
+    await page.locator('[role="radiogroup"] [role="radio"][aria-checked="false"]').click();
+    await expect(page.getByTestId("validity")).toContainText(/kommende|udløbet/);
+    await expect(page.getByTestId("season-note")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`#selskab=${slug}&saeson=(vinter|sommer)$`));
+  } else {
+    await expect(page.getByRole("radiogroup", { name: "Sæson" })).toHaveCount(0); // one season only: no toggle
+  }
 
   // Move block.
   await page.getByText("Opvask", { exact: true }).click();
@@ -41,7 +53,7 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   await page.getByLabel("kWh pr. gang").fill("0");
   await expect(page.getByRole("status")).toContainText("Skriv et antal kWh");
   await page.getByLabel("kWh pr. gang").fill("30");
-  await expect(page.getByTestId("move-result")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)/);
+  await expect(page.getByTestId("move-result")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)|på \d+ dage? med offentliggjort tarif/);
 
   // No horizontal scroll on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
@@ -75,13 +87,37 @@ test("hash restores the company on reload, in the heading and in the search box"
   await expect(box).toHaveValue("TREFOR El-net A/S");
 });
 
+test("blur, refocus and type: the pending blur reset does not wipe the new search", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await expect(box).toHaveValue("Radius Elnet A/S");
+  await box.click();
+  await box.fill("xyz");
+  // Leave and come back within the 150 ms close delay, in one task so the timing is deterministic.
+  await box.evaluate((el: HTMLInputElement) => {
+    el.blur();
+    el.focus();
+  });
+  const other = companies.find((c) => c.number !== "791")!;
+  const q = other.name.slice(0, 4).toLowerCase();
+  await page.keyboard.type(q); // focus selects the text, so typing replaces it
+  await page.waitForTimeout(400); // well past the blur delay
+  await expect(box).toHaveValue(q);
+  await expect(page.getByRole("listbox", { name: "Netselskaber" })).toBeVisible();
+  await expect(page.getByRole("option", { name: other.name })).toBeVisible();
+});
+
 test("without a season in the link, the row in force is shown and the flags describe that row", async ({ page }) => {
-  // Every company whose current row starts in a summer month (Kimbrer from 1 September in November 2026) plus Radius.
-  const pick = companies.filter((c) => {
+  // Every company whose current row starts in a summer month (Kimbrer from 1 September in November 2026) plus Radius,
+  // or any company with a row in force when Radius has none.
+  const summer = companies.filter((c) => {
     const r = current(c.number);
     return r && c.number !== "791" && Number(r.validFrom.slice(5, 7)) >= 4 && Number(r.validFrom.slice(5, 7)) <= 9;
   });
-  for (const c of [companies.find((x) => x.number === "791")!, ...pick]) {
+  const base = pick("791", (c) => !!current(c.number));
+  const list = [...new Set([...(base ? [base] : []), ...summer])];
+  test.skip(list.length === 0, "no company has a row in force in this snapshot");
+  for (const c of list) {
     const r = current(c.number)!;
     await page.goto("about:blank"); // a hash-only goto would not reload the page
     await page.goto(`/#selskab=${c.slug}`);

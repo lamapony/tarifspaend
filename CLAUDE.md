@@ -18,14 +18,16 @@ No third-party requests, no cookies, no analytics.
   decimals, computed components 3.
 - The selected-hour breakdown doubles as the legend; prev/next buttons (44 px) are the tap targets, bars are not.
 - No eyebrow labels in caps, no "→" on links, no middle-dot meta strings, no numbered section markers.
-- Wordmark: "Tarifspænd" set in Plex Sans semibold with a small 4-bar glyph (low, high, peak, high) in the nettarif colour.
+- Wordmark: the approved Recraft mark (direction B, four-bar peak: petrol bars, nettarif peak; 2026-11-18) next to live
+  "Tarifspænd" in Plex Sans semibold. The mark is the logo everywhere: header, favicon, touch icon, OG card.
 - Critic round 1 (2026-11-18): no cards inside cards; result panels go full-bleed below 640 px; the answer (two
   figures) comes right after the company name; validity text goes below the chart.
 - Moms is a neutral grey in the chart; nettarif orange is the only warm colour, so the subject stands out.
 - In "flyt forbruget" the per-run saving is the one big figure; the period saving is second; the two costs are one line.
 - Never say "om året" unless all 52 weeks (364 days) have a published tariff; otherwise "over de næste N uger", or
   "over de næste N dage" when the covered days are not whole weeks (the saving is prorated per day, never a full week
-  for a few-day slice).
+  for a few-day slice). "De næste" only when the covered days run unbroken from today; with a publication gap say
+  "på N dage med offentliggjort tarif mellem <første> og <sidste>".
 - With no season in the URL the explorer shows the row in force now; the toggle marks that row's season as "(nu)".
 - "Krydstjekket" belongs to one period and its 24 prices, never to a company.
 - Season toggle labels say which row is current ("Vinter (nu)", "Sommer (fra apr. 2027)").
