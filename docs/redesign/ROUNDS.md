@@ -76,3 +76,67 @@ Design (critic top issues):
 - `/metode`: "Elafgift 2026" label for a rate that runs to 2027; ISO dates and field names in the data-sources
   periods come from `data/manifest.json` (pipeline text, not edited by hand).
 - 404 footer fills half a phone screen.
+
+## Round 2 (2026-11-21, base `orch/ts-redesign-r1` c24729f): the core flow
+
+Scope: home (picker, result panel, chart, readout, notes, "flyt forbruget") and the company page (the result screen
+people reach from search and links). Same reference (OWID chart page). Shots at 375, 768, 1440 of `/` (Radius, Aal,
+Kimbrer) and `/netselskab/radius-elnet`, `/netselskab/kimbrer-elnet`, clock pinned to asOf (2026-11-18):
+`.orchestra/shots/r2/before/`, `after-1/` … `after-4/`, `after/` (final build, after the two regression fixes below).
+
+### Scores (overall; a fresh critic each pass, never shown earlier scores)
+
+| Page | Before | Pass 2 | Pass 3 | Pass 4 | Pass 5 | Paired A/B ¹ |
+|---|---|---|---|---|---|---|
+| Home | 6.5 | 6.5 | 7 | 6.5 | 6 | **6 → 7** |
+| Company | 6.5 | 6 | 6.5 | 6 | 6 | **6 → 6** |
+
+¹ One critic scored the before shots (A) and the pass-4 shots (B) side by side on the same scale: home 6 → 7
+(hierarchy 6 → 7, typography 6 → 7, mobile 6 → 7, trust 7 → 8), company 6 → 6 (trust 7 → 8, hierarchy 6 → 5 because
+of an overweight head). Both company regressions it named were then fixed (body-size head; the zero notice's missing
+"Derfor …" sentence) and not re-scored.
+
+Honest reading: the round's critics were stricter than round 1's (round 1's final critic gave home 8 and company 8.5
+for the same "before" state), and independent scores swing ±0.5 between passes. Some asks flipped between critics: the
+nettarif figure was asked to be 20 px (pass 2), 28 px (pass 3), 20 px (pass 4) and 28 px again (pass 5). The paired
+comparison is the cleaner signal. The core flow did not reach 8.5 in this round; the loop stopped after four fix passes
+as the method says.
+
+### What changed
+- **Under the chart (both pages):** the table toggle sits right under the readout's total; spot, tarif, krydstjek
+  and elafgift are one note list, each line led by a semibold label, 14 px muted; from 640 px the list sits beside
+  the readout. The spot line names the zone and the window and says once that it is not today's price.
+- **One title per chart block** ("Pris pr. kWh, time for time") above the two figures; figure labels are the binding
+  "Hele prisen kl. 18–19, inkl. moms"; band named "17–21 spidslast".
+- **One notice style** (thin warm rule, ink text) for zero, short validity, issues, no-current and season notes.
+  Aal's short-period caveat is now a notice, not 12 px fine print.
+- **Season toggle** ordered by date; a row whose months are mostly the other season is named by its months:
+  Kimbrer reads "Sep.–dec. 2026 (nu)" instead of "Sommer (nu)" in November (`monthsLabel`, unit-tested); its period
+  heading drops "(sommer)".
+- **Flyt forbruget:** preset assumptions under the inputs at 14 px; result as per-run saving, the two costs on one
+  line, the period saving with one note that names the next tariff and its per-run saving ("hvor samme flytning sparer
+  32,77 kr. pr. gang"), so a period total larger than per-run × runs no longer reads as a bug; presets in one row
+  from 640 px.
+- **Published 0 nettarif:** a thin orange baseline under the bars, so the subject is still in the chart.
+- **Company page:** rank and nettarif as two plain sentences ("Nr. 32 af 34 … den 3. dyreste"); "Se ranglisten" in
+  the zone line; the calculator link is an outlined 44 px button after Kilde; period status as a quiet line above the
+  date range, dates never break, one cross-check line per period.
+
+### Checks
+- Lint, typecheck clean. Unit 92 passed (3 new for `monthsLabel`). e2e 40 passed, 1 skipped (as before). Static
+  build, 35 company pages.
+- No horizontal overflow at 375, 768 or 1440; no visible control under 44 px.
+- Lighthouse (indexable build, `NEXT_PUBLIC_SITE_URL` on a non-pages.dev host): `/` 0.98 / 1 / 1 / 1;
+  `/netselskab/radius-elnet`, `/netselskaber`, `/metode` 0.99 / 1 / 1 / 1.
+- `npx impeccable detect` at 1280 and 375: 0 findings on `/` and on the Radius, Kimbrer and Aal company pages.
+- Inventory re-checked (`INVENTORY.md`, "Round 2" table and end-of-round row): nothing dropped.
+
+### Open for round 3 (what the critics agreed on)
+- Phone first screen: the figures start around y 600 and the chart is below a 667 px fold (all five critics). Options:
+  one-line lede, hint as a field caption, finder link on the label row.
+- Company page: compare periods in one table (hours × periods) from 640 px instead of three stacked tables; the
+  verbatim cross-check evidence could sit under its table.
+- Desktop readout column leaves an empty block under "I alt"; balance the two columns or put the notes below.
+- Text density in "flyt forbruget" on phones (period note plus a second source line).
+- Data display: "Aal El-Net A M B A" is the pipeline name; a display rule would need a decision (no hand edits).
+- The selected-hour outline runs above the band; make it bar height.

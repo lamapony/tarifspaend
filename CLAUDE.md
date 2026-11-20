@@ -60,7 +60,8 @@ No third-party requests, no cookies, no analytics.
     by its months ("Sep.–dec. 2026 (nu)", "tariffen for sep.–dec. 2026"), and its period heading drops the season.
   - Flyt forbruget: preset assumptions sit under the inputs at 14 px; the period saving has one 14 px note, tariff change
     first, with the per-run saving under the next tariff; the price caveats go in the source line.
-  - Company page: the rank line is 20 px semibold with no link inside and says "den N. dyreste/billigste"; the nettarif
-    it ranks by is a 20 px figure ("ekskl. moms"), so the two 28 px full-price figures stay the only big pair; "Se
-    ranglisten" sits in the zone line. The calculator link is an outlined button, the panel's last row.
+  - Company page head at body size: "Nr. N af M" semibold, "rangerede netselskaber kl. 18–19, den K. dyreste/billigste
+    (nr. 1 er billigst)", then the nettarif sentence; no third figure tier above the chart's two figures (paired critic:
+    a 20 px rank line plus a separate nettarif figure made the head outweigh the name). "Se ranglisten" sits in the zone
+    line. The calculator link is an outlined button, the panel's last row.
   - A published 0 nettarif keeps a thin orange baseline under its bars, so the subject never vanishes from the chart.

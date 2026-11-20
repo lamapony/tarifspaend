@@ -117,6 +117,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | Round | Date | Result |
 |---|---|---|
 | 1 | 2026-11-20 | Every route, section, control, state and data-testid above was re-checked on the after-3 build: all present (e2e 40 passed, 1 skipped as before; the moved items are listed above). No figure or source line dropped. |
+| 2 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r2/after/`): every test id in the checklist is still rendered by the code (grep of all 31 ids), e2e 40 passed, 1 skipped as before; every figure, note and source line of round 1 is present, moved or merged as listed in "Round 2" below (the only text removed is a repeated sentence: "Spotprisen er et dateret gennemsnit for <zone>, ikke dagens pris" in the chart source note, now said once in the Spot note with the zone). |
 
 ## Round 2 (2026-11-21): added, moved, reworded (nothing dropped)
 
@@ -134,8 +135,8 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | Flyt: "ved N gange om ugen" + method sentence + "(tarifferne er offentliggjort til og med …)" | after the period figure and in the 12 px small print | one 14 px `year-note` under the period figure (tariff change first) |
 | Flyt: preset kWh source, link and assumption | 12 px small print after the result | `move-assumptions`, 14 px under the inputs |
 | Flyt: "Priserne er inkl. moms … tillæg og abonnementer er ikke med" | 12 px small print | the block's source line note |
-| Company: rank sentence | one 16 px sentence with the figure and the rank link inside | 20 px rank line with "den N. dyreste/billigste"; `peak-now` as a 20 px figure "Nettarif kl. 18–19, ekskl. moms"; zone line adds "Pr. <asOf>" and link "Se ranglisten" |
-| Company: zero rank text | "Selskabet er ikke med i ranglisten; noten nedenfor siger hvorfor." + notice ending "Derfor er selskabet ikke med i ranglisten." | "Ikke med i ranglisten; noten nedenfor siger hvorfor." + the notice (which no longer repeats the ranking sentence) |
+| Company: rank sentence | one 16 px sentence with the figure and the rank link inside | 16 px: semibold "Nr. N af M" + "rangerede netselskaber kl. 18–19, den K. dyreste/billigste (nr. 1 er billigst). Nettariffen kl. 18–19 er <`peak-now`> kr./kWh ekskl. moms."; zone line adds "Pr. <asOf>" and link "Se ranglisten" (the rank link moved there) |
+| Company: zero rank text | "Selskabet er ikke med i ranglisten; noten nedenfor siger hvorfor." + notice ending "Derfor er selskabet ikke med i ranglisten." | shortened to "Ikke med i ranglisten; noten nedenfor siger hvorfor."; the notice keeps "Derfor er selskabet ikke med i ranglisten." |
 | Company: chart section H2 | "Pris pr. kWh, time for time" | same words + muted "kr. inkl. moms" |
 | Company: spot window | in the validity line | in the "Spot:" note line (and the source line, as before) |
 | Company: "Beregn, hvad du sparer ved at flytte elbil eller vask" | 16 px link before Kilde | question "Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?" + outlined 44 px button "Beregn besparelsen" after Kilde |

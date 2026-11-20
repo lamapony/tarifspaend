@@ -85,4 +85,4 @@ højlast), petrol `#005f73` with the peak in nettarif `#eb6834`. Source files in
 - Notes: 14 px muted, 8 px apart, each led by a semibold label ("Spot:", "Tarif:", "Krydstjek:", "Elafgift:").
 - Kilde: 24 px above its hairline.
 - Notice (`src/lib/ui.ts`): 3 px warn rule, 12 px inset, 14 px ink text.
-- Company head: rank line 20 semibold, nettarif figure 20 semibold with a 14 px muted label, zone/date line 14 muted.
+- Company head: one 16 px paragraph (rank semibold, then the nettarif sentence), zone/date line 14 muted.

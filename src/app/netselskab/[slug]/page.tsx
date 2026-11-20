@@ -69,19 +69,18 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       </p>
       <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
       {me?.status === "ranked" ? (
-        <>
-          {/* The rank is the headline; the nettarif it ranks by follows as a figure, smaller than the two full-price figures. */}
-          <p className="mt-3 text-[20px] font-semibold leading-snug">
-            Nr. <span data-figure="rank">{me.rank}</span> af {ranked} rangerede netselskaber kl. 18–19: {rankWords(me.rank, ranked)}{" "}
-            <span className="whitespace-nowrap text-[16px] font-normal text-muted">(nr. 1 er billigst)</span>
-          </p>
-          <dl className="mt-3">
-            <dt className="text-[14px] text-muted">Nettarif kl. 18–19, ekskl. moms</dt>
-            <dd className="text-[20px] font-semibold leading-tight">
-              <span data-figure="peak-now">{published(me.peak)}</span>&nbsp;<span className="text-[16px] font-normal">kr./kWh</span>
-            </dd>
-          </dl>
-        </>
+        // Body size: the rank and the nettarif it ranks by are two plain sentences, so the chart's two full-price figures
+        // stay the first figures on the page (paired critic, round 2).
+        <p className="mt-3 text-[16px]">
+          <span className="font-semibold">
+            Nr. <span data-figure="rank">{me.rank}</span> af {ranked}
+          </span>{" "}
+          rangerede netselskaber kl. 18–19, {rankWords(me.rank, ranked)} (nr. 1 er billigst). Nettariffen kl. 18–19 er{" "}
+          <span data-figure="peak-now" className="whitespace-nowrap">
+            {published(me.peak)} kr./kWh
+          </span>{" "}
+          ekskl. moms.
+        </p>
       ) : (
         <p className="mt-3 text-[16px]">
           {me?.status === "zero"
