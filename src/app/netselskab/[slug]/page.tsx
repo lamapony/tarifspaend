@@ -80,6 +80,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             Nettariffen, der gælder pr. {dateDa(data.asOf)} ({cur.code}, {untilDa(cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
             Energinets tariffer, elafgift og moms.
           </p>
+          <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
             {[18, 2].map((h, i) => (
               <div key={h} className={i ? "pl-4" : "pr-4"}>
@@ -90,7 +91,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </div>
             ))}
           </dl>
-          <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <TariffChart profile={profile} spot={data.spot.zones[c.zone]} chargeDate={chargeDate(cur, data.asOf)} idPrefix="company" />
           <p className="mt-4 text-[16px]">
             <Link href={`/#selskab=${c.slug}`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>

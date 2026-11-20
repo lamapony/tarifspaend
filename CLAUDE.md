@@ -31,3 +31,9 @@ No third-party requests, no cookies, no analytics.
 - With no season in the URL the explorer shows the row in force now; the toggle marks that row's season as "(nu)".
 - "Krydstjekket" belongs to one period and its 24 prices, never to a company.
 - Season toggle labels say which row is current ("Vinter (nu)", "Sommer (fra apr. 2027)").
+- "Gælder nu" follows the visitor's Danish date (never before asOf; src/lib/today.ts). Static pages (company page,
+  leaderboard) say "pr. <asOf>" and show one warm notice once the row they present has ended; the explorer shows a
+  muted "hentet …, for N dage siden" line after 10 days. One notice at a time, above the figures, never over the chart.
+- Validity wording: closed rows "X til og med Y"; open rows "fra X, uden slutdato" (never "til og med indtil videre").
+- The elafgift sentence is read from EA-001 with its period; no rate is typed into component text.
+- Company page titles name no season ("<navn>: nettarif time for time").
