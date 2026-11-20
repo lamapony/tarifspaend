@@ -1,0 +1,546 @@
+{
+ "asOf": "2026-11-18",
+ "companies": [
+  {
+   "number": "016",
+   "name": "N1 A/S - 016",
+   "gln": "5790002502699",
+   "slug": "n1-016",
+   "zone": "DK1",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+    "checkedOn": "2026-11-18",
+    "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027.",
+    "period": {
+     "code": "C-Tarif",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-01-01"
+    }
+   },
+   "codes": [
+    "C-Tarif"
+   ],
+   "issues": []
+  },
+  {
+   "number": "031",
+   "name": "Nord Energi Net A/S",
+   "gln": "5790000610877",
+   "slug": "nord-energi-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "TAC"
+   ],
+   "issues": []
+  },
+  {
+   "number": "051",
+   "name": "Elinord A/S",
+   "gln": "5790001095277",
+   "slug": "elinord",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "43300"
+   ],
+   "issues": []
+  },
+  {
+   "number": "084",
+   "name": "Kimbrer Elnet A/S",
+   "gln": "5790001095239",
+   "slug": "kimbrer-elnet",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "C-Tarif"
+   ],
+   "issues": []
+  },
+  {
+   "number": "085",
+   "name": "Læsø Elnet A/S",
+   "gln": "5790001103460",
+   "slug": "laesoe-elnet",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "43100"
+   ],
+   "issues": []
+  },
+  {
+   "number": "131",
+   "name": "N1 A/S - 131",
+   "gln": "5790001089030",
+   "slug": "n1-131",
+   "zone": "DK1",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+    "checkedOn": "2026-11-18",
+    "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027.",
+    "period": {
+     "code": "CD",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-01-01"
+    }
+   },
+   "codes": [
+    "CD"
+   ],
+   "issues": []
+  },
+  {
+   "number": "141",
+   "name": "Hammel Elforsyning Net A/S",
+   "gln": "5790001090166",
+   "slug": "hammel-elforsyning-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "C-Tarif"
+   ],
+   "issues": []
+  },
+  {
+   "number": "151",
+   "name": "Konstant Net A/S - 151",
+   "gln": "5790000704842",
+   "slug": "konstant-net-151",
+   "zone": "DK1",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://konstant.dk/tariffer-priser-og-vilkaar/",
+    "checkedOn": "2026-11-18",
+    "result": "KONSTANT's side, vinter C: 6,05 / 18,16 / 54,49 øre/kWh ekskl. moms = DataHub 0,0605 / 0,1816 / 0,5449. Selskabet udbetaler desuden en samlet rabat (18,28 % 1.7.–31.12.2026, 16,33 % fra 1.1.2027), som ikke er trukket fra her. Sidens TLS-certifikat fejlede ved kontrollen.",
+    "period": {
+     "code": "C_FBTNTR_B",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-02-01"
+    }
+   },
+   "codes": [
+    "C_FBTNTR_B"
+   ],
+   "issues": []
+  },
+  {
+   "number": "154",
+   "name": "Elnet Midt A/S",
+   "gln": "5790001100520",
+   "slug": "elnet-midt",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "T3001"
+   ],
+   "issues": []
+  },
+  {
+   "number": "233",
+   "name": "Dinel A/S",
+   "gln": "5790000610099",
+   "slug": "dinel",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "TCL<100_02",
+    "TCL>100_02"
+   ],
+   "issues": []
+  },
+  {
+   "number": "244",
+   "name": "TREFOR El-net A/S",
+   "gln": "5790000392261",
+   "slug": "trefor-el-net",
+   "zone": "DK1",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://www.trefor.dk/priser/",
+    "checkedOn": "2026-11-18",
+    "result": "TREFOR El-net prisblad pr. 1. juli 2026, vinter okt.–dec. 2026 C: 4,29 / 12,88 / 38,63 øre/kWh ekskl. moms = DataHub 0,0429 / 0,1288 / 0,3863. Fra 1. januar 2027 ændres timerne (00–03 bliver højlast); DataHub har allerede de nye priser.",
+    "period": {
+     "code": "C",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-01-01"
+    }
+   },
+   "codes": [
+    "C"
+   ],
+   "issues": []
+  },
+  {
+   "number": "245",
+   "name": "Konstant Net A/S - 245",
+   "gln": "5790000683345",
+   "slug": "konstant-net-245",
+   "zone": "DK1",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://konstant.dk/tariffer-priser-og-vilkaar/",
+    "checkedOn": "2026-11-18",
+    "result": "KONSTANT's side, vinter C: 6,05 / 18,16 / 54,49 øre/kWh ekskl. moms = DataHub 0,0605 / 0,1816 / 0,5449. Selskabet udbetaler desuden en samlet rabat (18,28 % 1.7.–31.12.2026, 16,33 % fra 1.1.2027), som ikke er trukket fra her. Sidens TLS-certifikat fejlede ved kontrollen.",
+    "period": {
+     "code": "C_FBTNTR_B",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-02-01"
+    }
+   },
+   "codes": [
+    "C_FBTNTR_B"
+   ],
+   "issues": []
+  },
+  {
+   "number": "331",
+   "name": "Netselskabet Elværk A/S",
+   "gln": "5790000681358",
+   "slug": "netselskabet-elvaerk",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "5NCFF"
+   ],
+   "issues": []
+  },
+  {
+   "number": "341",
+   "name": "Grindsted Elnet A/S",
+   "gln": "5790000681105",
+   "slug": "grindsted-elnet",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "GEV-NT-01"
+   ],
+   "issues": []
+  },
+  {
+   "number": "342",
+   "name": "Ikast El Net A/S",
+   "gln": "5790000682102",
+   "slug": "ikast-el-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "IEV-NT-01",
+    "IEV-NT-05"
+   ],
+   "issues": []
+  },
+  {
+   "number": "344",
+   "name": "N1 A/S - 344",
+   "gln": "5790000611003",
+   "slug": "n1-344",
+   "zone": "DK1",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://n1.dk/priser-og-vilkaar/gaeldende-priser",
+    "checkedOn": "2026-11-18",
+    "result": "N1's side (priser fra 1. januar 2026, én tabel for alle N1-områder), vinter C ekskl. moms 8,785 / 26,356 / 79,069 øre/kWh = DataHub (afrundet). Siden viser endnu ikke priser for 2027.",
+    "period": {
+     "code": "T-C-F-F-TD",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-01-01"
+    }
+   },
+   "codes": [
+    "T-C-F-F-TD",
+    "T-C-F-T-TD"
+   ],
+   "issues": []
+  },
+  {
+   "number": "347",
+   "name": "NOE Net A/S",
+   "gln": "5790000395620",
+   "slug": "noe-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "30030"
+   ],
+   "issues": []
+  },
+  {
+   "number": "348",
+   "name": "RAH Net A/S",
+   "gln": "5790000681327",
+   "slug": "rah-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "RAH-C"
+   ],
+   "issues": []
+  },
+  {
+   "number": "351",
+   "name": "L-Net A/S",
+   "gln": "5790001090111",
+   "slug": "l-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "3000"
+   ],
+   "issues": []
+  },
+  {
+   "number": "357",
+   "name": "Forsyning Elnet A/S",
+   "gln": "5790001088309",
+   "slug": "forsyning-elnet",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "STR-NT-03"
+   ],
+   "issues": []
+  },
+  {
+   "number": "370",
+   "name": "Aal El-Net A M B A",
+   "gln": "5790001095451",
+   "slug": "aal-el-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "AAL-NT-05"
+   ],
+   "issues": []
+  },
+  {
+   "number": "371",
+   "name": "Hjerting Transformatorforening",
+   "gln": "5790001095376",
+   "slug": "hjerting-transformatorforening",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "C-Tarif"
+   ],
+   "issues": []
+  },
+  {
+   "number": "381",
+   "name": "Hurup Elværk Net A/S",
+   "gln": "5790000610839",
+   "slug": "hurup-elvaerk-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "HEV-NT-01T"
+   ],
+   "issues": []
+  },
+  {
+   "number": "384",
+   "name": "Tarm Elværk Net A/S",
+   "gln": "5790000706419",
+   "slug": "tarm-elvaerk-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "TEV-NT-01T"
+   ],
+   "issues": []
+  },
+  {
+   "number": "396",
+   "name": "Sunds Net A.m.b.a",
+   "gln": "5790001095444",
+   "slug": "sunds-net",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "SEF-NT-05"
+   ],
+   "issues": []
+  },
+  {
+   "number": "531",
+   "name": "Ravdex A/S",
+   "gln": "5790000836727",
+   "slug": "ravdex",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "NT-C"
+   ],
+   "issues": []
+  },
+  {
+   "number": "532",
+   "name": "Veksel A/S",
+   "gln": "5790001088217",
+   "slug": "veksel",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "NT-01",
+    "NT-10"
+   ],
+   "issues": []
+  },
+  {
+   "number": "533",
+   "name": "FLOW Elnet A/S",
+   "gln": "5790000392551",
+   "slug": "flow-elnet",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "FE1 NT-01"
+   ],
+   "issues": []
+  },
+  {
+   "number": "543",
+   "name": "Vores Elnet A/S",
+   "gln": "5790000610976",
+   "slug": "vores-elnet",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "TNT1009",
+    "TNT1011"
+   ],
+   "issues": []
+  },
+  {
+   "number": "584",
+   "name": "Midtfyns Elforsyning  A.m.b.A",
+   "gln": "5790001089023",
+   "slug": "midtfyns-elforsyning",
+   "zone": "DK1",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "TNT15000",
+    "TNT15001"
+   ],
+   "issues": []
+  },
+  {
+   "number": "740",
+   "name": "Cerius A/S",
+   "gln": "5790000705184",
+   "slug": "cerius",
+   "zone": "DK2",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://app.cerius-radius.dk/assets/files/Cerius%20-%201.%20april%202026%20-%20Fuld%20prisliste.pdf",
+    "checkedOn": "2026-11-18",
+    "result": "Prisliste pr. 1. april 2026, vinter C: 11,53 / 34,60 / 103,80 øre/kWh ekskl. moms = DataHub 0,115336 / 0,346008 / 1,038025 kr./kWh (afrundet). Selskabets side viser endnu ikke DataHub-priserne fra 1. januar 2027.",
+    "period": {
+     "code": "30TR_C_ET",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-01-01"
+    }
+   },
+   "codes": [
+    "30TR_C_ET"
+   ],
+   "issues": []
+  },
+  {
+   "number": "757",
+   "name": "Elektrus A/S",
+   "gln": "5790000836239",
+   "slug": "elektrus",
+   "zone": "DK2",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "6000091"
+   ],
+   "issues": []
+  },
+  {
+   "number": "791",
+   "name": "Radius Elnet A/S",
+   "gln": "5790000705689",
+   "slug": "radius-elnet",
+   "zone": "DK2",
+   "verified": true,
+   "crosscheck": {
+    "verified": true,
+    "url": "https://app.cerius-radius.dk/assets/files/Radius%20-%201.%20april%202026%20-%20Fuld%20prisliste.pdf",
+    "checkedOn": "2026-11-18",
+    "result": "Prisliste pr. 1. april 2026, vinter C: 10,62 / 31,85 / 95,56 øre/kWh ekskl. moms = DataHub 0,106175 / 0,318524 / 0,955573 kr./kWh (afrundet). Selskabets side viser endnu ikke DataHub-priserne fra 1. januar 2027.",
+    "period": {
+     "code": "DT_C_01",
+     "validFrom": "2026-10-01",
+     "validTo": "2027-01-01"
+    }
+   },
+   "codes": [
+    "DT_C_01"
+   ],
+   "issues": []
+  },
+  {
+   "number": "860",
+   "name": "Zeanet A/S",
+   "gln": "5790001089375",
+   "slug": "zeanet",
+   "zone": "DK2",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "43110"
+   ],
+   "issues": []
+  },
+  {
+   "number": "911",
+   "name": "TREFOR El-net Øst A/S",
+   "gln": "5790000706686",
+   "slug": "trefor-el-net-oest",
+   "zone": "DK2",
+   "verified": false,
+   "crosscheck": null,
+   "codes": [
+    "46"
+   ],
+   "issues": []
+  }
+ ]
+}

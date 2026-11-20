@@ -1,0 +1,207 @@
+import { describe, expect, it } from "vitest";
+import { band, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
+import { companyByNumber, data } from "@/lib/data";
+import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
+import type { Company, PriceRow } from "@/lib/types";
+
+const shaped = (night: number, day: number, peak: number) =>
+  Array.from({ length: 24 }, (_, h) => (h < 6 ? night : h >= 17 && h < 21 ? peak : day));
+const charges = { transmission: 0.043, system: 0.072, elafgift: 0.008 };
+
+describe("hourComponents (docs/MODEL.md, case A)", () => {
+  it("Radius winter 18:00 with a spot of 1,000 DKK/MWh", () => {
+    const c = hourComponents(1000, 0.955573, charges);
+    expect(c.spot).toBe(1);
+    expect(c.energinet).toBeCloseTo(0.115, 12);
+    // (1 + 0.955573 + 0.115 + 0.008) = 2.078573; × 1.25 = 2.59821625
+    expect(c.moms).toBeCloseTo(0.51964325, 10);
+    expect(c.total).toBeCloseTo(2.59821625, 10);
+  });
+  it("a missing input makes the total missing, never 0", () => {
+    expect(hourComponents(null, 0.1, charges).total).toBeNull();
+    expect(hourComponents(500, null, charges).total).toBeNull();
+    expect(hourComponents(500, 0.1, { ...charges, elafgift: null }).total).toBeNull();
+  });
+  it("moms is 25 percent", () => expect(MOMS).toBe(0.25));
+});
+
+describe("loads (docs/MODEL.md, case B)", () => {
+  const totals = shaped(1, 2, 4);
+  it("spreads kWh evenly over the hours it runs, wrapping past midnight", () => {
+    expect(loadCost(totals, 10, 2, 18)).toBe(40); // 5 kWh × 4 + 5 kWh × 4
+    expect(loadCost(totals, 10, 2, 23)).toBe(15); // 5 × 2 (23:00) + 5 × 1 (00:00)
+    expect(loadCost([...totals.slice(0, 5), null, ...totals.slice(6)], 1, 1, 5)).toBeNull();
+  });
+  it("finds the cheapest start and the saving per run", () => {
+    expect(cheapestStart(totals, 10, 2)).toEqual({ start: 0, cost: 10 });
+    expect(moveSaving(totals, 10, 2, 18)).toEqual({ from: 18, fromCost: 40, to: 0, toCost: 10, saving: 30 });
+  });
+  it("names the Tarifmodel 3.0 bands", () => {
+    expect([0, 5, 6, 16, 17, 20, 21, 23].map(band)).toEqual(["lavlast", "lavlast", "højlast", "højlast", "spidslast", "spidslast", "højlast", "højlast"]);
+  });
+});
+
+describe("committed data", () => {
+  const radius = companyByNumber("791") as Company;
+  // Radius while it has a row in force, otherwise any company that has one (a publication gap must not fail a refresh).
+  const subject = currentRow(radius.rows, data.asOf) ? radius : data.companies.find((c) => currentRow(c.rows, data.asOf));
+  const cur = (subject ? currentRow(subject.rows, data.asOf) : null) as PriceRow;
+
+  it("elafgift from DataHub (EA-001) equals the statutory 2026 rate", () => {
+    expect(chargesOn(data.energinet, data.asOf).elafgift).toBe(ELAFGIFT_2026.value);
+  });
+
+  it.skipIf(!subject)("Radius: total at 18:00 and 02:00 equals the documented formula incl. 25 % moms", () => {
+    const zone = data.spot.zones[subject!.zone];
+    const p = dayProfile(cur, zone, data.energinet, data.asOf);
+    const ch = chargesOn(data.energinet, data.asOf);
+    for (const h of [18, 2]) {
+      const grid = hourlyPrices(cur.prices)[h] as number;
+      const spot = (zone[h].avg as number) / 1000;
+      const expected = (spot + grid + (ch.transmission as number) + (ch.system as number) + (ch.elafgift as number)) * 1.25;
+      expect(p[h].grid).toBe(grid);
+      expect(p[h].total).toBeCloseTo(expected, 12);
+    }
+    expect(p[18].grid).toBe(hourlyPrices(cur.prices)[18]);
+    expect(p[2].grid).toBe(hourlyPrices(cur.prices)[2]);
+  });
+
+  it("uses Energinet's charges in force on a future row's start date", () => {
+    const next = radius.rows.find((r) => r.validFrom === "2027-01-01");
+    if (!next) return;
+    const ch = chargesOn(data.energinet, "2027-01-01");
+    expect(ch.transmission).not.toBeNull();
+    const p = dayProfile(next, data.spot.zones.DK2, data.energinet, data.asOf);
+    expect(p[0].energinet).toBeCloseTo((ch.transmission as number) + (ch.system as number), 12);
+  });
+
+  it.skipIf(!subject)("season rows: the current row's season is current, the other falls back to the next or latest published row", () => {
+    const now = seasonOf(cur.validFrom);
+    expect(rowForSeason(subject!, now, data.asOf)?.status).toBe("current");
+    const other = rowForSeason(subject!, now === "vinter" ? "sommer" : "vinter", data.asOf);
+    if (other) expect(["upcoming", "expired"]).toContain(other.status);
+  });
+
+  it("without an explicit season every company shows the row in force now", () => {
+    for (const c of data.companies) {
+      const now = currentRow(c.rows, data.asOf);
+      if (now) expect(shownRow(c, null, data.asOf)?.row, c.name).toBe(now);
+    }
+  });
+
+  it("leaderboard: zero rows are not ranked; ranks are 1..n by the 18:00 price", () => {
+    const lb = leaderboard(data.companies, data.asOf);
+    const ranked = lb.filter((x) => x.status === "ranked");
+    expect(ranked.map((x) => x.rank)).toEqual(ranked.map((_, i) => i + 1));
+    for (let i = 1; i < ranked.length; i++) expect(ranked[i].peak as number).toBeGreaterThanOrEqual(ranked[i - 1].peak as number);
+    const kimbrer = lb.find((x) => x.company.number === "084");
+    if (kimbrer && kimbrer.row && hourlyPrices(kimbrer.row.prices).every((v) => v === 0)) expect(kimbrer.status).toBe("zero");
+  });
+});
+
+describe("yearlySaving (docs/MODEL.md, case D)", () => {
+  const prof = (night: number, day: number, peak: number) => shaped(night, day, peak);
+  const company = (rows: PriceRow[]): Company => ({ number: "x", name: "X", slug: "x", zone: "DK1", gln: "1", checked: null, crosscheck: null, codes: ["C"], issues: [], rows, extras: [] });
+  const spot = Array.from({ length: 24 }, (_, hour) => ({ hour, avg: 0, min: 0, max: 0, days: 1 }));
+  const en = { transmission: [], system: [], elafgift: [] };
+  it("leaves out days whose saving cannot be computed (missing charges) and never extrapolates", () => {
+    // 1 kWh, 1 hour; with zero spot and no Energinet rows the charges are missing -> total null -> no saving counted.
+    const c = company([{ code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.1, 0.3, 0.9) }]);
+    expect(yearlySaving(c, spot, en, "2026-11-18", 1, 1, 1).days).toBe(0);
+  });
+  const flatCharges = { transmission: [{ code: "40000", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }], system: [{ code: "41000", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }], elafgift: [{ code: "EA-001", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }] };
+  it("uses each day's own row: 44 days at one price, 90 at another, stops where publication stops", () => {
+    const c = company([
+      { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.2, 0.4, 1.0) }, // saving 0.8 × 1.25 = 1.0
+      { code: "C", note: null, validFrom: "2027-01-01", validTo: "2027-04-01", prices: prof(0.2, 0.4, 1.8) }, // saving 1.6 × 1.25 = 2.0
+    ]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    // 2026-11-18 .. 2026-12-31 = 44 days on row 1, 2027-01-01 .. 2027-03-31 = 90 days on row 2; 7 runs a week = 1 a day.
+    expect(y.days).toBe(134);
+    expect(y.total).toBeCloseTo(44 * 1.0 + 90 * 2.0, 10);
+    expect(y.lastDate).toBe("2027-03-31"); // the tariff's real last day, not a sampled week start
+  });
+  it("a slice of a few days earns only those days, not a full week (Aal, 16-21 November)", () => {
+    const c = company([{ code: "C", note: null, validFrom: "2026-11-16", validTo: "2026-11-21", prices: prof(0.2, 0.4, 1.0) }]); // saving 1.0 per run
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect(y.days).toBe(3); // 18, 19 and 20 November
+    expect(y.total).toBeCloseTo(3, 10); // 3 runs, not 7
+    expect(y.lastDate).toBe("2026-11-20");
+    expect(savingPeriod(y.days)).toBe("over de næste 3 dage");
+    expect(y.contiguous).toBe(true);
+    expect(savingLabel(y)).toBe("over de næste 3 dage");
+  });
+  it("covered days with a publication gap are not called 'the next N days' (only 18 and 25 November published)", () => {
+    const c = company([
+      { code: "C", note: null, validFrom: "2026-11-18", validTo: "2026-11-19", prices: prof(0.2, 0.4, 1.0) },
+      { code: "C", note: null, validFrom: "2026-11-25", validTo: "2026-11-26", prices: prof(0.2, 0.4, 1.0) },
+    ]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect(y.days).toBe(2);
+    expect(y.contiguous).toBe(false);
+    expect([y.firstDate, y.lastDate]).toEqual(["2026-11-18", "2026-11-25"]);
+    expect(savingLabel(y)).toBe("på 2 dage med offentliggjort tarif mellem 18. november 2026 og 25. november 2026");
+  });
+  it("coverage that starts after today is not 'the next N days' either", () => {
+    const c = company([{ code: "C", note: null, validFrom: "2026-11-20", validTo: "2026-11-23", prices: prof(0.2, 0.4, 1.0) }]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect([y.days, y.contiguous]).toEqual([3, false]);
+    expect(savingLabel(y)).toBe("på 3 dage med offentliggjort tarif mellem 20. november 2026 og 22. november 2026");
+    expect(savingLabel({ days: 1, firstDate: "2026-11-25", lastDate: "2026-11-25", contiguous: false })).toBe("på 1 dag med offentliggjort tarif, 25. november 2026");
+  });
+  it("a fully published year is contiguous and says 'om året'", () => {
+    const c = company([{ code: "C", note: null, validFrom: "2026-01-01", validTo: null, prices: prof(0.2, 0.4, 1.0) }]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect([y.days, y.contiguous, savingLabel(y)]).toEqual([364, true, "om året"]);
+  });
+  it("names the period: 'om året' only for a fully published year", () => {
+    expect(savingPeriod(364)).toBe("om året");
+    expect(savingPeriod(140)).toBe("over de næste 20 uger");
+    expect(savingPeriod(7)).toBe("over den næste uge");
+    expect(savingPeriod(1)).toBe("over den næste dag");
+  });
+});
+
+describe("shown row and cross-check (pinned November 2026 fixtures)", () => {
+  const row = (validFrom: string, validTo: string | null, p: number): PriceRow => ({ code: "C-Tarif", note: null, validFrom, validTo, prices: [p, ...Array(23).fill(null)] });
+  // Kimbrer as published on 2026-11-18: the row in force started 1 September (a "sommer" start month) and is 0 in every hour.
+  const kimbrer: Company = {
+    number: "084", name: "Kimbrer Elnet A/S", slug: "kimbrer-elnet", zone: "DK1", gln: "1", checked: null, crosscheck: null, codes: ["C-Tarif"], issues: [], extras: [],
+    rows: [row("2026-04-01", "2026-09-01", 0.4699), row("2026-09-01", "2027-01-01", 0), row("2027-01-01", "2027-04-01", 0.8035)],
+  };
+  it("without an explicit season shows the current row even when its start month is summer", () => {
+    const s = shownRow(kimbrer, null, "2026-11-18");
+    expect(s?.row.validFrom).toBe("2026-09-01");
+    expect(s?.status).toBe("current");
+    expect(s?.season).toBe("sommer");
+  });
+  it("an explicit winter choice shows the upcoming winter row, labelled upcoming", () => {
+    const s = shownRow(kimbrer, "vinter", "2026-11-18");
+    expect(s?.row.validFrom).toBe("2027-01-01");
+    expect(s?.status).toBe("upcoming");
+  });
+  it("zero rows are not ranked", () => {
+    expect(leaderboard([kimbrer], "2026-11-18")[0].status).toBe("zero");
+  });
+  it("a check covers exactly its own period", () => {
+    const c: Company = { ...kimbrer, checked: { code: "C-Tarif", validFrom: "2026-09-01", validTo: "2027-01-01" } };
+    expect(isChecked(c, c.rows[1])).toBe(true);
+    expect(isChecked(c, c.rows[2])).toBe(false); // the next period is not covered by an earlier check
+    expect(isChecked(c, row("2026-09-01", "2027-02-01", 0))).toBe(false); // extended validity is a different period
+    expect(isChecked(kimbrer, kimbrer.rows[1])).toBe(false);
+  });
+  // Cerius and Dinel as published on 2026-11-18 (named acceptance cases; the E2E suite picks live examples by condition).
+  const cerius: Company = {
+    ...kimbrer, number: "740", name: "Cerius A/S", slug: "cerius", zone: "DK2", codes: ["30TR_C_ET"],
+    rows: [row("2026-04-01", "2026-10-01", 0.449811), row("2026-10-01", "2027-01-01", 1.038025), row("2027-01-01", "2027-04-01", 1.109871), row("2027-04-01", "2027-05-17", 0.480944)],
+  };
+  it("Cerius: winter row in force, summer toggle shows the upcoming April row", () => {
+    expect(shownRow(cerius, null, "2026-11-18")).toMatchObject({ status: "current", season: "vinter", row: { validFrom: "2026-10-01" } });
+    expect(rowForSeason(cerius, "sommer", "2026-11-18")).toMatchObject({ status: "upcoming", row: { validFrom: "2027-04-01" } });
+  });
+  it("Dinel: no recorded check, so its row in force is not cross-checked", () => {
+    const dinel: Company = { ...kimbrer, number: "233", name: "Dinel A/S", slug: "dinel", rows: [row("2026-10-01", "2027-01-01", 0.5539)] };
+    expect(isChecked(dinel, shownRow(dinel, null, "2026-11-18")?.row)).toBe(false);
+  });
+});

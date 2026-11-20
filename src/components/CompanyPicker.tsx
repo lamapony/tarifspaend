@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { Company } from "@/lib/types";
+
+const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/æ/g, "ae").replace(/ø/g, "o").replace(/å/g, "a");
+
+/** Accessible combobox (ARIA 1.2 pattern): type to filter, arrows to move, Enter to pick. */
+export function CompanyPicker({ companies, value, onChange }: { companies: Company[]; value: Company; onChange: (c: Company) => void }) {
+  const id = useId();
+  // What the user is typing; null = not editing, so the box shows the selected company (also after a hash link or a
+  // choice made elsewhere, e.g. the kommune helper).
+  const [query, setQuery] = useState<string | null>(null);
+  const text = query ?? value.name;
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // The delayed close after blur. Cancelled when focus comes back, so a stale timer never wipes a new search.
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelBlur = () => {
+    if (blurTimer.current !== null) clearTimeout(blurTimer.current);
+    blurTimer.current = null;
+  };
+  useEffect(() => cancelBlur, []);
+  const sorted = useMemo(() => [...companies].sort((a, b) => a.name.localeCompare(b.name, "da")), [companies]);
+  const matches = useMemo(() => {
+    const q = norm((query ?? "").trim());
+    if (!q || query === value.name) return sorted;
+    return sorted.filter((c) => norm(c.name).includes(q) || c.number.includes(q));
+  }, [query, sorted, value.name]);
+
+  const pick = (c: Company) => {
+    onChange(c);
+    setQuery(null);
+    setOpen(false);
+  };
+
+  return (
+    <div className="relative">
+      <label htmlFor={`${id}-input`} className="block text-[16px] font-semibold">
+        Dit netselskab
+      </label>
+      <input
+        ref={inputRef}
+        id={`${id}-input`}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={open && matches[active] ? `${id}-opt-${matches[active].number}` : undefined}
+        autoComplete="off"
+        className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground"
+        value={text}
+        onFocus={(e) => {
+          cancelBlur();
+          e.currentTarget.select();
+          setOpen(true);
+          setActive(0);
+        }}
+        onChange={(e) => {
+          cancelBlur();
+          setQuery(e.target.value);
+          setOpen(true);
+          setActive(0);
+        }}
+        onBlur={() => {
+          cancelBlur();
+          blurTimer.current = setTimeout(() => {
+            blurTimer.current = null;
+            setOpen(false);
+            setQuery(null); // an unfinished search never leaves a different name in the box than the one shown below
+          }, 150);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setOpen(true);
+            setActive((a) => Math.min(a + 1, matches.length - 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive((a) => Math.max(a - 1, 0));
+          } else if (e.key === "Enter" && open && matches[active]) {
+            e.preventDefault();
+            pick(matches[active]);
+          } else if (e.key === "Escape") {
+            setOpen(false);
+            setQuery(null);
+          }
+        }}
+      />
+      {open && (
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          aria-label="Netselskaber"
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[10px] border border-border bg-surface py-1 shadow-lg"
+        >
+          {matches.length === 0 && <li className="px-3 py-3 text-[16px] text-muted">Intet netselskab matcher «{text}»</li>}
+          {matches.map((c, i) => (
+            <li
+              key={c.number}
+              id={`${id}-opt-${c.number}`}
+              role="option"
+              aria-selected={c.number === value.number}
+              className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-[16px] ${i === active ? "bg-accent-soft" : ""}`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(c);
+              }}
+              onMouseEnter={() => setActive(i)}
+            >
+              <span>{c.name}</span>
+              <span className="text-[14px] text-muted">{c.zone}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,174 @@
+import type { Metadata } from "next";
+import { Page } from "@/components/Site";
+import { SourceLine } from "@/components/SourceLine";
+import { ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
+import { chargesOn, isChecked } from "@/lib/cost";
+import { currentRow } from "@/lib/tariff-core.mjs";
+import { data } from "@/lib/data";
+import { dateDa, published } from "@/lib/format";
+
+export const metadata: Metadata = {
+  title: "Metode: sådan regner Tarifspænd prisen pr. kWh | Tarifspænd",
+  description: "Formel, kilder og datagrundlag: nettarif fra Energinets DataHub-prisliste, spotpris fra DayAheadPrices, Energinets tariffer, elafgift og 25 % moms.",
+  alternates: { canonical: "/metode" },
+};
+
+const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
+  <h2 id={id} className="mt-10 text-[20px] font-semibold">
+    {children}
+  </h2>
+);
+
+export default function Metode() {
+  const ch = chargesOn(data.energinet, data.asOf);
+  const verified = data.companies.filter((c) => isChecked(c, currentRow(c.rows, data.asOf)));
+  const checkedOn = [...new Set(verified.map((c) => c.crosscheck?.checkedOn).filter((d): d is string => !!d))].sort();
+  return (
+    <Page>
+      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Sådan regner vi</h1>
+      <div className="mt-4 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
+        <p>
+          Prisen for én kWh i en given time er summen af fem dele. Alle tal kommer fra Energinets Energi Data Service, undtagen momssatsen og antagelserne om
+          forbrug nedenfor.
+        </p>
+        <p className="rounded-[10px] border border-border bg-surface p-4 font-semibold" data-testid="formula">
+          Pris pr. kWh = (spotpris + nettarif + Energinets nettarif + systemtarif + elafgift) × 1,25
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Nettarif:</strong> netselskabets tarif for husholdninger (C-kunder, 0,4 kV) for hver af døgnets 24 timer, fra DataHub-prislisten (ChargeType D03).
+            Hvis kun første time har en pris, gælder den hele døgnet, som datasættet foreskriver.
+          </li>
+          <li>
+            <strong>Spotpris:</strong> gennemsnittet af day-ahead-prisen for selskabets elspotområde (DK1 eller DK2) i hver klokketime over {dateDa(data.spot.from)} til{" "}
+            {dateDa(data.spot.to)}. Først gennemsnit pr. dag og time, derefter over dagene, så hver dag vejer lige meget. Det er et dateret øjebliksbillede, ikke dagens pris.
+          </li>
+          <li>
+            <strong>Energinet:</strong> transmissionsnettarif (40000) <span data-figure="c-40000">{published(ch.transmission)}</span> kr./kWh og systemtarif (41000){" "}
+            <span data-figure="c-41000">{published(ch.system)}</span> kr./kWh pr. {dateDa(data.asOf)}. For en kommende tarif bruges Energinets satser på tariffens startdato.
+          </li>
+          <li>
+            <strong>Elafgift:</strong> DataHub-taksten EA-001, <span data-figure="c-ea001">{published(ch.elafgift)}</span> kr./kWh pr. {dateDa(data.asOf)}. Krydstjekket mod
+            Skattestyrelsen (se konstanter).
+          </li>
+          <li>
+            <strong>Moms:</strong> 25 % af summen.
+          </li>
+        </ul>
+        <p>
+          <strong>Ikke med:</strong> elselskabets eget tillæg pr. kWh, abonnementer (netselskabets og Energinets), gebyrer, rabatordninger og særlige tariffer for
+          egenproducenter, elvarme over 4.000 kWh, B- og A-kunder. Din faktiske regning er derfor højere.
+        </p>
+        <p>
+          <strong>Flyt forbruget:</strong> en opgave bruger et antal kWh fordelt ligeligt over et helt antal timer. Vi sammenligner start kl. 18 med den starttid, der giver
+          den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn). Besparelsen over de næste 52 uger regnes dag for dag: gangene om
+          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag. Dage uden offentliggjort tarif
+          tæller ikke med; så skriver vi «over de næste N uger» (eller dage) i stedet for «om året». Er der et hul i de offentliggjorte dage, skriver vi antallet
+          af dage og datoerne i stedet for «de næste». Spotgennemsnittet er det samme for alle dage.
+        </p>
+      </div>
+
+      <H2 id="valg">Hvilken tarif er husholdningens?</H2>
+      <div className="mt-3 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
+        <p>
+          Hvert netselskab har mange takster i prislisten. Vi har gennemgået teksterne (Note og Description) og valgt husholdningstariffen, typisk «Nettarif C». Listen
+          over koder ligger i projektets data/manual/c-tariff-codes.json. Ved hver opdatering melder scriptet nye koder, der ligner en C-tarif.
+        </p>
+        <p>
+          En tarif gælder fra «gyldig fra» og til, men ikke med, «gyldig til». Dækker flere rækker samme dag, gælder den nyeste. Tariffer kan være startet i et tidligere år.
+        </p>
+        <p>
+          {verified.length > 0 && (
+            <>
+              Den gældende periode er krydstjekket mod selskabets eget prisblad ({checkedOn.map(dateDa).join(", ")}): {verified.map((c) => c.name).join(", ")}.{" "}
+            </>
+          )}
+          Et krydstjek gælder én periode og de 24 timepriser, vi sammenlignede. Ændrer DataHub prisen, eller træder en ny periode i kraft, vises perioden med mærket
+          «Ikke krydstjekket mod selskabets prisblad», indtil den er tjekket igen. Det gælder også alle andre selskaber.
+        </p>
+        <p>
+          Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {data.kommuner.month}). Den afgør ikke dit
+          netselskab; brug adressesøgningen hos Green Power Denmark.
+        </p>
+      </div>
+
+      <H2 id="konstanter">Konstanter og antagelser</H2>
+      <p className="mt-2 text-[14px] text-muted">Tal, der ikke kommer fra de hentede data. Hver har en kilde og en dato for kontrol.</p>
+      <ul className="mt-3 space-y-3 text-[14px]" data-testid="constants">
+        {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS].map((c) => (
+          <li key={c.label} className="rounded-[10px] border border-border bg-surface p-3">
+            <strong>{c.label}</strong>
+            {typeof c.value === "number" ? <>: {published(c.value)}</> : null}
+            {Array.isArray(c.value) ? <>: {c.value.map((b) => `${b.name} ${b.hours}`).join(", ")}</> : null}
+            {typeof c.value === "string" ? <>: {c.value}</> : null}
+            <br />
+            {c.source}.{" "}
+            <a href={c.url} target="_blank" rel="noopener noreferrer">
+              Kilde
+            </a>
+            , kontrolleret {dateDa(c.verifiedOn)}.
+          </li>
+        ))}
+        {PRESETS.map((p) => (
+          <li key={p.id} className="rounded-[10px] border border-border bg-surface p-3">
+            <strong>{p.label}</strong>: {published(p.kwh)} kWh over {p.hours} {p.hours === 1 ? "time" : "timer"}, {p.perWeek} gange om ugen.
+            <br />
+            {p.kwhSource} {p.assumption}{" "}
+            {p.kwhUrl && (
+              <a href={p.kwhUrl} target="_blank" rel="noopener noreferrer">
+                Kilde
+              </a>
+            )}
+            {p.kwhUrl ? ", k" : "K"}ontrolleret {dateDa(p.verifiedOn)}.
+          </li>
+        ))}
+      </ul>
+
+      <H2 id="kilder">Datakilder</H2>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[34rem] text-left text-[14px]" data-testid="manifest">
+          <caption className="sr-only">Datakilder med periode, hentetidspunkt og antal rækker</caption>
+          <thead>
+            <tr className="border-b border-border text-muted">
+              <th scope="col" className="py-1 font-normal">Datasæt</th>
+              <th scope="col" className="font-normal">Udgiver</th>
+              <th scope="col" className="font-normal">Periode</th>
+              <th scope="col" className="font-normal">Hentet</th>
+              <th scope="col" className="text-right font-normal">Rækker</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.manifest.map((m) => (
+              <tr key={m.id} className="border-b border-border align-top">
+                <td className="py-2 pr-2">
+                  <a href={m.url} target="_blank" rel="noopener noreferrer">
+                    {m.dataset}
+                  </a>
+                  <span className="block text-[12px] text-muted">
+                    Licens:{" "}
+                    <a href={m.licenceUrl} target="_blank" rel="noopener noreferrer">
+                      {m.licence}
+                    </a>
+                  </span>
+                </td>
+                <td className="pr-2">{m.publisher}</td>
+                <td className="pr-2">{m.period}</td>
+                <td className="pr-2">{dateDa(m.fetchedAt)}</td>
+                <td className="text-right">
+                  {m.rows.toLocaleString("da-DK")}
+                  <span className="block text-[12px] text-muted">{m.kept.toLocaleString("da-DK")} brugt</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-4 max-w-[40rem] text-[14px] leading-relaxed">
+        Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
+        offentliggjort, uden garanti.
+      </p>
+      {data.sample && <p className="mt-2 font-semibold text-warn">Siden viser eksempeldata, ikke rigtige tal.</p>}
+      <SourceLine kinds={["pricelist", "spot", "companies", "kommuner"]} />
+    </Page>
+  );
+}

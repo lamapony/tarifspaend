@@ -1,0 +1,202 @@
+"use client";
+
+import { useState } from "react";
+import { band, type Components } from "@/lib/cost";
+import { fixed, hourRange, hh, published } from "@/lib/format";
+import type { HourStat } from "@/lib/types";
+
+export const SERIES = [
+  { key: "grid", label: "Nettarif", color: "var(--s-grid)" },
+  { key: "spot", label: "Spotpris, gennemsnit", color: "var(--s-spot)" },
+  { key: "energinet", label: "Energinet", color: "var(--s-energinet)" },
+  { key: "elafgift", label: "Elafgift", color: "var(--s-elafgift)" },
+  { key: "moms", label: "Moms (25 %)", color: "var(--s-moms)" },
+] as const;
+type Key = (typeof SERIES)[number]["key"];
+
+const BAND_LABEL = { lavlast: "lavlast", højlast: "højlast", spidslast: "spidslast" } as const;
+
+function niceMax(v: number) {
+  const steps = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  return steps.find((s) => s >= v) ?? Math.ceil(v);
+}
+
+/**
+ * 24 stacked columns (kr./kWh incl. moms), nettarif at the bottom. The selected hour is read out below the chart; the
+ * readout doubles as the legend. Bars are visual; the 44 px prev/next buttons are the controls. A full table follows.
+ */
+export function TariffChart({
+  profile,
+  spot,
+  idPrefix,
+  initialHour = 18,
+}: {
+  profile: Components[];
+  spot: HourStat[];
+  idPrefix: string;
+  initialHour?: number;
+}) {
+  const [hour, setHour] = useState(initialHour);
+  const totals = profile.map((p) => p.total);
+  const known = totals.filter((t): t is number => t !== null);
+  const minNeg = Math.min(0, ...profile.map((p) => Math.min(0, p.spot ?? 0)));
+  const top = niceMax(Math.max(0.5, ...known));
+  const range = top - minNeg;
+  const ticks = Array.from({ length: Math.round(top / (top > 3 ? 1 : 0.5)) + 1 }, (_, i) => i * (top > 3 ? 1 : 0.5));
+  const pct = (v: number) => (v / range) * 100;
+  const zeroPct = pct(-minNeg);
+  const sel = profile[hour];
+
+  return (
+    <div>
+      <div className="relative mt-12 pl-9" aria-hidden="true">
+        <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
+        <div className="relative h-56 sm:h-64">
+          {/* spidslast band 17–21 */}
+          <div className="absolute inset-y-0 rounded-sm bg-peak" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
+          <div className="absolute -top-5 text-[12px] text-muted" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%`, textAlign: "center" }}>
+            17–21
+          </div>
+          {ticks.map((t) => (
+            <div key={t} className="absolute left-0 right-0 border-t border-border" style={{ bottom: `${zeroPct + pct(t)}%` }}>
+              <span className="absolute -left-9 w-8 -translate-y-1/2 text-right text-[12px] text-muted">{fixed(t, t % 1 ? 1 : 0)}</span>
+            </div>
+          ))}
+          <div className="absolute inset-0 flex items-stretch gap-[2px]">
+            {profile.map((p, h) => {
+              let up = zeroPct;
+              let down = zeroPct;
+              return (
+                <div
+                  key={h}
+                  className={`relative flex-1 cursor-pointer ${h === hour ? "rounded-sm outline outline-2 outline-offset-1 outline-accent" : ""}`}
+                  onClick={() => setHour(h)}
+                  data-hour={h}
+                >
+                  {SERIES.map((s) => {
+                    const v = p[s.key as Key];
+                    if (v === null || v === 0) return null;
+                    const hgt = pct(Math.abs(v));
+                    const style =
+                      v > 0 ? { bottom: `${up}%`, height: `calc(${hgt}% - 1px)` } : { bottom: `${down - hgt}%`, height: `calc(${hgt}% - 1px)` };
+                    if (v > 0) up += hgt;
+                    else down -= hgt;
+                    return <div key={s.key} className="absolute left-0 right-0 first:rounded-b-[3px]" style={{ ...style, background: s.color }} />;
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-1 text-[12px] text-muted">
+<div className="relative h-4 w-full">
+            {[0, 6, 12, 17, 21].map((h) => (
+              <span key={h} className="absolute -translate-x-0" style={{ left: `${(h / 24) * 100}%` }}>
+                {hh(h)}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 max-w-[30rem] border-t border-border pt-4" aria-live="polite">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-[20px] text-foreground hover:bg-accent-soft"
+            onClick={() => setHour((hour + 23) % 24)}
+            aria-label="Forrige time"
+          >
+            ‹
+          </button>
+          <p className="text-center text-[16px]">
+            <span className="text-[20px] font-semibold">Kl. {hourRange(hour)}</span>
+            <br />
+            <span className="text-[14px] text-muted">{BAND_LABEL[band(hour)]}</span>
+          </p>
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-[20px] text-foreground hover:bg-accent-soft"
+            onClick={() => setHour((hour + 1) % 24)}
+            aria-label="Næste time"
+          >
+            ›
+          </button>
+        </div>
+        <p className="mt-3 flex justify-between text-[12px] text-muted" aria-hidden="true">
+          <span>Del af prisen</span>
+          <span>kr./kWh ekskl. moms</span>
+        </p>
+        <ul className="mt-1 space-y-1 text-[14px]" aria-label="Fordeling af prisen, kr. pr. kWh ekskl. moms">
+          {SERIES.map((s) => {
+            const v = sel[s.key as Key];
+            return (
+              <li key={s.key} className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2">
+                  <span className="inline-block h-3 w-3 rounded-sm" style={{ background: s.color }} aria-hidden="true" />
+                  {s.label}
+                </span>
+                <span className="tabular-nums">
+                  {s.key === "grid" ? (
+                    <span data-figure="grid" data-hour={hour}>{published(v)}</span>
+                  ) : (
+                    fixed(v, 3)
+                  )}{" "}
+                  kr.
+                </span>
+              </li>
+            );
+          })}
+          <li className="flex items-center justify-between gap-3 border-t border-border pt-1 text-[16px] font-semibold">
+            <span>I alt inkl. moms</span>
+            <span data-testid="hour-total">{sel.total === null ? "Mangler" : `${fixed(sel.total)} kr./kWh`}</span>
+          </li>
+        </ul>
+        {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
+          <p className="mt-2 text-[12px] text-muted">
+            Spotprisen er et gennemsnit over {spot[hour].days} dage for denne time; laveste dag {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste{" "}
+            {fixed((spot[hour].max as number) / 1000, 3)} kr. (ekskl. moms). Det er ikke dagens pris. Elafgiften er nedsat til 0,8 øre/kWh i 2026–2027 (EA-001 i samme
+            prisliste).
+          </p>
+        )}
+      </div>
+
+      <details className="group mt-2">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>Se alle 24 timer som tabel</summary>
+        <div className="pb-3">
+          <table className="w-full text-right text-[12px] sm:text-[14px]" id={`${idPrefix}-table`}>
+            <caption className="sr-only">Pris pr. kWh time for time, kr. inkl. moms og fordelt på dele</caption>
+            <thead>
+              <tr className="border-b border-border text-muted">
+                <th scope="col" className="py-1 text-left font-normal">Kl.</th>
+                <th scope="col" className="font-normal">Nettarif</th>
+                <th scope="col" className="font-normal">Spot</th>
+                <th scope="col" className="font-normal">Energinet</th>
+                <th scope="col" className="font-normal">Elafgift</th>
+                <th scope="col" className="font-normal">Moms</th>
+                <th scope="col" className="font-semibold text-foreground">I alt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {profile.map((p, h) => (
+                <tr key={h} className={`border-b border-border last:border-0 ${band(h) === "spidslast" ? "bg-peak" : ""}`} data-row-hour={h}>
+                  <th scope="row" className="py-1 text-left font-normal">{hourRange(h)}</th>
+                  <td><span data-figure="grid-table" data-hour={h}>{published(p.grid)}</span></td>
+                  <td>{fixed(p.spot, 3)}</td>
+                  <td>{fixed(p.energinet, 3)}</td>
+                  <td>{fixed(p.elafgift, 3)}</td>
+                  <td>{fixed(p.moms, 3)}</td>
+                  <td className="font-semibold">{fixed(p.total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-left text-[12px] text-muted">
+            Kr. pr. kWh. Nettarif som offentliggjort, ekskl. moms. Spot er gennemsnittet for perioden, ekskl. moms. Energinet og elafgift er
+            de samme i alle timer. «I alt» er inkl. 25 % moms.
+          </p>
+        </div>
+      </details>
+    </div>
+  );
+}

@@ -1,0 +1,125 @@
+"use client";
+
+import { useState } from "react";
+import { SourceLine } from "@/components/SourceLine";
+import { PRESETS } from "@/lib/constants";
+import { moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { data } from "@/lib/data";
+import { dateDa, fixed, hh, kr, wholeKr } from "@/lib/format";
+import type { Company } from "@/lib/types";
+
+const FROM = 18;
+
+function parseNum(s: string): number | null {
+  const v = Number(s.replace(",", "."));
+  return Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
+}
+
+/** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
+export function MoveBlock({ company, profile, seasonLabel }: { company: Company; profile: Components[]; seasonLabel: string }) {
+  const [presetId, setPresetId] = useState(PRESETS[0].id);
+  const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
+  const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
+  const [weekText, setWeekText] = useState(String(PRESETS[0].perWeek));
+  const kwh = preset.editableKwh ? parseNum(kwhText) : preset.kwh;
+  const perWeek = parseNum(weekText);
+  const move = kwh !== null ? moveSaving(profile.map((p) => p.total), kwh, preset.hours, FROM) : null;
+  const year =
+    kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, data.asOf, kwh, preset.hours, perWeek, FROM) : null;
+  const end = (s: number) => hh(s + preset.hours);
+  const times = perWeek !== null ? fixed(perWeek, perWeek % 1 ? 1 : 0) : "";
+
+  return (
+    <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
+      <h2 id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</h2>
+      <p className="mt-1 text-[14px] text-muted">
+        Samme forbrug kl. 18 og i den billigste time hos {company.name}, med {seasonLabel}tariffen ovenfor.
+      </p>
+      <fieldset className="mt-4">
+        <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {PRESETS.map((p) => (
+            <label
+              key={p.id}
+              className={`flex min-h-11 cursor-pointer items-center justify-center rounded-full border px-3 text-center text-[16px] has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-accent ${p.id === presetId ? "border-accent bg-accent font-semibold text-accent-fg" : "border-border"}`}
+            >
+              <input
+                type="radio"
+                name="preset"
+                value={p.id}
+                checked={p.id === presetId}
+                onChange={() => {
+                  setPresetId(p.id);
+                  setKwhText(String(p.kwh).replace(".", ","));
+                  setWeekText(String(p.perWeek));
+                }}
+                className="sr-only"
+              />
+              {p.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="kwh" className="block text-[14px] font-semibold">kWh pr. gang</label>
+          <input
+            id="kwh"
+            inputMode="decimal"
+            className="mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground disabled:bg-background disabled:text-muted"
+            value={preset.editableKwh ? kwhText : String(preset.kwh).replace(".", ",")}
+            disabled={!preset.editableKwh}
+            onChange={(e) => setKwhText(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="perweek" className="block text-[14px] font-semibold">Gange om ugen</label>
+          <input id="perweek" inputMode="decimal" className="mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground" value={weekText} onChange={(e) => setWeekText(e.target.value)} />
+        </div>
+      </div>
+
+      {move && kwh !== null ? (
+        <div className="mt-5" data-testid="move-result">
+          <p className="text-[28px] font-semibold leading-tight">
+            Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
+          </p>
+          {year && year.days > 0 && (
+            <p className="mt-1 text-[20px] font-semibold" data-testid="year">
+              ca. {wholeKr(year.total)} {savingLabel(year)}
+              {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? (
+                <span className="text-[16px] font-normal"> (tarifferne er offentliggjort til og med {dateDa(year.lastDate)})</span>
+              ) : null}{" "}
+              <span className="text-[16px] font-normal">ved {times} gange om ugen</span>
+            </p>
+          )}
+          <p className="mt-2 text-[16px]">
+            Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)} Kl. {hh(move.to)}–{end(move.to)} (billigst): {kr(move.toCost)}
+          </p>
+          <p className="mt-3 text-[12px] leading-relaxed text-muted">
+            {year && year.days > 0 && (
+              <>
+                Regnet dag for dag med den nettarif, der er offentliggjort for hver dag, og gangene fordelt jævnt over ugens dage; dage uden offentliggjort
+                tarif er ikke med.{" "}
+              </>
+            )}
+            {preset.kwhSource}{" "}
+            {preset.kwhUrl && (
+              <>
+                Kilde:{" "}
+                <a href={preset.kwhUrl} target="_blank" rel="noopener noreferrer">
+                  {preset.kwhSourceName}
+                </a>
+                .{" "}
+              </>
+            )}
+            {preset.assumption} Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er
+            ikke med.
+          </p>
+        </div>
+      ) : (
+        <p className="mt-4 text-[16px] text-warn" role="status">Skriv et antal kWh større end 0.</p>
+      )}
+      <SourceLine kinds={["pricelist", "spot"]} />
+    </section>
+  );
+}
