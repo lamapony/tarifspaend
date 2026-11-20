@@ -22,7 +22,7 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 ## `/` Home (`src/app/page.tsx`, `Explorer.tsx`)
 
 ### Intro
-- H1 "Hvad koster en kWh hos dit netselskab, time for time?", lead naming the five parts and "hentet <asOf>".
+- H1 "Hvad koster en kWh hos dit netselskab, time for time?", lead "Vælg dit netselskab og se, hvor kronen går hen, time for time" + "hentet <asOf>" (round 2: the five parts are named by the readout legend and the page description).
 - Inline script: while a `#selskab=` hash is pending the explorer is hidden (`data-hash-pending`, 3 s safety timeout).
 
 ### Pick a company [JS]
@@ -33,12 +33,12 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 | URL hash | `#selskab=<slug>[&saeson=vinter|sommer]`, written with `replaceState` on every choice, read on load and on `hashchange` | unknown slug → default company (`DEFAULT_COMPANY` 791) |
 
 ### Result panel (full-bleed below 640 px) **[fig]**
-- H2 company name; "<zone>, Vestdanmark/Østdanmark".
-- Season toggle (radiogroup "Sæson", only if both a winter and a summer row exist): "Vinter (nu)", "Sommer (fra apr. 2027)" or "(udløbet)"; 44 px.
+- H2 company name; "<zone>, Vestdanmark/Østdanmark" (round 2: a muted suffix on the name line).
+- Season toggle (radiogroup "Sæson", only if both a winter and a summer row exist): "Vinter (nu)", "Sommer (fra apr. 2027)" or "(udløbet)"; 44 px. Round 2: ordered by date; a row whose months mostly belong to the other season is named by its months ("Sep.–dec. 2026 (nu)").
 - `CompanyFlags` compact: `verified` "Perioden … er krydstjekket mod selskabets eget prisblad den …" or `unverified` "Ikke krydstjekket mod selskabets prisblad"; `zero` (all 0,00); `short-validity` (≤ 14 days, Aal); company `issues`.
 - `no-current`: "Prislisten hentet … har ingen C-tarif for …, der gælder <date>. Tjek selskabets eget prisblad."
 - `season-note` (shown row not current): "Kommende/Udløbet <sæson>tarif, gyldig fra …, med spotgennemsnittet fra … til …. Den viser forskellen i nettarif, ikke en egentlig <sæson>pris."
-- The answer: two figures "Kl. 18–19, inkl. moms" and "Kl. 02–03, inkl. moms" in kr./kWh (2 decimals).
+- Title "Pris pr. kWh, time for time" (kr. inkl. moms), then the answer: two figures "Hele prisen kl. 18–19, inkl. moms" and "Hele prisen kl. 02–03, inkl. moms" in kr./kWh (2 decimals).
 - `TariffChart`: y-axis label "kr./kWh inkl. moms", ticks, 17–21 peak band labelled "17–21", 24 stacked bars (nettarif bottom, spot, Energinet, elafgift, moms), selected hour outlined, x labels 00 06 12 17 21; bars clickable (mouse only, not the tap target).
 - Selected-hour readout = legend: prev/next 44 px buttons ("Forrige time"/"Næste time"), "Kl. HH–HH" + band name (lavlast/højlast/spidslast), list "Del af prisen / kr./kWh ekskl. moms": Nettarif (published decimals, `data-figure=grid`), Spotpris gennemsnit, Energinet, Elafgift, Moms (25 %) (3 decimals), "I alt inkl. moms" (`hour-total`, 2 decimals); `aria-live=polite`.
 - Spot range note for the hour ("gennemsnit over N dage …; laveste dag …, højeste …"); `elafgift-note` read from EA-001 with its period.
@@ -117,3 +117,31 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | Round | Date | Result |
 |---|---|---|
 | 1 | 2026-11-20 | Every route, section, control, state and data-testid above was re-checked on the after-3 build: all present (e2e 40 passed, 1 skipped as before; the moved items are listed above). No figure or source line dropped. |
+
+## Round 2 (2026-11-21): added, moved, reworded (nothing dropped)
+
+| Item | Before (round 1) | After (round 2) |
+|---|---|---|
+| Spot range note for the hour | 12 px under the readout, inside the live region | first line of the note list ("Spot:"), now with the zone and the spot window; it also carries "Det er ikke dagens pris", so the chart source note drops its repeat ("Spotprisen er et dateret gennemsnit for <zone>, ikke dagens pris") |
+| `validity` | 14 px line below the table toggle | "Tarif:" line in the note list (same text from the code onwards; "gælder nu", "gyldig …", link "Alle perioder for …") |
+| `verified` / `unverified` | own 12 px paragraph | "Krydstjek:" line in the note list; the test ids sit on the status text (exact text unchanged) |
+| `elafgift-note` | 12 px under the spot note | "Elafgift:" line in the note list ("… kr./kWh ekskl. moms i alle timer, <period>") |
+| Table toggle "Se alle 24 timer som tabel" | after the notes | directly under the readout's total |
+| Chart y-axis caption "kr./kWh inkl. moms" | above the y-axis | unchanged (above the y-axis); the block title "Pris pr. kWh, time for time" sits above the two figures |
+| Band label | "17–21" | "17–21 spidslast" |
+| Zero / short validity / issues / no-current / season-note | filled warm box or 12 px muted text | one notice style (thin warm rule, ink text) |
+| Flyt: costs | "Kl. 18–20: X kr.; kl. 03–05 (billigste start): Y kr." | "Kl. 18–20: X kr. Billigste start, kl. 03–05: Y kr." (`move-costs`), right under the per-run saving |
+| Flyt: "ved N gange om ugen" + method sentence + "(tarifferne er offentliggjort til og med …)" | after the period figure and in the 12 px small print | one 14 px `year-note` under the period figure (tariff change first) |
+| Flyt: preset kWh source, link and assumption | 12 px small print after the result | `move-assumptions`, 14 px under the inputs |
+| Flyt: "Priserne er inkl. moms … tillæg og abonnementer er ikke med" | 12 px small print | the block's source line note |
+| Company: rank sentence | one 16 px sentence with the figure and the rank link inside | 20 px rank line with "den N. dyreste/billigste"; `peak-now` as a 20 px figure "Nettarif kl. 18–19, ekskl. moms"; zone line adds "Pr. <asOf>" and link "Se ranglisten" |
+| Company: zero rank text | "Selskabet er ikke med i ranglisten; noten nedenfor siger hvorfor." + notice ending "Derfor er selskabet ikke med i ranglisten." | "Ikke med i ranglisten; noten nedenfor siger hvorfor." + the notice (which no longer repeats the ranking sentence) |
+| Company: chart section H2 | "Pris pr. kWh, time for time" | same words + muted "kr. inkl. moms" |
+| Company: spot window | in the validity line | in the "Spot:" note line (and the source line, as before) |
+| Company: "Beregn, hvad du sparer ved at flytte elbil eller vask" | 16 px link before Kilde | question "Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?" + outlined 44 px button "Beregn besparelsen" after Kilde |
+| Company: cross-check per period | status line + separate 12 px "Krydstjek af denne periode: …" | one 14 px line: semibold "Krydstjekket mod selskabets prisblad:" + the recorded evidence (`crosscheck-evidence`); other periods keep the status line |
+| Flyt: tariff change inside the period | "fra <dato> gælder en anden …" | adds the per-run saving under that next tariff (`data-figure="next-saving"`, computed as the period sum does) |
+| Company: period headings | "<label>: <period> (season)" | label as a quiet line, then the period; season name omitted when it contradicts the months |
+| Chart, published 0 nettarif | no orange at all | 3 px orange baseline under each such bar |
+
+New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.

@@ -1,7 +1,7 @@
 import { hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 import { monthsLabel } from "@/lib/cost";
 import { Dec, fracLen } from "@/components/Dec";
-import { dateDa, hh, periodDa, published } from "@/lib/format";
+import { dateDa, hh, lastDayDa, published } from "@/lib/format";
 import type { PriceRow } from "@/lib/types";
 
 /** Consecutive hours with the same published price, e.g. 00–06 at 0.106175. Lossless: every hour is covered. */
@@ -28,17 +28,26 @@ export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow;
           {label}
           <span className="sr-only">: </span>
         </span>
-        {periodDa(row.validFrom, row.validTo)}{" "}
+        {/* periodDa's words, with each date kept on one line. */}
+        {row.validTo ? (
+          <>
+            <span className="whitespace-nowrap">{dateDa(row.validFrom)}</span> til og med <span className="whitespace-nowrap">{lastDayDa(row.validTo)}</span>
+          </>
+        ) : (
+          <>
+            fra <span className="whitespace-nowrap">{dateDa(row.validFrom)}</span>, uden slutdato
+          </>
+        )}{" "}
         {/* The season name only when it fits the row's months (a September–December row is not a summer tariff to a reader). */}
         {monthsLabel(row) === null && <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>}
       </h3>
-      <p className="mt-1 text-[12px] text-muted">
-        {checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}
-      </p>
-      {checked && evidence && (
-        <p className="mt-1 text-[12px] text-muted" data-testid="crosscheck-evidence">
-          Krydstjek af denne periode: {evidence}
+      {/* One cross-check line per period: the status, and for the checked period the recorded evidence after it. */}
+      {checked && evidence ? (
+        <p className="mt-1 text-[14px] text-muted" data-testid="crosscheck-evidence">
+          <span className="font-semibold">Krydstjekket mod selskabets prisblad:</span> {evidence}
         </p>
+      ) : (
+        <p className="mt-1 text-[14px] text-muted">{checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}</p>
       )}
       <table className="mt-2 w-full text-[14px]">
         <caption className="sr-only">Nettarif pr. time, {dateDa(row.validFrom)}</caption>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { PRESETS } from "@/lib/constants";
-import { moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { dayProfile, moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -31,14 +31,21 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
   const flatGrid = profile.every((p) => p.grid !== null && p.grid === profile[0].grid);
   // The period saving uses each day's own tariff, so it is not "per run × runs" once another tariff takes over inside
   // the covered days: name the first such day (from the published rows, nothing assumed).
-  const nextChange =
+  const nextRow =
     year && year.days > 0
       ? (company.rows.find(
           (r) =>
             r.validFrom > date &&
             (year.lastDate === null || r.validFrom <= year.lastDate) &&
             hourlyPrices(r.prices).some((v, h) => v !== profile[h].grid),
-        )?.validFrom ?? null)
+        ) ?? null)
+      : null;
+  const nextChange = nextRow?.validFrom ?? null;
+  // The per-run saving under that next tariff, computed exactly as the period sum does (cost.ts yearlySaving), so the
+  // reader sees which way the period figure moves.
+  const nextMove =
+    nextRow && kwh !== null
+      ? moveSaving(dayProfile(nextRow, data.spot.zones[company.zone], data.energinet, date).map((p) => p.total), kwh, preset.hours, FROM)
       : null;
 
   return (
@@ -49,7 +56,7 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
       </p>
       <fieldset className="mt-4">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PRESETS.map((p) => (
             <label
               key={p.id}
@@ -72,7 +79,7 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
           ))}
         </div>
       </fieldset>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[12rem_12rem]">
         <div>
           <label htmlFor="kwh" className="block text-[14px] font-semibold">kWh pr. gang</label>
           <input
@@ -145,7 +152,17 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
                 ca. {wholeKr(year.total)} {savingLabel(year)}
               </p>
               <p className="mt-1 max-w-[34rem] text-[14px] text-muted" data-testid="year-note">
-                {nextChange && <>Fra {dateDa(nextChange)} gælder en anden tarif, så beløbet er ikke prisen pr. gang ganget op. </>}
+                {nextChange && (
+                  <>
+                    Fra {dateDa(nextChange)} gælder en anden tarif
+                    {nextMove ? (
+                      <>
+                        , hvor samme flytning sparer <span className="whitespace-nowrap" data-figure="next-saving">{kr(nextMove.saving)}</span> pr. gang
+                      </>
+                    ) : null}
+                    , så beløbet er ikke prisen pr. gang ganget op.{" "}
+                  </>
+                )}
                 Vi regner med {times} gange om ugen, fordelt jævnt over ugens dage, og den nettarif, der er offentliggjort for hver dag. Dage
                 uden offentliggjort tarif tæller ikke med
                 {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` (tarifferne er offentliggjort til og med ${dateDa(year.lastDate)})` : ""}.

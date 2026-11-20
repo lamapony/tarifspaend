@@ -19,6 +19,13 @@ export function generateStaticParams() {
   return data.companies.map((c) => ({ slug: c.slug }));
 }
 
+/** The rank in the words people use: "den 3. dyreste" in the dearer half, "den 4. billigste" in the cheaper half. */
+function rankWords(rank: number, of: number) {
+  if (rank === 1) return "den billigste";
+  if (rank === of) return "den dyreste";
+  return rank > of / 2 ? `den ${of - rank + 1}. dyreste` : `den ${rank}. billigste`;
+}
+
 /** The page title names no season: which season's row is in force depends on the date and the company. */
 const companyTitle = (name: string) => `${name}: nettarif time for time | Tarifspænd`;
 /** ", vinter- og sommertarif" only when the published periods really include both seasons. */
@@ -63,14 +70,14 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
       {me?.status === "ranked" ? (
         <>
-          {/* The rank is the headline; the nettarif it ranks by is the page's subject, so it gets the figure size. */}
+          {/* The rank is the headline; the nettarif it ranks by follows as a figure, smaller than the two full-price figures. */}
           <p className="mt-3 text-[20px] font-semibold leading-snug">
-            Nr. <span data-figure="rank">{me.rank}</span> af {ranked} rangerede netselskaber kl. 18–19{" "}
+            Nr. <span data-figure="rank">{me.rank}</span> af {ranked} rangerede netselskaber kl. 18–19: {rankWords(me.rank, ranked)}{" "}
             <span className="whitespace-nowrap text-[16px] font-normal text-muted">(nr. 1 er billigst)</span>
           </p>
           <dl className="mt-3">
             <dt className="text-[14px] text-muted">Nettarif kl. 18–19, ekskl. moms</dt>
-            <dd className="text-[28px] font-semibold leading-tight">
+            <dd className="text-[20px] font-semibold leading-tight">
               <span data-figure="peak-now">{published(me.peak)}</span>&nbsp;<span className="text-[16px] font-normal">kr./kWh</span>
             </dd>
           </dl>
@@ -78,7 +85,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       ) : (
         <p className="mt-3 text-[16px]">
           {me?.status === "zero"
-            ? "Ikke med i ranglisten: prislisten viser 0 kr. i alle timer."
+            ? "Ikke med i ranglisten; noten nedenfor siger hvorfor."
             : `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`}
         </p>
       )}
@@ -90,7 +97,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
           <h2 id="nu" className="text-[20px] font-semibold">
-            Pris pr. kWh, time for time <span className="text-[14px] font-normal text-muted">kr. inkl. moms</span>
+            Pris pr. kWh, time for time
           </h2>
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <AnswerFigures profile={profile} />
@@ -99,6 +106,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             spot={data.spot.zones[c.zone]}
             chargeDate={chargeDate(cur, data.asOf)}
             idPrefix="company"
+            zone={c.zone}
             notes={
               <>
                 <p data-testid="validity">
@@ -108,7 +116,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </>
             }
           />
-          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
+          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets tillæg og abonnementer er ikke med.`} />
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="text-[16px]">Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?</p>
             <Link

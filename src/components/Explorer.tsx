@@ -199,7 +199,7 @@ export function Explorer() {
               </p>
             )}
             <h3 className="mt-5 text-[16px] font-semibold">
-              Pris pr. kWh, time for time <span className="text-[14px] font-normal text-muted">kr. inkl. moms</span>
+              Pris pr. kWh, time for time
             </h3>
             <AnswerFigures profile={profile} />
             <TariffChart
@@ -208,6 +208,7 @@ export function Explorer() {
               spot={spot}
               chargeDate={chargeDate(shown.row, date)}
               idPrefix="home"
+              zone={company.zone}
               notes={
                 <>
                   <p data-testid="validity">
@@ -225,7 +226,7 @@ export function Explorer() {
             />
             <SourceLine
               kinds={["pricelist", "spot"]}
-              note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}
+              note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets eget tillæg og abonnementer er ikke med.`}
             />
           </>
         ) : (
