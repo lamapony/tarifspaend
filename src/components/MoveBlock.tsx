@@ -116,17 +116,19 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
       </p>
 
       {move && kwh !== null ? (
-        <div className="mt-5 border-t border-border pt-5" data-testid="move-result">
+        <div className="mt-6 border-t border-border pt-6" data-testid="move-result">
           <p className="text-[28px] font-semibold leading-tight">
             Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
           </p>
-          {/* The two costs explain the per-run figure: an intentional two-row list, aligned on the amounts. */}
-          <dl className="mt-2 grid w-fit grid-cols-[auto_auto] gap-x-6 text-[16px]" data-testid="move-costs">
-            <dt>Kl. {hh(FROM)}–{end(FROM)}</dt>
-            <dd className="text-right">{kr(move.fromCost)}</dd>
-            <dt>Kl. {hh(move.to)}–{end(move.to)}, billigste start</dt>
-            <dd className="text-right">{kr(move.toCost)}</dd>
-          </dl>
+          {/* The two costs explain the per-run figure: one line, breaking only between the two costs on a phone. */}
+          <p className="mt-2 text-[16px]" data-testid="move-costs">
+            <span className="whitespace-nowrap">
+              Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}
+            </span>{" "}
+            <span className="whitespace-nowrap">
+              Billigste start, kl. {hh(move.to)}–{end(move.to)}: {kr(move.toCost)}
+            </span>
+          </p>
           {flatGrid && (
             <p className="mt-2 text-[14px] text-muted" data-testid="flat-grid-note">
               Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
@@ -142,11 +144,11 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
               <p className="mt-4 text-[20px] font-semibold leading-snug" data-testid="year">
                 ca. {wholeKr(year.total)} {savingLabel(year)}
               </p>
-              <p className="mt-1 text-[14px] text-muted" data-testid="year-note">
-                {nextChange && <>Fra {dateDa(nextChange)} gælder en anden tarif, så beløbet er ikke bare prisen pr. gang ganget op. </>}
-                Ved {times} gange om ugen, fordelt jævnt over ugens dage og regnet med den nettarif, der er offentliggjort for hver dag; dage uden
-                offentliggjort tarif er ikke med.
-                {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` Tarifferne er offentliggjort til og med ${dateDa(year.lastDate)}.` : null}
+              <p className="mt-1 max-w-[34rem] text-[14px] text-muted" data-testid="year-note">
+                {nextChange && <>Fra {dateDa(nextChange)} gælder en anden tarif, så beløbet er ikke prisen pr. gang ganget op. </>}
+                Vi regner med {times} gange om ugen, fordelt jævnt over ugens dage, og den nettarif, der er offentliggjort for hver dag. Dage
+                uden offentliggjort tarif tæller ikke med
+                {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` (tarifferne er offentliggjort til og med ${dateDa(year.lastDate)})` : ""}.
               </p>
             </>
           )}

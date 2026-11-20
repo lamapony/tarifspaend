@@ -44,7 +44,7 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
       {zero && (
         <p className={NOTICE} data-testid="zero">
           Prislisten viser 0 kr. i alle timer for denne tarif. Det er det, DataHub offentliggør, ikke en påstand om at nettet er gratis. Tjek
-          selskabets eget prisblad.{compact ? "" : " Derfor er selskabet ikke med i ranglisten."}
+          selskabets eget prisblad.
         </p>
       )}
       {cur && days !== null && days <= 14 && (

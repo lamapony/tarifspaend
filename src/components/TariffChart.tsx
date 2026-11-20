@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Dec, fracLen } from "@/components/Dec";
 import { band, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
-import { fixed, hourRange, hh, periodDa, published } from "@/lib/format";
+import { dateDa, fixed, hourRange, hh, periodDa, published } from "@/lib/format";
 import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { HourStat } from "@/lib/types";
 
@@ -35,7 +35,6 @@ export function TariffChart({
   idPrefix,
   initialHour = 18,
   notes,
-  title = true,
 }: {
   profile: Components[];
   spot: HourStat[];
@@ -45,8 +44,6 @@ export function TariffChart({
   initialHour?: number;
   /** Validity and cross-check lines from the page: shown in the same note group as the hour's spot and elafgift notes. */
   notes?: React.ReactNode;
-  /** The chart's own title line; off where the section heading already is the chart title (company page). */
-  title?: boolean;
 }) {
   const [hour, setHour] = useState(initialHour);
   const totals = profile.map((p) => p.total);
@@ -68,12 +65,7 @@ export function TariffChart({
 
   return (
     <div>
-      {title && (
-        <p className="mt-6 text-[14px] font-semibold" aria-hidden="true">
-          Time for time <span className="font-normal text-muted">kr./kWh inkl. moms</span>
-        </p>
-      )}
-      <div className={`relative pl-9 ${title ? "mt-8" : "mt-10"}`} aria-hidden="true">
+      <div className="relative mt-10 pl-9" aria-hidden="true">
         <div className="relative h-56 sm:h-64">
           {/* spidslast band 17–21 */}
           <div className="absolute inset-y-0 rounded-sm bg-peak" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
@@ -186,12 +178,6 @@ export function TariffChart({
             </span>
           </li>
         </ul>
-        {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
-          <p className="mt-3 text-[14px] text-muted">
-            <span className="font-semibold">Spot:</span> gennemsnit af {spot[hour].days} dage kl. {hourRange(hour)}; laveste dag{" "}
-            {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste {fixed((spot[hour].max as number) / 1000, 3)} kr. ekskl. moms. Det er ikke dagens pris.
-          </p>
-        )}
       </div>
 
       <details className="group mt-2 sm:col-span-2 sm:row-start-2">
@@ -236,7 +222,14 @@ export function TariffChart({
         </div>
       </details>
 
-      <div className="mt-3 space-y-2 text-[14px] text-muted sm:col-start-2 sm:row-start-1 sm:mt-[4.5rem]" data-testid="chart-notes">
+      <div className="mt-3 space-y-2 text-[14px] text-muted sm:col-start-2 sm:row-start-1 sm:mt-[4.25rem]" data-testid="chart-notes">
+        {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
+          <p>
+            <span className="font-semibold">Spot:</span> gennemsnit kl. {hourRange(hour)} over {spot[hour].days} dage, {dateDa(data.spot.from)} til{" "}
+            {dateDa(data.spot.to)}; laveste dag{" "}
+            {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste {fixed((spot[hour].max as number) / 1000, 3)} kr. ekskl. moms. Det er ikke dagens pris.
+          </p>
+        )}
         {notes}
         {ea && eaValue !== null && (
           <p data-testid="elafgift-note">

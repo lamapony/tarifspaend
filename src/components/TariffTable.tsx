@@ -1,4 +1,5 @@
 import { hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
+import { monthsLabel } from "@/lib/cost";
 import { Dec, fracLen } from "@/components/Dec";
 import { dateDa, hh, periodDa, published } from "@/lib/format";
 import type { PriceRow } from "@/lib/types";
@@ -28,7 +29,8 @@ export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow;
           <span className="sr-only">: </span>
         </span>
         {periodDa(row.validFrom, row.validTo)}{" "}
-        <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>
+        {/* The season name only when it fits the row's months (a September–December row is not a summer tariff to a reader). */}
+        {monthsLabel(row) === null && <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>}
       </h3>
       <p className="mt-1 text-[12px] text-muted">
         {checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}

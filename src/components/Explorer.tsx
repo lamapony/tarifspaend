@@ -9,7 +9,7 @@ import { MoveBlock } from "@/components/MoveBlock";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { chargeDate, dayProfile, rowForSeason, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
 import { currentRow } from "@/lib/tariff-core.mjs";
@@ -20,30 +20,10 @@ import { NOTICE } from "@/lib/ui";
 
 type Season = "vinter" | "sommer";
 const STATUS_TEXT = { current: "gælder nu", upcoming: "kommende", expired: "udløbet" } as const;
-const SHORT_MONTHS = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
-/**
- * A row's season follows the month it starts in (docs/MODEL.md). When most of the row's months belong to the other
- * season (Kimbrer: 1 September to 31 December, "sommer"), the season name contradicts the calendar, so the row is
- * named by its months instead: "sep.–dec. 2026". Null when the season name fits.
- */
-function monthsLabel(row: { validFrom: string; validTo: string | null }, season: Season): string | null {
-  const [y0, m0] = row.validFrom.split("-").map(Number);
-  if (!row.validTo) return null;
-  const last = new Date(`${row.validTo}T00:00:00Z`);
-  last.setUTCDate(last.getUTCDate() - 1);
-  const y1 = last.getUTCFullYear();
-  const m1 = last.getUTCMonth() + 1;
-  const months: number[] = [];
-  for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m === 12 ? ((m = 1), y++) : m++) months.push(m);
-  const fits = months.filter((m) => (m >= 4 && m <= 9 ? "sommer" : "vinter") === season).length;
-  if (fits * 2 >= months.length) return null;
-  return `${SHORT_MONTHS[m0 - 1]}${y0 !== y1 ? ` ${y0}` : ""}–${SHORT_MONTHS[m1 - 1]} ${y1}`;
-}
-
 function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcoming" | "expired" }) {
   if (r.status === "current") return "nu";
   const [y, m] = r.row.validFrom.split("-").map(Number);
-  return r.status === "upcoming" ? `fra ${SHORT_MONTHS[m - 1]} ${y}` : `udløbet`;
+  return r.status === "upcoming" ? `fra ${SHORT_MONTHS_DA[m - 1]} ${y}` : `udløbet`;
 }
 
 function readHash(): { slug?: string; season?: Season } {
@@ -104,7 +84,7 @@ export function Explorer() {
             <a href="/netselskaber">se alle netselskaber</a>.
           </p>
         </noscript>
-        <details className="mt-3 text-[16px]">
+        <details className="mt-1 text-[16px]">
           <summary className="flex min-h-11 cursor-pointer items-center text-accent">Ved du ikke, hvilket netselskab du har?</summary>
           <div className="mt-1 space-y-3 rounded-[10px] border border-border bg-surface p-4">
             <p className="text-[14px] text-muted">
@@ -179,7 +159,11 @@ export function Explorer() {
           </div>
           {winter && summer && (
             <div role="radiogroup" aria-label="Sæson" className="flex rounded-full border border-border p-1">
-              {([["vinter", winter], ["sommer", summer]] as const).map(([s, r]) => (
+              {/* Ordered by date, so the row in force (or the nearer one) always comes first. */}
+              {([["vinter", winter], ["sommer", summer]] as const)
+                .slice()
+                .sort((a, b) => (a[1].row.validFrom < b[1].row.validFrom ? -1 : 1))
+                .map(([s, r]) => (
                 <button
                   key={s}
                   type="button"
@@ -214,6 +198,9 @@ export function Explorer() {
                 {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {shownSeason}pris.
               </p>
             )}
+            <h3 className="mt-5 text-[16px] font-semibold">
+              Pris pr. kWh, time for time <span className="text-[14px] font-normal text-muted">kr. inkl. moms</span>
+            </h3>
             <AnswerFigures profile={profile} />
             <TariffChart
               key={`${company.number}-${shown.row.validFrom}`}
