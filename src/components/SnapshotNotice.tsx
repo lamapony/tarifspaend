@@ -15,30 +15,31 @@ import { useToday } from "@/lib/useToday";
 export function SnapshotNotice({ validTo, nextFrom, expiries }: { validTo?: string | null; nextFrom?: string | null; expiries?: (string | null)[] }) {
   const { today } = useToday(data.asOf);
   if (today === null || today <= data.asOf) return null;
-  const fetched = `Siden bygger på prislisten hentet ${dateDa(data.asOf)}`;
+  // A thin warn rule, not a filled block: the warm fill already means the 17–21 band in the chart below.
+  const cls = "mt-3 border-l-[3px] border-warn pl-3 text-[14px] text-warn";
   if (validTo && today >= validTo) {
     return (
-      <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="row-ended" role="status">
-        Tariffen ovenfor gjaldt til og med {lastDayDa(validTo)}.{" "}
+      <p className={cls} data-testid="row-ended" role="status">
+        Tariffen i grafen gjaldt til og med {lastDayDa(validTo)}.{" "}
         {nextFrom && nextFrom <= today
-          ? `Tariffen, der gælder i dag, står under «Kommende» nedenfor. ${fetched}.`
-          : `${fetched}, og den har ingen nyere tarif for selskabet. Tjek selskabets eget prisblad.`}
+          ? `Fra ${dateDa(nextFrom)} gælder en ny tarif; den står under «Kommende» nedenfor.`
+          : `Prislisten hentet ${dateDa(data.asOf)} har ingen nyere tarif for selskabet. Tjek selskabets eget prisblad.`}
       </p>
     );
   }
   const ended = (expiries ?? []).filter((e) => e !== null && e <= today).length;
   if (ended > 0) {
     return (
-      <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="rows-ended" role="status">
-        {fetched}. Siden da er tariffen udløbet for {ended} {ended === 1 ? "selskab" : "selskaber"}; se det enkelte selskabs side for den tarif, der
-        gælder nu.
+      <p className={cls} data-testid="rows-ended" role="status">
+        Listen viser tarifferne pr. {dateDa(data.asOf)}. For {ended} {ended === 1 ? "selskab" : "selskaber"} er den viste tarif ikke længere gældende; se
+        selskabets side.
       </p>
     );
   }
   if (isStale(data.asOf, today)) {
     return (
-      <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="data-age" role="status">
-        {fetched}, for {daysBetween(data.asOf, today)} dage siden. Tariffer, der er offentliggjort siden da, er ikke med.
+      <p className={cls} data-testid="data-age" role="status">
+        Prislisten er {daysBetween(data.asOf, today)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
       </p>
     );
   }

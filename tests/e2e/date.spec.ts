@@ -41,6 +41,7 @@ test("company page (static): once the row it presents has ended, it says so", as
   await page.goto(`/netselskab/${c.slug}`);
   const notice = page.getByTestId("row-ended");
   await expect(notice).toContainText(`gjaldt til og med ${lastDayDa(cur.validTo)}`);
+  await expect(notice).toContainText(`Fra ${dateDa(cur.validTo)} gælder en ny tarif`);
   await expect(notice).toContainText("«Kommende»");
 });
 
@@ -71,6 +72,7 @@ test("an old snapshot is named on the explorer, the company page and the leaderb
   await expect(page.getByTestId("data-age").or(page.getByTestId("row-ended"))).toContainText(dateDa(asOf));
   await page.goto("/netselskaber");
   await expect(page.getByTestId("data-age").or(page.getByTestId("rows-ended"))).toContainText(dateDa(asOf));
+  await expect(page.getByText("Gælder kun til og med")).toHaveCount(0); // static rows use a tense that stays true
 });
 
 test("on the snapshot date itself no notice is shown", async ({ page }) => {

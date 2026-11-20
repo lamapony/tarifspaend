@@ -169,8 +169,7 @@ export function TariffChart({
         )}
         {ea && eaValue !== null && (
           <p className="mt-1 text-[12px] text-muted" data-testid="elafgift-note">
-            Elafgiften er <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms, gyldig {periodDa(ea.validFrom, ea.validTo)} (EA-001 i samme
-            prisliste).
+            Elafgiften er <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms, {periodDa(ea.validFrom, ea.validTo)}.
           </p>
         )}
       </div>

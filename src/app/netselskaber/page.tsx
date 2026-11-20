@@ -49,7 +49,7 @@ export default function Leaderboard() {
                     <span className="block text-[12px] text-muted">
                       {x.company.zone}
                       {x.flat && ". Flad tarif: samme nettarif hele døgnet, så flytning sparer kun på spotprisen"}
-                      {short && x.row && `. Gælder kun til og med ${lastDayDa(x.row.validTo)}`}
+                      {short && x.row && `. Gyldig til og med ${lastDayDa(x.row.validTo)}`}
                       {x.status === "zero" && ". Prislisten viser 0,00 i alle timer. Ikke rangeret"}
                       {x.status === "missing" && ". Ingen gældende tarif. Ikke rangeret"}
                       {!isChecked(x.company, x.row) && ". Ikke krydstjekket mod selskabets prisblad"}

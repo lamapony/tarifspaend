@@ -1,5 +1,5 @@
 import { isChecked } from "@/lib/cost";
-import { currentRow, hourlyPrices, samePeriod } from "@/lib/tariff-core.mjs";
+import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, periodDa } from "@/lib/format";
 import type { Company, PriceRow } from "@/lib/types";
@@ -11,14 +11,13 @@ import type { Company, PriceRow } from "@/lib/types";
  */
 export function CompanyFlags({ company, row, date = data.asOf, compact = false }: { company: Company; row?: PriceRow | null; date?: string; compact?: boolean }) {
   const cur = row === undefined ? currentRow(company.rows, date) : row;
-  const isCurrent = samePeriod(cur, currentRow(company.rows, date));
   const zero = cur ? hourlyPrices(cur.prices).every((v) => v === 0) : false;
   const days = cur?.validTo ? (Date.parse(cur.validTo) - Date.parse(cur.validFrom)) / 86_400_000 : null;
   return (
     <div className={`mt-2 space-y-2 ${compact ? "text-[12px]" : "text-[14px]"}`}>
       {isChecked(company, cur) && company.crosscheck?.url ? (
         <p className="text-muted" data-testid="verified">
-          {isCurrent ? "Gældende periode" : `Perioden fra ${dateDa(cur?.validFrom ?? null)}`} krydstjekket mod{" "}
+          Perioden {cur ? periodDa(cur.validFrom, cur.validTo) : ""} er krydstjekket mod{" "}
           <a href={company.crosscheck.url} target="_blank" rel="noopener noreferrer">
             selskabets eget prisblad
           </a>

@@ -175,11 +175,6 @@ export function Explorer() {
             Prislisten hentet {dateDa(data.asOf)} har ingen C-tarif for {company.name}, der gælder {dateDa(date)}. Tjek selskabets eget prisblad.
           </p>
         )}
-        {inForce && isStale(data.asOf, today) && (
-          <p className="mt-3 text-[14px] text-muted" data-testid="data-age">
-            Prislisten er hentet {dateDa(data.asOf)}, for {daysBetween(data.asOf, today as string)} dage siden. Tariffer, der er offentliggjort siden da, er ikke med.
-          </p>
-        )}
         {shown && profile ? (
           <>
             {shown.status !== "current" && (
@@ -203,6 +198,11 @@ export function Explorer() {
               Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
             </p>
+            {inForce && isStale(data.asOf, today) && (
+              <p className="mt-1 text-[14px] text-muted" data-testid="data-age">
+                Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
+              </p>
+            )}
             <SourceLine
               kinds={["pricelist", "spot"]}
               note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}

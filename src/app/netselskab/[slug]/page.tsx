@@ -9,7 +9,7 @@ import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
 import { chargeDate, dayProfile, isChecked, leaderboard } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
-import { dateDa, fixed, hourRange, periodDa, published, untilDa } from "@/lib/format";
+import { dateDa, fixed, hourRange, periodDa, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 
 export const dynamicParams = false;
@@ -77,7 +77,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
           <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
           <p className="mt-1 text-[14px] text-muted">
-            Nettariffen, der gælder pr. {dateDa(data.asOf)} ({cur.code}, {untilDa(cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
+            Nettariffen ({cur.code}, {periodDa(cur.validFrom, cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
             Energinets tariffer, elafgift og moms.
           </p>
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
@@ -95,7 +95,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <p className="mt-4 text-[16px]">
             <Link href={`/#selskab=${c.slug}`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
           </p>
-          <SourceLine kinds={["pricelist", "spot"]} note={`Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
+          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
         </section>
       ) : (
         <>
