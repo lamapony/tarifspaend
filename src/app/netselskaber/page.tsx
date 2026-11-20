@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Page } from "@/components/Site";
+import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { isChecked, leaderboard } from "@/lib/cost";
 import { data } from "@/lib/data";
@@ -22,6 +23,7 @@ export default function Leaderboard() {
         Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19.
         Kl. 18 ligger i spidslast for de fleste selskaber. Spotpris, Energinet, elafgift og moms er ens for alle selskaber i samme område og er ikke med her.
       </p>
+      <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
       <section aria-labelledby="liste" className="mt-6 rounded-[10px] border border-border bg-surface p-2 sm:p-6">
         <h2 id="liste" className="sr-only">Rangliste</h2>
         <table className="w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">

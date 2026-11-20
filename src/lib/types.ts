@@ -26,7 +26,8 @@ export type Company = {
   name: string;
   slug: string;
   zone: Zone;
-  gln: string;
+  /** null when no price list matched the company name (the company then carries an issue). */
+  gln: string | null;
   /** The period (one row) a manual price-sheet check certifies; null if none, or if DataHub has re-priced it since. */
   checked: { code: string; validFrom: string; validTo: string | null } | null;
   crosscheck: { url: string | null; checkedOn: string | null; result: string | null } | null;

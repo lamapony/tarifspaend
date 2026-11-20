@@ -1,16 +1,17 @@
 import { isChecked } from "@/lib/cost";
-import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
+import { currentRow, hourlyPrices, samePeriod } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
-import { dateDa, lastDayDa } from "@/lib/format";
+import { dateDa, periodDa } from "@/lib/format";
 import type { Company, PriceRow } from "@/lib/types";
 
 /**
  * Honest caveats for the tariff row on screen (`row`, default: the row in force now): cross-check status of that
- * period, zero rows, very short validity, extra charges not added.
+ * period, zero rows, very short validity, extra charges not added. `date` is the day "in force" is judged on (default:
+ * the snapshot date; the explorer passes the visitor's date).
  */
-export function CompanyFlags({ company, row, compact = false }: { company: Company; row?: PriceRow | null; compact?: boolean }) {
-  const cur = row === undefined ? currentRow(company.rows, data.asOf) : row;
-  const isCurrent = !!cur && cur === currentRow(company.rows, data.asOf);
+export function CompanyFlags({ company, row, date = data.asOf, compact = false }: { company: Company; row?: PriceRow | null; date?: string; compact?: boolean }) {
+  const cur = row === undefined ? currentRow(company.rows, date) : row;
+  const isCurrent = samePeriod(cur, currentRow(company.rows, date));
   const zero = cur ? hourlyPrices(cur.prices).every((v) => v === 0) : false;
   const days = cur?.validTo ? (Date.parse(cur.validTo) - Date.parse(cur.validFrom)) / 86_400_000 : null;
   return (
@@ -20,8 +21,8 @@ export function CompanyFlags({ company, row, compact = false }: { company: Compa
           {isCurrent ? "Gældende periode" : `Perioden fra ${dateDa(cur?.validFrom ?? null)}`} krydstjekket mod{" "}
           <a href={company.crosscheck.url} target="_blank" rel="noopener noreferrer">
             selskabets eget prisblad
-          </a>{" "}
-          den {dateDa(company.crosscheck.checkedOn)}.
+          </a>
+          {company.crosscheck.checkedOn ? ` den ${dateDa(company.crosscheck.checkedOn)}` : ""}.
         </p>
       ) : (
         <p className="inline-block rounded-md bg-warn-bg px-2 py-1 font-semibold text-warn" data-testid="unverified">
@@ -36,7 +37,7 @@ export function CompanyFlags({ company, row, compact = false }: { company: Compa
       )}
       {cur && days !== null && days <= 14 && (
         <p className="text-muted" data-testid="short-validity">
-          Selskabet offentliggør kun få dage ad gangen. Den viste tarif gælder {dateDa(cur.validFrom)} til og med {lastDayDa(cur.validTo)}, og
+          Selskabet offentliggør kun få dage ad gangen. Den viste tarif gælder {periodDa(cur.validFrom, cur.validTo)}, og
           weekender kan have andre priser.
         </p>
       )}
