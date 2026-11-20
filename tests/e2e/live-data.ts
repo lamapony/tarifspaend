@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { checkedPeriod, checkedRow, currentRow, dedupeByPeriod, displayRows, hourlyPrices } from "../../src/lib/tariff-core.mjs";
 import { rowForSeason } from "../../src/lib/cost";
+import { DEFAULT_COMPANY } from "../../src/lib/constants";
 import { dateDa } from "../../src/lib/format";
 import type { Company } from "../../src/lib/types";
 
@@ -14,7 +15,12 @@ const dir = path.resolve(__dirname, "../../data");
 const load = (f: string) => JSON.parse(readFileSync(path.join(dir, f), "utf8"));
 
 export const { companies, asOf } = load("companies.json") as { asOf: string; companies: { number: string; slug: string; name: string; zone: string }[] };
-export const { tariffs } = load("tariffs.json") as { tariffs: Record<string, { codes: string[]; rows: Row[] }> };
+export const { tariffs, energinet } = load("tariffs.json") as { tariffs: Record<string, { codes: string[]; rows: Row[] }>; energinet: Record<string, Row[]> };
+const kommuneMap = (load("kommuner.json") as { kommuner: Record<string, { name: string; companies: { number: string }[] }> }).kommuner;
+/** Kommuner as in data/kommuner.json, most companies first (a kommune with several companies exercises the helper best). */
+export const kommuner = Object.values(kommuneMap).sort((a, b) => b.companies.length - a.companies.length || a.name.localeCompare(b.name, "da"));
+/** The company the home page shows before a choice (src/lib/constants.ts). */
+export const defaultCompany = companies.find((c) => c.number === DEFAULT_COMPANY)!;
 const crosscheck = load("manual/crosscheck.json") as Record<string, Parameters<typeof checkedRow>[0]>;
 
 /** The de-duplicated rows the site works with (as in scripts/build-client-data.mjs). */
@@ -39,3 +45,8 @@ type C = (typeof companies)[number];
 /** The preferred company if it meets `ok`, else the first one that does, else undefined. */
 export const pick = (preferred: string, ok: (c: C) => boolean): C | undefined =>
   companies.find((c) => c.number === preferred && ok(c)) ?? companies.find(ok);
+
+/** The rows the client gets (as in scripts/build-client-data.mjs). */
+export const clientRows = (number: string): Row[] => displayRows(rowsOf(number), asOf, 60);
+/** Noon in Denmark on a YYYY-MM-DD date, for page.clock. */
+export const danishNoon = (date: string) => new Date(`${date}T12:00:00+01:00`);
