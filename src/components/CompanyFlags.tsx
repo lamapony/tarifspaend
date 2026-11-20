@@ -39,7 +39,7 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
     <div className={`mt-3 space-y-2 ${compact ? "text-[12px]" : "text-[14px]"}`}>
       {zero && (
         <p className="rounded-md bg-warn-bg px-2 py-1 text-warn" data-testid="zero">
-          Prislisten viser 0,00 kr. i alle timer for denne tarif. Det er det, DataHub offentliggør, ikke en påstand om at nettet er gratis. Tjek
+          Prislisten viser 0 kr. i alle timer for denne tarif. Det er det, DataHub offentliggør, ikke en påstand om at nettet er gratis. Tjek
           selskabets eget prisblad.
         </p>
       )}

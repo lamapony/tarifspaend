@@ -36,7 +36,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-border">
+    <footer className="mt-12 border-t border-border">
       <div className="mx-auto max-w-[46rem] space-y-2 px-4 py-8 text-[14px] text-muted">
         <p className="font-semibold text-foreground">{FOOTER_DISCLAIMER}</p>
         <p>

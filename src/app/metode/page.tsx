@@ -27,7 +27,7 @@ export default function Metode() {
   return (
     <Page>
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Sådan regner vi</h1>
-      <div className="mt-4 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
+      <div className="mt-4 max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <p>
           Prisen for én kWh i en given time er summen af fem dele. Alle tal kommer fra Energinets Energi Data Service, undtagen momssatsen og antagelserne om
           forbrug nedenfor.
@@ -73,7 +73,7 @@ export default function Metode() {
       </div>
 
       <H2 id="valg">Hvilken tarif er husholdningens?</H2>
-      <div className="mt-3 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
+      <div className="mt-3 max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <p>
           Hvert netselskab har mange takster i prislisten. Vi har gennemgået teksterne (Note og Description) og valgt husholdningstariffen, typisk «Nettarif C». Koden
           står ved hver tabel på selskabets side. Ved hver opdatering melder scriptet nye koder, der ligner en C-tarif.
@@ -98,7 +98,7 @@ export default function Metode() {
 
       <H2 id="konstanter">Konstanter og antagelser</H2>
       <p className="mt-2 text-[14px] text-muted">Tal, der ikke kommer fra de hentede data. Hver har en kilde og en dato for kontrol.</p>
-      <ul className="mt-3 space-y-3 text-[14px]" data-testid="constants">
+      <ul className="mt-3 max-w-[36rem] space-y-3 text-[14px]" data-testid="constants">
         {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS].map((c) => (
           <li key={c.label} className="rounded-[10px] border border-border bg-surface p-3">
             <strong>{c.label}</strong>
@@ -167,7 +167,7 @@ export default function Metode() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-[40rem] text-[14px] leading-relaxed">
+      <p className="mt-4 max-w-[36rem] text-[14px] leading-relaxed">
         Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
         offentliggjort, uden garanti.
       </p>

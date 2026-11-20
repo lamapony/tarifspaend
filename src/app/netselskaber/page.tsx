@@ -41,10 +41,10 @@ export default function Leaderboard() {
             <tr className="border-b border-border text-left align-bottom text-[14px] text-muted">
               <th scope="col" className="py-2 pr-2 font-normal">Nr.</th>
               <th scope="col" className="py-2 font-normal">Netselskab</th>
-              <th scope="col" className="py-2 text-right font-normal">
+              <th scope="col" className="whitespace-nowrap py-2 text-right font-normal">
                 Kl. 18–19<span className="block text-[12px]">kr./kWh</span>
               </th>
-              <th scope="col" className="py-2 pl-3 text-right font-normal">
+              <th scope="col" className="whitespace-nowrap py-2 pl-3 text-right font-normal">
                 Kl. 02–03<span className="block text-[12px]">kr./kWh</span>
               </th>
             </tr>
@@ -56,7 +56,7 @@ export default function Leaderboard() {
                 x.company.zone,
                 x.flat && "Flad tarif",
                 short && x.row && `Gyldig til og med ${lastDayDa(x.row.validTo)}`,
-                x.status === "zero" && "Prislisten viser 0,00 i alle timer. Ikke rangeret",
+                x.status === "zero" && "Prislisten viser 0 i alle timer. Ikke rangeret",
                 x.status === "missing" && "Ingen gældende tarif. Ikke rangeret",
                 isChecked(x.company, x.row) && "Krydstjekket",
               ].filter(Boolean);

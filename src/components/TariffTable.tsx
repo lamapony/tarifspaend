@@ -15,7 +15,8 @@ export function runs(prices: (number | null)[]) {
   return out;
 }
 
-export function TariffPeriod({ row, label, checked }: { row: PriceRow; label: string; checked: boolean }) {
+/** One published period. `evidence`: the recorded cross-check result, shown only under the period it was made for. */
+export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow; label: string; checked: boolean; evidence?: string | null }) {
   const rs = runs(row.prices);
   const frac = Math.max(0, ...rs.map((r) => fracLen(published(r.price))));
   return (
@@ -27,6 +28,11 @@ export function TariffPeriod({ row, label, checked }: { row: PriceRow; label: st
       <p className="mt-1 text-[12px] text-muted">
         {checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}
       </p>
+      {checked && evidence && (
+        <p className="mt-1 text-[12px] text-muted" data-testid="crosscheck-evidence">
+          Krydstjek af denne periode: {evidence}
+        </p>
+      )}
       <table className="mt-2 w-full text-[14px]">
         <caption className="sr-only">Nettarif pr. time, {dateDa(row.validFrom)}</caption>
         <thead>

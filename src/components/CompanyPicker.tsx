@@ -40,6 +40,9 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
       <label htmlFor={`${id}-input`} className="block text-[16px] font-semibold">
         Dit netselskab
       </label>
+      <p id={`${id}-hint`} className="text-[14px] text-muted">
+        Skriv navnet eller nummeret for at søge blandt alle {companies.length}.
+      </p>
       <input
         ref={inputRef}
         id={`${id}-input`}
@@ -47,9 +50,10 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
+        aria-describedby={`${id}-hint`}
         aria-activedescendant={open && matches[active] ? `${id}-opt-${matches[active].number}` : undefined}
         autoComplete="off"
-        className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground"
+        className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface pl-3 pr-10 text-[16px] text-foreground"
         value={text}
         onFocus={(e) => {
           cancelBlur();
@@ -88,6 +92,10 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
           }
         }}
       />
+      {/* A quiet chevron: the box opens a searchable list, it is not a filled-in text field. */}
+      <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute right-3 bottom-4 h-4 w-4 text-muted" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="M4 6l4 4 4-4" />
+      </svg>
       {open && (
         <ul
           id={`${id}-list`}

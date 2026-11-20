@@ -25,12 +25,14 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
     kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, date, kwh, preset.hours, perWeek, FROM) : null;
   const end = (s: number) => hh(s + preset.hours);
   const times = perWeek !== null ? fixed(perWeek, perWeek % 1 ? 1 : 0) : "";
+  // A flat (or zero) nettarif earns nothing by moving: say so, or the spot-driven saving reads as a tariff saving.
+  const flatGrid = profile.every((p) => p.grid !== null && p.grid === profile[0].grid);
 
   return (
     <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
       <h2 id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</h2>
       <p className="mt-1 text-[14px] text-muted">
-        Samme forbrug kl. 18 og i den billigste time hos {company.name}, med {seasonLabel}tariffen ovenfor.
+        Samme forbrug startet kl. 18 og på den billigste starttid hos {company.name}, med {seasonLabel}tariffen ovenfor.
       </p>
       <fieldset className="mt-4">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
@@ -106,8 +108,14 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
             </>
           )}
           <p className="mt-3 text-[16px]" data-testid="move-costs">
-            Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}; kl. {hh(move.to)}–{end(move.to)} (billigst): {kr(move.toCost)}
+            <span className="whitespace-nowrap">Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)};</span>{" "}
+            <span className="whitespace-nowrap">kl. {hh(move.to)}–{end(move.to)} (billigste start): {kr(move.toCost)}</span>
           </p>
+          {flatGrid && (
+            <p className="mt-1 text-[14px] text-muted" data-testid="flat-grid-note">
+              Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
+            </p>
+          )}
           <p className="mt-3 text-[12px] leading-relaxed text-muted">
             {year && year.days > 0 && (
               <>

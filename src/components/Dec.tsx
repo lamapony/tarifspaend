@@ -6,13 +6,14 @@
 export function Dec({ v, frac }: { v: string; frac: number }) {
   if (!/^-?[\d.]+(,\d+)?$/.test(v)) return <>{v}</>;
   const i = v.indexOf(",");
+  // nowrap: in a narrow cell the integer part and the fraction must never land on two lines ("0" over ",1864").
   return (
-    <>
+    <span className="whitespace-nowrap">
       {i < 0 ? v : v.slice(0, i)}
       <span className="inline-block text-left" style={{ minWidth: `${frac + 0.5}ch` }}>
         {i < 0 ? "" : v.slice(i)}
       </span>
-    </>
+    </span>
   );
 }
 

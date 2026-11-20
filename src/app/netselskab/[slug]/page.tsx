@@ -50,6 +50,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const profile = cur ? dayProfile(cur, data.spot.zones[c.zone], data.energinet, data.asOf) : null;
   const upcoming = c.rows.filter((r) => r.validFrom > data.asOf);
   const past = c.rows.filter((r) => r !== cur && r.validFrom <= data.asOf).reverse();
+  // The recorded cross-check result sits under the one period it was made for; if no listed period is that period any
+  // more (re-priced or ended), it falls back to the end of the section, as before.
+  const evidence = c.crosscheck?.result ?? null;
+  const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
 
   return (
     <Page>
@@ -106,9 +110,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
         <div className="mt-4 space-y-6">
-          {cur && <TariffPeriod row={cur} label={`Gælder pr. ${dateDa(data.asOf)}`} checked={isChecked(c, cur)} />}
+          {cur && <TariffPeriod row={cur} label={`Gælder pr. ${dateDa(data.asOf)}`} checked={isChecked(c, cur)} evidence={evidence} />}
           {upcoming.slice(0, 3).map((r) => (
-            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
+            <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} evidence={evidence} />
           ))}
         </div>
         {(upcoming.length > 3 || past.length > 0) && (
@@ -120,10 +124,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </summary>
             <div className="mt-2 space-y-6">
               {upcoming.slice(3).map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} evidence={evidence} />
               ))}
               {past.map((r) => (
-                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={isChecked(c, r)} />
+                <TariffPeriod key={r.validFrom + r.code} row={r} label="Tidligere" checked={isChecked(c, r)} evidence={evidence} />
               ))}
             </div>
           </details>
@@ -147,7 +151,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </ul>
           </div>
         )}
-        {c.crosscheck?.result && <p className="mt-4 text-[14px] text-muted">Krydstjek: {c.crosscheck.result}</p>}
+        {evidence && !evidenceShown && <p className="mt-4 text-[14px] text-muted">Krydstjek: {evidence}</p>}
         <SourceLine kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
       </section>
     </Page>
