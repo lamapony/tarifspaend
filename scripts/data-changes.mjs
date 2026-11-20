@@ -3,9 +3,11 @@
 // new, removed or re-priced rows, and changed validity dates, for rows that are current or upcoming on the new asOf;
 // plus a change of the row in force, each snapshot judged on its own asOf (a published 1 January row that takes
 // effect without any source edit still needs a refresh, or the site keeps marking the old tariff as current).
+// With --old-spot, a spot snapshot more than SPOT_MAX_AGE_DAYS older than the fresh one also counts as a change.
 // Exit code 0 = something changed (summary on stdout), 3 = nothing changed. Used by .github/workflows/data-refresh.yml.
-// Usage: node scripts/data-changes.mjs <old-tariffs.json> [<new-tariffs.json>]
+// Usage: node scripts/data-changes.mjs <old-tariffs.json> [<new-tariffs.json>] [--old-spot <old-spot.json>]
 import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { covers, currentRow, hourlyPrices } from "../src/lib/tariff-core.mjs";
 
@@ -73,12 +75,35 @@ export function summary(changes) {
   return lines.join("\n");
 }
 
+/** Days after which the committed spot snapshot is replaced even when no tariff changed (it is a dated average). */
+export const SPOT_MAX_AGE_DAYS = 28;
+
+/**
+ * The committed spot snapshot ends on `oldTo`; a fresh fetch ends on `newTo`. Returns the age gap in days when it is
+ * more than SPOT_MAX_AGE_DAYS, else null. Without this the 30-day spot average would only move when a tariff changes.
+ */
+export function spotAgeGap(oldTo, newTo, max = SPOT_MAX_AGE_DAYS) {
+  const days = Math.round((Date.parse(`${newTo}T00:00:00Z`) - Date.parse(`${oldTo}T00:00:00Z`)) / 86_400_000);
+  return days > max ? days : null;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [oldPath, newPath = "data/tariffs.json"] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const spotAt = args.indexOf("--old-spot");
+  const oldSpotPath = spotAt >= 0 ? args.splice(spotAt, 2)[1] : null;
+  const [oldPath, newPath = "data/tariffs.json"] = args;
   const changes = diffTariffs(JSON.parse(await readFile(oldPath, "utf8")), JSON.parse(await readFile(newPath, "utf8")));
-  if (!changes.length) {
-    console.error("No tariff or validity date changed.");
+  let spotLine = null;
+  if (oldSpotPath) {
+    const oldSpot = JSON.parse(await readFile(oldSpotPath, "utf8"));
+    const newSpot = JSON.parse(await readFile(path.join(path.dirname(newPath), "spot.json"), "utf8"));
+    const gap = spotAgeGap(oldSpot.to, newSpot.to);
+    if (gap !== null) spotLine = `Spot snapshot ${oldSpot.from}..${oldSpot.to} replaced by ${newSpot.from}..${newSpot.to} (${gap} days newer).`;
+  }
+  if (!changes.length && !spotLine) {
+    console.error("No tariff or validity date changed, and the spot snapshot is recent.");
     process.exit(3);
   }
-  console.log(summary(changes));
+  if (changes.length) console.log(summary(changes));
+  if (spotLine) console.log(`${changes.length ? "\n" : ""}${spotLine}`);
 }
