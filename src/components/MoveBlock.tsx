@@ -119,7 +119,7 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
                 <p className="text-[14px] text-muted" data-testid="year-note">
                   {nextChange && (
                     <>
-                      Regnet med hver dags egen tarif; fra {dateDa(nextChange)} gælder en anden, så beløbet er ikke prisen pr. gang gange antal gange.{" "}
+                      Regnet med hver dags egen tarif; fra {dateDa(nextChange)} gælder en anden, så beløbet er ikke bare prisen pr. gang ganget op.{" "}
                     </>
                   )}
                   {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? `Tarifferne er offentliggjort til og med ${dateDa(year.lastDate)}.` : null}

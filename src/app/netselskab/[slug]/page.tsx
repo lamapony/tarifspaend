@@ -65,13 +65,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         {me?.status === "ranked" ? (
           <>
             Nettariffen kl. 18–19 pr. {dateDa(data.asOf)} er <span data-figure="peak-now">{published(me.peak)}</span> kr./kWh ekskl. moms:{" "}
-            <Link href="/netselskaber">
+            <Link href="/netselskaber" className="whitespace-nowrap">
               nr. <span data-figure="rank">{me.rank}</span> af {ranked}
             </Link>{" "}
             rangerede netselskaber (nr. 1 er lavest).
           </>
         ) : me?.status === "zero" ? (
-          "Selskabet er ikke med i ranglisten; noten lige nedenfor forklarer hvorfor."
+          "Selskabet er ikke med i ranglisten; noten nedenfor siger hvorfor."
         ) : (
           `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`
         )}

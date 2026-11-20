@@ -117,7 +117,7 @@ export default function Metode() {
           <li key={p.id} className="rounded-[10px] border border-border bg-surface p-3">
             <strong>{p.label}</strong>: {published(p.kwh)} kWh over {p.hours} {p.hours === 1 ? "time" : "timer"}, {p.perWeek} gange om ugen.
             <br />
-            {p.kwhSource} {p.assumption}{" "}
+            {p.kwhSource} {p.assumption.replace(" Ret tallene ovenfor.", "")}{" "}
             {p.kwhUrl && (
               <a href={p.kwhUrl} target="_blank" rel="noopener noreferrer">
                 Kilde
