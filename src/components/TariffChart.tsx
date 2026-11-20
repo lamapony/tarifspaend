@@ -112,7 +112,7 @@ export function TariffChart({
         </div>
       </div>
 
-      <div className="mt-6 border-t border-border pt-4" aria-live="polite">
+      <div className="mt-6 max-w-[32rem] border-t border-border pt-4" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -165,7 +165,7 @@ export function TariffChart({
           <li className="flex items-center justify-between gap-3 border-t border-border pt-1 text-[16px] font-semibold">
             <span>I alt inkl. moms</span>
             <span data-testid="hour-total" className="tabular-nums">
-              {sel.total === null ? "Mangler" : <Dec v={fixed(sel.total)} frac={readoutFrac} />}
+              {sel.total === null ? "Mangler" : <Dec v={fixed(sel.total)} frac={((readoutFrac + 0.5) * 14) / 16 - 0.5} />}
             </span>
           </li>
         </ul>

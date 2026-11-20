@@ -43,7 +43,7 @@ Every endpoint, field and code below was called live before use. HTTP status as 
 - Flagged, shown honestly and handled specially:
   - **Kimbrer Elnet (084):** the current C row is 0.00 in every hour (2026-09-01 to 2027-01-01). Shown with a warning, not
     ranked. Its 2027 rows are non-zero.
-  - **Aal El-Net (370):** publishes a few days at a time (current slice 2026-11-16 to 2026-11-21, weekday-like). Labelled
+  - **Aal El-Net (370):** publishes alternating weekday and weekend slices (current slice 2026-11-16 to 2026-11-21, weekday), months ahead, and long rows from 2027. Labelled
     "gælder kun til og med …"; weekends differ.
   - **Flat tariffs:** Elinord, Ikast, Forsyning Elnet, Læsø, Grindsted. Labelled "flad tarif" in the leaderboard.
   - **Extra charges not added** (shown on the company page): Forsyning Elnet `STR-NT-02` "Regional nettarif C" 0.0375;

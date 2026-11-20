@@ -67,7 +67,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             netselskaber (nr. 1 er lavest).
           </>
         ) : me?.status === "zero" ? (
-          `Selskabet er ikke med i ranglisten, fordi prislisten viser 0,00 kr. i alle timer for den tarif, der gælder pr. ${dateDa(data.asOf)}.`
+          "Selskabet er ikke med i ranglisten; noten lige nedenfor forklarer hvorfor."
         ) : (
           `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`
         )}

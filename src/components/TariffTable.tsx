@@ -19,12 +19,12 @@ export function TariffPeriod({ row, label, checked }: { row: PriceRow; label: st
   const rs = runs(row.prices);
   const frac = Math.max(0, ...rs.map((r) => fracLen(published(r.price))));
   return (
-    <div className="border-t border-border pt-3" data-period={row.validFrom} data-code={row.code}>
+    <div className="max-w-[32rem] border-t border-border pt-3" data-period={row.validFrom} data-code={row.code}>
       <h3 className="text-[16px] font-semibold">
         {label}: {periodDa(row.validFrom, row.validTo)}{" "}
         <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>
       </h3>
-      <p className={`mt-1 w-fit text-[12px] ${checked ? "text-muted" : "rounded-md bg-warn-bg px-2 py-0.5 font-semibold text-warn"}`}>
+      <p className="mt-1 text-[12px] text-muted">
         {checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}
       </p>
       <table className="mt-2 w-full text-[14px]">

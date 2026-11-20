@@ -24,16 +24,16 @@ export default function Leaderboard() {
     <Page>
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18 hos alle netselskaber</h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted">
-        Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19, som for de fleste
-        selskaber ligger i spidslast. Spotpris, Energinet, elafgift og moms er ens for alle selskaber i samme område og er ikke med her.
+        Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19
+        (spidslast hos de fleste). Spot, Energinet, elafgift og moms er ens i samme område og er ikke med.
       </p>
       <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
       <section aria-labelledby="liste" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-4 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
         <h2 id="liste" className="sr-only">Rangliste</h2>
         <p className="text-[12px] leading-relaxed text-muted" data-testid="leaderboard-notes">
           <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
-          billige ud kl. 18, men er dyre om natten. <strong className="font-semibold text-foreground">Ikke krydstjekket:</strong> perioden er ikke sammenlignet med selskabets eget
-          prisblad.
+          billige ud kl. 18, men er dyre om natten. <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad;
+          de øvrige er ikke krydstjekket.
         </p>
         <table className="mt-2 w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
           <caption className="sr-only">Netselskaber efter nettarif kl. 18–19, laveste først, kr. pr. kWh ekskl. moms</caption>
@@ -58,14 +58,14 @@ export default function Leaderboard() {
                 short && x.row && `Gyldig til og med ${lastDayDa(x.row.validTo)}`,
                 x.status === "zero" && "Prislisten viser 0,00 i alle timer. Ikke rangeret",
                 x.status === "missing" && "Ingen gældende tarif. Ikke rangeret",
-                !isChecked(x.company, x.row) && "Ikke krydstjekket",
+                isChecked(x.company, x.row) && "Krydstjekket",
               ].filter(Boolean);
               return (
                 <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
                   <td className="pr-2">
                     <span className="flex min-h-11 items-center">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
-                  <td className="pb-2 [overflow-wrap:anywhere]">
+                  <td className="pb-2 pr-3 [overflow-wrap:anywhere]">
                     <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center">
                       {x.company.name}
                     </Link>

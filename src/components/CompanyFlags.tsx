@@ -18,7 +18,7 @@ export function CheckLine({ company, row, className = "mt-2 text-[12px]" }: { co
       {company.crosscheck.checkedOn ? ` den ${dateDa(company.crosscheck.checkedOn)}` : ""}.
     </p>
   ) : (
-    <p className={`${className} w-fit rounded-md bg-warn-bg px-2 py-1 font-semibold text-warn`} data-testid="unverified">
+    <p className={`${className} text-muted`} data-testid="unverified">
       Ikke krydstjekket mod selskabets prisblad
     </p>
   );
@@ -45,9 +45,9 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
       )}
       {cur && days !== null && days <= 14 && (
         <p className="text-muted" data-testid="short-validity">
-          {compact
-            ? "Selskabet offentliggør kun få dage ad gangen; weekender kan have andre priser."
-            : `Selskabet offentliggør kun få dage ad gangen. Den viste tarif gælder ${periodDa(cur.validFrom, cur.validTo)}, og weekender kan have andre priser.`}
+          {/* Aal publishes alternating weekday and weekend slices well ahead; say what is true for any short row. */}
+          Selskabet deler tariffen op i korte perioder. Den viste gælder {periodDa(cur.validFrom, cur.validTo)}; perioderne før og efter kan have andre
+          priser, fx i weekender.
         </p>
       )}
       {extras && (

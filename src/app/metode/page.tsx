@@ -63,7 +63,10 @@ export default function Metode() {
         <p>
           <strong>Flyt forbruget:</strong> en opgave bruger et antal kWh fordelt ligeligt over et helt antal timer. Vi sammenligner start kl. 18 med den starttid, der giver
           den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn). Besparelsen over de næste 52 uger regnes dag for dag: gangene om
-          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag. Dage uden offentliggjort tarif
+          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag.
+        </p>
+        <p>
+          Dage uden offentliggjort tarif
           tæller ikke med; så skriver vi «over de næste N uger» (eller dage) i stedet for «om året». Er der et hul i de offentliggjorte dage, skriver vi antallet
           af dage og datoerne i stedet for «de næste». Spotgennemsnittet er det samme for alle dage.
         </p>
