@@ -15,8 +15,9 @@ import { useToday } from "@/lib/useToday";
 export function SnapshotNotice({ validTo, nextFrom, expiries }: { validTo?: string | null; nextFrom?: string | null; expiries?: (string | null)[] }) {
   const { today } = useToday(data.asOf);
   if (today === null || today <= data.asOf) return null;
-  // A thin warn rule, not a filled block: the warm fill already means the 17–21 band in the chart below.
-  const cls = "mt-3 border-l-[3px] border-warn pl-3 text-[14px] text-warn";
+  // A thin warn rule, not a filled block (the warm fill means the 17–21 band) and ink text (warm text would sit next to
+  // the nettarif orange).
+  const cls = "mt-3 border-l-[3px] border-warn pl-3 text-[14px] text-foreground";
   if (validTo && today >= validTo) {
     return (
       <p className={cls} data-testid="row-ended" role="status">
@@ -31,8 +32,7 @@ export function SnapshotNotice({ validTo, nextFrom, expiries }: { validTo?: stri
   if (ended > 0) {
     return (
       <p className={cls} data-testid="rows-ended" role="status">
-        Listen viser tarifferne pr. {dateDa(data.asOf)}. For {ended} {ended === 1 ? "selskab" : "selskaber"} er den viste tarif ikke længere gældende; se
-        selskabets side.
+        For {ended} {ended === 1 ? "selskab" : "selskaber"} er tariffen i listen ikke længere gældende; den aktuelle tarif står på selskabets side.
       </p>
     );
   }

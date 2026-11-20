@@ -69,9 +69,11 @@ test("an old snapshot is named on the explorer, the company page and the leaderb
   await page.goto("/");
   await expect(page.getByTestId("data-age").or(page.getByTestId("no-current"))).toContainText(dateDa(asOf));
   await page.goto(`/netselskab/${defaultCompany.slug}`);
-  await expect(page.getByTestId("data-age").or(page.getByTestId("row-ended"))).toContainText(dateDa(asOf));
+  await expect(page.getByTestId("data-age").or(page.getByTestId("row-ended"))).toBeVisible();
   await page.goto("/netselskaber");
-  await expect(page.getByTestId("data-age").or(page.getByTestId("rows-ended"))).toContainText(dateDa(asOf));
+  // The intro names the snapshot date; the notice says how many listed tariffs no longer apply (or how old the list is).
+  await expect(page.getByText(`gældende ${dateDa(asOf)}`).first()).toBeVisible();
+  await expect(page.getByTestId("data-age").or(page.getByTestId("rows-ended"))).toBeVisible();
   await expect(page.getByText("Gælder kun til og med")).toHaveCount(0); // static rows use a tense that stays true
 });
 

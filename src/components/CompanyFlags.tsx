@@ -36,8 +36,9 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
       )}
       {cur && days !== null && days <= 14 && (
         <p className="text-muted" data-testid="short-validity">
-          Selskabet offentliggør kun få dage ad gangen. Den viste tarif gælder {periodDa(cur.validFrom, cur.validTo)}, og
-          weekender kan have andre priser.
+          {compact
+            ? "Selskabet offentliggør kun få dage ad gangen; weekender kan have andre priser."
+            : `Selskabet offentliggør kun få dage ad gangen. Den viste tarif gælder ${periodDa(cur.validFrom, cur.validTo)}, og weekender kan have andre priser.`}
         </p>
       )}
       {!compact && company.extras.length > 0 && (
