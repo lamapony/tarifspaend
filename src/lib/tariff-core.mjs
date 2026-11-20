@@ -154,3 +154,22 @@ export function checkedRow(cc, rows) {
   const want = JSON.stringify(cc.hours);
   return rows.find((r) => r.code === code && r.validFrom === validFrom && r.validTo === validTo && JSON.stringify(hourlyPrices(r.prices)) === want) ?? null;
 }
+
+/** Two rows are the same period when code, ValidFrom and ValidTo match. Compare by value, never by object identity. */
+export function samePeriod(/** @type {PriceRow | null | undefined} */ a, /** @type {PriceRow | null | undefined} */ b) {
+  return !!a && !!b && a.code === b.code && a.validFrom === b.validFrom && a.validTo === b.validTo;
+}
+
+/**
+ * The row a check certifies among the rows the site actually shows: the rows de-duplicated by period (first
+ * whitelisted code wins). The fetch, the data check, the client build and the e2e tests all call this one function, so
+ * a period published under two codes can never be "verified" in one place and "not cross-checked" in another.
+ * @template {PriceRow} T
+ * @param {Crosscheck | null | undefined} cc
+ * @param {T[]} rows raw whitelisted rows of one company
+ * @param {string[]} codes the whitelisted codes, in order
+ * @returns {T | null}
+ */
+export function checkedPeriod(cc, rows, codes) {
+  return checkedRow(cc, dedupeByPeriod(rows, codes));
+}

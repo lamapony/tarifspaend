@@ -8,9 +8,12 @@ import { MoveBlock } from "@/components/MoveBlock";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { dayProfile, rowForSeason, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, rowForSeason, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
-import { dateDa, fixed, hourRange, lastDayDa } from "@/lib/format";
+import { dateDa, fixed, hourRange, periodDa } from "@/lib/format";
+import { currentRow } from "@/lib/tariff-core.mjs";
+import { isStale, daysBetween } from "@/lib/today";
+import { useToday } from "@/lib/useToday";
 import type { Company } from "@/lib/types";
 
 type Season = "vinter" | "sommer";
@@ -36,11 +39,21 @@ export function Explorer() {
   const [season, setSeason] = useState<Season | null>(null);
   const [kommune, setKommune] = useState("");
 
+  // The visitor's Danish date (the snapshot date until mounted): "gælder nu" and "de næste N uger" are decided on it.
+  const { date, today } = useToday(data.asOf);
+
+  // The link (#selskab=…&saeson=…) on load and on every hash change (back/forward, an edited URL, an in-page link).
   useEffect(() => {
-    const h = readHash();
-    const c = data.companies.find((x) => x.slug === h.slug);
-    if (c) setCompany(c);
-    if (h.season) setSeason(h.season);
+    const apply = () => {
+      const h = readHash();
+      const c = data.companies.find((x) => x.slug === h.slug);
+      if (c) setCompany(c);
+      setSeason(h.season ?? null);
+      document.documentElement.removeAttribute("data-hash-pending"); // set by the inline script in app/page.tsx
+    };
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
   }, []);
 
   const choose = (c: Company, s: Season | null = season) => {
@@ -49,17 +62,18 @@ export function Explorer() {
     history.replaceState(null, "", `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`);
   };
 
-  const winter = rowForSeason(company, "vinter", data.asOf);
-  const summer = rowForSeason(company, "sommer", data.asOf);
-  const shown = shownRow(company, season, data.asOf);
+  const winter = rowForSeason(company, "vinter", date);
+  const summer = rowForSeason(company, "sommer", date);
+  const shown = shownRow(company, season, date);
   const shownSeason = shown?.season ?? "vinter";
+  const inForce = currentRow(company.rows, date);
   const spot = data.spot.zones[company.zone];
-  const profile = shown ? dayProfile(shown.row, spot, data.energinet, data.asOf) : null;
+  const profile = shown ? dayProfile(shown.row, spot, data.energinet, date) : null;
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
 
   return (
-    <>
+    <div data-explorer>
       <section aria-labelledby="pick" className="mt-6">
         <h2 id="pick" className="sr-only">Vælg netselskab</h2>
         <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
@@ -154,8 +168,13 @@ export function Explorer() {
           )}
         </div>
 
-        <CompanyFlags company={company} row={shown?.row ?? null} compact />
+        <CompanyFlags company={company} row={shown?.row ?? null} date={date} compact />
 
+        {!inForce && company.rows.length > 0 && (
+          <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="no-current" role="status">
+            Prislisten hentet {dateDa(data.asOf)} har ingen C-tarif for {company.name}, der gælder {dateDa(date)}. Tjek selskabets eget prisblad.
+          </p>
+        )}
         {shown && profile ? (
           <>
             {shown.status !== "current" && (
@@ -174,11 +193,16 @@ export function Explorer() {
                 </div>
               ))}
             </dl>
-            <TariffChart key={`${company.number}-${shown.row.validFrom}`} profile={profile} spot={spot} idPrefix="home" />
+            <TariffChart key={`${company.number}-${shown.row.validFrom}`} profile={profile} spot={spot} chargeDate={chargeDate(shown.row, date)} idPrefix="home" />
             <p className="mt-4 text-[14px] text-muted" data-testid="validity">
-              Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {dateDa(shown.row.validFrom)} til og med{" "}
-              {lastDayDa(shown.row.validTo)}. <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
+              Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
+              <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
             </p>
+            {inForce && isStale(data.asOf, today) && (
+              <p className="mt-1 text-[14px] text-muted" data-testid="data-age">
+                Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
+              </p>
+            )}
             <SourceLine
               kinds={["pricelist", "spot"]}
               note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}
@@ -194,8 +218,9 @@ export function Explorer() {
           company={company}
           profile={profile}
           seasonLabel={shownSeason}
+          date={date}
         />
       )}
-    </>
+    </div>
   );
 }

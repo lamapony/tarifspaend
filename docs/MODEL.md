@@ -21,8 +21,14 @@ moms_h  = (spot_h + nettarif_h + transmission + system + elafgift) × moms
 | `elafgift` | same, code `EA-001` "Elafgift" | 0.008 (2026-01-01 to 2028-01-01) |
 | `moms` | constant `MOMS_C` | 0.25 |
 
-Energinet's charges and elafgift are taken on the tariff row's start date (or the asOf date if the row is current), so the
+Energinet's charges and elafgift are taken on the tariff row's start date (or the screen date if the row is current), so the
 upcoming 2027 rows use Energinet's 2027 tariffs.
+
+**Screen date.** The explorer computes everything (the row in force, "gælder nu", the 52-week saving and its "de næste N
+dage") for the visitor's Danish calendar date, but never for a date before the snapshot asOf (`effectiveDate` in
+`src/lib/today.ts`). Rows up to the fetch window are in the snapshot, so a published 1 January row takes over on 1 January
+without a rebuild. If no published row covers the date, nothing is called current. Static pages use asOf and say "pr.
+<asOf>".
 
 **Not included:** the supplier's own markup per kWh, all subscriptions (grid company, Energinet's systemabonnement, supplier),
 fees, rebates (e.g. KONSTANT's paid-out rebate), producer tariffs, reduced elafgift for electric heating above 4,000 kWh,

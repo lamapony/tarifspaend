@@ -1,12 +1,15 @@
-import { expect, test } from "@playwright/test";
-import { companies, current, dateDa, hasBothSeasons, isZero, pick } from "./live-data";
+import { expect, test } from "./fixtures";
+import { companies, current, dateDa, defaultCompany, hasBothSeasons, isZero, kommuner, pick } from "./live-data";
+
+const DEFAULT = defaultCompany;
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 test.use({ viewport: { width: 375, height: 800 } });
 
 // Cerius while it has a row in force and both seasons (a toggle to flip); otherwise another company that does, or at least
 // one with a row in force. Never the default company (Radius), so picking it changes the screen.
 const subject =
-  pick("740", (c) => c.number !== "791" && hasBothSeasons(c.number)) ?? pick("740", (c) => c.number !== "791" && !!current(c.number));
+  pick("740", (c) => c.number !== DEFAULT.number && hasBothSeasons(c.number)) ?? pick("740", (c) => c.number !== DEFAULT.number && !!current(c.number));
 
 test("pick a company, read the chart, switch season, move a load", async ({ page }) => {
   test.skip(!subject, "no company besides the default has a row in force in this snapshot");
@@ -14,7 +17,7 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   const slug = c.slug; // kebab-case, no regex metacharacters
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
-  await expect(box).toHaveValue("Radius Elnet A/S");
+  await expect(box).toHaveValue(DEFAULT.name);
   await box.click();
   await box.fill(c.name.slice(0, 4).toLowerCase());
   await page.getByRole("option", { name: c.name, exact: false }).first().click();
@@ -51,8 +54,15 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   await expect(page.getByTestId("move-result")).toContainText("Du sparer");
   await page.getByText("Elbil", { exact: true }).click();
   await page.getByLabel("kWh pr. gang").fill("0");
-  await expect(page.getByRole("status")).toContainText("Skriv et antal kWh");
+  await expect(page.getByRole("status")).toContainText("Skriv antal kWh pr. gang");
+  await page.getByLabel("kWh pr. gang").fill("1000");
+  await expect(page.getByRole("status")).toContainText("over 0 og under 1.000");
   await page.getByLabel("kWh pr. gang").fill("30");
+  // An invalid "Gange om ugen" says why the period figure is gone instead of hiding it silently.
+  await page.getByLabel("Gange om ugen").fill("0");
+  await expect(page.getByTestId("move-result")).toContainText("Skriv antal gange om ugen");
+  await expect(page.getByTestId("year")).toHaveCount(0);
+  await page.getByLabel("Gange om ugen").fill("3");
   await expect(page.getByTestId("move-result")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)|på \d+ dage? med offentliggjort tarif/);
 
   // No horizontal scroll on a phone.
@@ -62,7 +72,7 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
 test("kommune helper lists the companies with meters in the kommune and selects one", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
-  await page.getByLabel("Kommune").selectOption({ label: "Roskilde" });
+  await page.getByLabel("Kommune").selectOption({ label: kommuner[0].name }); // the kommune with the most companies
   const res = page.getByTestId("kommune-result");
   await expect(res).toContainText("målere");
   await expect(res.getByTestId("source")).toContainText("DatahubMeasuringPointStatistics");
@@ -75,22 +85,36 @@ test("kommune helper lists the companies with meters in the kommune and selects 
   await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(name);
 });
 
+const linked = companies.find((c) => c.number !== DEFAULT.number)!;
 test("hash restores the company on reload, in the heading and in the search box", async ({ page }) => {
-  await page.goto("/#selskab=trefor-el-net");
-  await expect(page.getByRole("heading", { level: 2, name: "TREFOR El-net A/S" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue("TREFOR El-net A/S");
+  await page.goto(`/#selskab=${linked.slug}`);
+  await expect(page.getByRole("heading", { level: 2, name: linked.name })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(linked.name);
+  // The explorer is visible again once the hash is applied (no lingering hide-until-applied attribute).
+  await expect(page.locator("html")).not.toHaveAttribute("data-hash-pending", /.*/);
   // An abandoned search does not leave another name in the box.
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
   await box.click();
-  await box.fill("radi");
+  await box.fill(DEFAULT.name.slice(0, 4).toLowerCase());
   await page.keyboard.press("Tab");
-  await expect(box).toHaveValue("TREFOR El-net A/S");
+  await expect(box).toHaveValue(linked.name);
+});
+
+test("a hash change (back/forward, edited URL) updates the explorer without a reload", async ({ page }) => {
+  const second = companies.find((c) => c.number !== DEFAULT.number && c.number !== linked.number)!;
+  await page.goto(`/#selskab=${linked.slug}`);
+  await expect(page.getByRole("heading", { level: 2, name: linked.name })).toBeVisible();
+  await page.evaluate((slug) => (window.location.hash = `selskab=${slug}`), second.slug);
+  await expect(page.getByRole("heading", { level: 2, name: second.name })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(second.name);
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 2, name: linked.name })).toBeVisible();
 });
 
 test("blur, refocus and type: the pending blur reset does not wipe the new search", async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
-  await expect(box).toHaveValue("Radius Elnet A/S");
+  await expect(box).toHaveValue(DEFAULT.name);
   await box.click();
   await box.fill("xyz");
   // Leave and come back within the 150 ms close delay, in one task so the timing is deterministic.
@@ -98,7 +122,7 @@ test("blur, refocus and type: the pending blur reset does not wipe the new searc
     el.blur();
     el.focus();
   });
-  const other = companies.find((c) => c.number !== "791")!;
+  const other = companies.find((c) => c.number !== DEFAULT.number)!;
   const q = other.name.slice(0, 4).toLowerCase();
   await page.keyboard.type(q); // focus selects the text, so typing replaces it
   await page.waitForTimeout(400); // well past the blur delay
@@ -112,9 +136,9 @@ test("without a season in the link, the row in force is shown and the flags desc
   // or any company with a row in force when Radius has none.
   const summer = companies.filter((c) => {
     const r = current(c.number);
-    return r && c.number !== "791" && Number(r.validFrom.slice(5, 7)) >= 4 && Number(r.validFrom.slice(5, 7)) <= 9;
+    return r && c.number !== DEFAULT.number && Number(r.validFrom.slice(5, 7)) >= 4 && Number(r.validFrom.slice(5, 7)) <= 9;
   });
-  const base = pick("791", (c) => !!current(c.number));
+  const base = pick(DEFAULT.number, (c) => !!current(c.number));
   const list = [...new Set([...(base ? [base] : []), ...summer])];
   test.skip(list.length === 0, "no company has a row in force in this snapshot");
   for (const c of list) {
@@ -124,14 +148,14 @@ test("without a season in the link, the row in force is shown and the flags desc
     await expect(page.getByRole("heading", { level: 2, name: c.name })).toBeVisible();
     const validity = page.getByTestId("validity");
     await expect(validity, c.name).toContainText("gælder nu");
-    await expect(validity, c.name).toContainText(`gyldig ${dateDa(r.validFrom)}`);
+    await expect(validity, c.name).toContainText(new RegExp(`gyldig (fra )?${escape(dateDa(r.validFrom))}`));
     await expect(page.getByTestId("season-note"), c.name).toHaveCount(0);
     await expect(page.getByTestId("zero"), c.name).toHaveCount(isZero(c.number) ? 1 : 0);
   }
 });
 
 test("tap targets are at least 44 px and nothing overflows at 375 px", async ({ page }) => {
-  for (const p of ["/", "/netselskaber", "/netselskab/radius-elnet", "/metode"]) {
+  for (const p of ["/", "/netselskaber", `/netselskab/${DEFAULT.slug}`, "/metode"]) {
     await page.goto(p);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(375);
     const small = await page.evaluate(() =>

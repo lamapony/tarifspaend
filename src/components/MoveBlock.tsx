@@ -5,18 +5,15 @@ import { SourceLine } from "@/components/SourceLine";
 import { PRESETS } from "@/lib/constants";
 import { moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
-import { dateDa, fixed, hh, kr, wholeKr } from "@/lib/format";
+import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import type { Company } from "@/lib/types";
 
 const FROM = 18;
 
-function parseNum(s: string): number | null {
-  const v = Number(s.replace(",", "."));
-  return Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
-}
+const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
 
 /** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
-export function MoveBlock({ company, profile, seasonLabel }: { company: Company; profile: Components[]; seasonLabel: string }) {
+export function MoveBlock({ company, profile, seasonLabel, date }: { company: Company; profile: Components[]; seasonLabel: string; date: string }) {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
@@ -25,7 +22,7 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
   const perWeek = parseNum(weekText);
   const move = kwh !== null ? moveSaving(profile.map((p) => p.total), kwh, preset.hours, FROM) : null;
   const year =
-    kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, data.asOf, kwh, preset.hours, perWeek, FROM) : null;
+    kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, date, kwh, preset.hours, perWeek, FROM) : null;
   const end = (s: number) => hh(s + preset.hours);
   const times = perWeek !== null ? fixed(perWeek, perWeek % 1 ? 1 : 0) : "";
 
@@ -69,12 +66,22 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
             className="mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground disabled:bg-background disabled:text-muted"
             value={preset.editableKwh ? kwhText : String(preset.kwh).replace(".", ",")}
             disabled={!preset.editableKwh}
+            aria-invalid={kwh === null}
+            aria-describedby={kwh === null ? "kwh-error" : undefined}
             onChange={(e) => setKwhText(e.target.value)}
           />
         </div>
         <div>
           <label htmlFor="perweek" className="block text-[14px] font-semibold">Gange om ugen</label>
-          <input id="perweek" inputMode="decimal" className="mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground" value={weekText} onChange={(e) => setWeekText(e.target.value)} />
+          <input
+            id="perweek"
+            inputMode="decimal"
+            className="mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground"
+            value={weekText}
+            aria-invalid={perWeek === null}
+            aria-describedby={perWeek === null ? "perweek-error" : undefined}
+            onChange={(e) => setWeekText(e.target.value)}
+          />
         </div>
       </div>
 
@@ -83,6 +90,11 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
           <p className="text-[28px] font-semibold leading-tight">
             Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
           </p>
+          {perWeek === null && (
+            <p id="perweek-error" className="mt-1 text-[16px] text-warn" role="status">
+              Skriv antal gange om ugen som {RANGE_HINT} for at se besparelsen over flere uger.
+            </p>
+          )}
           {year && year.days > 0 && (
             <p className="mt-1 text-[20px] font-semibold" data-testid="year">
               ca. {wholeKr(year.total)} {savingLabel(year)}
@@ -117,7 +129,7 @@ export function MoveBlock({ company, profile, seasonLabel }: { company: Company;
           </p>
         </div>
       ) : (
-        <p className="mt-4 text-[16px] text-warn" role="status">Skriv et antal kWh større end 0.</p>
+        <p id="kwh-error" className="mt-4 text-[16px] text-warn" role="status">Skriv antal kWh pr. gang som {RANGE_HINT}.</p>
       )}
       <SourceLine kinds={["pricelist", "spot"]} />
     </section>

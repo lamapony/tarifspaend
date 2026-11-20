@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { band, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
+import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 import type { Company, PriceRow } from "@/lib/types";
@@ -203,5 +204,50 @@ describe("shown row and cross-check (pinned November 2026 fixtures)", () => {
   it("Dinel: no recorded check, so its row in force is not cross-checked", () => {
     const dinel: Company = { ...kimbrer, number: "233", name: "Dinel A/S", slug: "dinel", rows: [row("2026-10-01", "2027-01-01", 0.5539)] };
     expect(isChecked(dinel, shownRow(dinel, null, "2026-11-18")?.row)).toBe(false);
+  });
+});
+
+describe("the visitor's date decides the row in force (review 20.11: 'gælder nu' must not freeze at build time)", () => {
+  const row = (validFrom: string, validTo: string | null, p: number): PriceRow => ({ code: "C", note: null, validFrom, validTo, prices: [p, ...Array(23).fill(null)] });
+  const company = (rows: PriceRow[]): Company => ({ number: "x", name: "X", slug: "x", zone: "DK1", gln: "1", checked: null, crosscheck: null, codes: ["C"], issues: [], rows, extras: [] });
+  const c = company([row("2026-10-01", "2027-01-01", 0.9), row("2027-01-01", "2027-04-01", 1.1)]);
+  const asOf = "2026-11-18";
+
+  it("on 1 January the 2027 row is in force, not the expired 2026 row (snapshot from November)", () => {
+    expect(shownRow(c, null, asOf)?.row.validFrom).toBe("2026-10-01");
+    const jan = shownRow(c, null, effectiveDate(asOf, "2027-01-01"));
+    expect(jan?.row.validFrom).toBe("2027-01-01");
+    expect(jan?.status).toBe("current");
+  });
+  it("after the last published row ends, nothing is called current", () => {
+    const later = shownRow(c, null, effectiveDate(asOf, "2027-04-02"));
+    expect(later?.status).toBe("expired");
+  });
+  it("short slices (a few days at a time) roll over day by day", () => {
+    const aal = company([row("2026-11-16", "2026-11-21", 0.5), row("2026-11-21", "2026-11-23", 0.6)]);
+    expect(shownRow(aal, null, effectiveDate(asOf, "2026-11-21"))?.row.validFrom).toBe("2026-11-21");
+  });
+  it("'de næste N dage' counts from the visitor's date, not the snapshot date", () => {
+    const spot = Array.from({ length: 24 }, (_, hour) => ({ hour, avg: 0, min: 0, max: 0, days: 1 }));
+    const zero = (code: string) => [{ code, note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }];
+    const en = { transmission: zero("40000"), system: zero("41000"), elafgift: zero("EA-001") };
+    const shaped = company([{ ...row("2026-11-16", "2026-11-30", 0), prices: Array.from({ length: 24 }, (_, h) => (h === 18 ? 1 : 0)) }]);
+    const y = yearlySaving(shaped, spot, en, effectiveDate(asOf, "2026-11-25"), 1, 1, 7);
+    expect(y.firstDate).toBe("2026-11-25");
+    expect(y.days).toBe(5); // 25..29 November
+    expect(y.contiguous).toBe(true);
+  });
+});
+
+describe("chargeDate (which EA-001 row the elafgift note names)", () => {
+  const r = (validFrom: string): PriceRow => ({ code: "C", note: null, validFrom, validTo: null, prices: [1] });
+  it("is the row's start for an upcoming row, else the screen date", () => {
+    expect(chargeDate(r("2027-01-01"), "2026-11-18")).toBe("2027-01-01");
+    expect(chargeDate(r("2026-10-01"), "2026-11-18")).toBe("2026-11-18");
+  });
+  it("the committed EA-001 row in force on the snapshot date is the one the chart note prints", () => {
+    const ea = currentRow(data.energinet.elafgift, data.asOf);
+    expect(ea).not.toBeNull();
+    expect(chargesOn(data.energinet, data.asOf).elafgift).toBe(hourlyPrices(ea!.prices)[0]);
   });
 });

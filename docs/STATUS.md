@@ -76,13 +76,22 @@ Energi, Vores Elnet, Zeanet, FLOW, Forsyning, Hurup and Aal were read but not co
 - Subscriptions, supplier markup and rebates are excluded; actual bills are higher.
 - The kommune helper shows companies with meters in the kommune; it does not determine the user's company. The official
   address finder (elnet.dk) is linked, never called.
-- Aal's weekday/weekend slices: only the slice valid on asOf is shown.
+- Aal's weekday/weekend slices: the explorer shows the slice valid on the visitor's date if it is in the snapshot; the
+  static company page and the leaderboard show the slice valid on asOf and say so once it has ended.
+- "Gælder nu" (review 20.11): the explorer picks the row in force on the visitor's Danish date (never before asOf), so a
+  published 1 January row takes over on 1 January even before the refresh PR is merged. The static company page and
+  the leaderboard say "pr. <asOf>" and show a notice once the row they present has ended. If no published row covers
+  the visitor's date, the explorer says so instead of calling an expired row current.
+- The spot snapshot and the company/kommune lists are not part of the tariff diff. The refresh still replaces the spot
+  snapshot when the committed one is more than 28 days older than a fresh fetch (`spotAgeGap` in
+  `scripts/data-changes.mjs`); company and kommune changes alone never open a refresh PR, so they only move with the
+  next tariff or spot change.
 - Seasons for rows are by start month; a row starting 1 January is "winter".
 
 ## Next (not in this track)
 
 - English version; share-card image generator; LinkedIn/Reddit posts.
 - Cross-check the remaining 27 companies against their price sheets.
-- Daily data refresh (switch on the second cron line), live/daily spot, CO2 forecast.
+- Daily data refresh (add a daily cron line), live/daily spot, CO2 forecast.
 - Optional: show 2027 tariffs as a separate toggle; weekend slices for Aal.
 - Domain, Cloudflare Pages project, analytics decision (all Dima).

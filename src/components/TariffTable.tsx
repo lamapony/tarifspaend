@@ -1,5 +1,5 @@
 import { hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
-import { dateDa, hh, lastDayDa, published } from "@/lib/format";
+import { dateDa, hh, periodDa, published } from "@/lib/format";
 import type { PriceRow } from "@/lib/types";
 
 /** Consecutive hours with the same published price, e.g. 00–06 at 0.106175. Lossless: every hour is covered. */
@@ -18,7 +18,7 @@ export function TariffPeriod({ row, label, checked }: { row: PriceRow; label: st
   return (
     <div className="border-t-2 border-foreground pt-2" data-period={row.validFrom} data-code={row.code}>
       <h3 className="text-[16px] font-semibold">
-        {label}: {dateDa(row.validFrom)} til og med {lastDayDa(row.validTo)}{" "}
+        {label}: {periodDa(row.validFrom, row.validTo)}{" "}
         <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>
       </h3>
       <p className={`mt-1 inline-block rounded-md px-2 py-0.5 text-[12px] ${checked ? "text-muted" : "bg-warn-bg font-semibold text-warn"}`}>

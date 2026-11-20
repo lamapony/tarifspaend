@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffTariffs, summary } from "../../scripts/data-changes.mjs";
+import { diffTariffs, spotAgeGap, SPOT_MAX_AGE_DAYS, summary } from "../../scripts/data-changes.mjs";
 
 const r = (validFrom: string, validTo: string | null, p: number, code = "C") => ({ code, validFrom, validTo, prices: [p, ...Array(23).fill(null)] });
 const t = (asOf: string, rows: ReturnType<typeof r>[], energinet: ReturnType<typeof r>[] = []) => ({ asOf, tariffs: { "791": { rows } }, energinet: { "40000": energinet } });
@@ -48,5 +48,16 @@ describe("diffTariffs", () => {
     const a = r("2026-10-01", "2027-01-01", 1, "A");
     const b = { ...r("2026-10-01", "2027-01-01", 1, "B"), prices: [1, 1, ...Array(22).fill(null)] }; // same hourly prices, written out
     expect(diffTariffs(t("2026-11-18", [a, b]), t("2026-11-25", [b, a]))).toEqual([]);
+  });
+});
+
+describe("spotAgeGap (the spot snapshot is refreshed even when no tariff changed)", () => {
+  it("is null while the committed snapshot is at most SPOT_MAX_AGE_DAYS older", () => {
+    expect(SPOT_MAX_AGE_DAYS).toBe(28);
+    expect(spotAgeGap("2026-11-17", "2026-11-24")).toBeNull();
+    expect(spotAgeGap("2026-11-17", "2026-12-15")).toBeNull(); // exactly 28 days
+  });
+  it("returns the gap in days once it is older", () => {
+    expect(spotAgeGap("2026-11-17", "2026-12-22")).toBe(35);
   });
 });

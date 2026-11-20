@@ -1,10 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { isFlat } from "../../src/lib/tariff-core.mjs";
-import { asOf, checked, companies, current, dateDa, isZero, pick, rowsOf, verifiedNow } from "./live-data";
+import { periodDa } from "../../src/lib/format";
+import { asOf, checked, companies, current, dateDa, defaultCompany, isZero, pick, rowsOf, verifiedNow } from "./live-data";
 
 // Radius while it has a row in force (the usual case), otherwise any company that has one: a publication gap right after
 // a refresh must not fail CI.
-const withRow = pick("791", (c) => !!current(c.number));
+const withRow = pick(defaultCompany.number, (c) => !!current(c.number));
 test("company page: tariff periods, cross-check state, source lines", async ({ page }) => {
   test.skip(!withRow, "no company has a row in force in this snapshot");
   const c = withRow!;
@@ -13,7 +14,9 @@ test("company page: tariff periods, cross-check state, source lines", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(c.name);
   // The header label follows the row in force: verified only while the check still covers exactly that period.
   await expect(page.getByTestId(verifiedNow(c.number) ? "verified" : "unverified")).toBeVisible();
-  await expect(page.getByText(`Gælder nu: ${dateDa(cur.validFrom)}`)).toBeVisible();
+  // Static page: the row is named as in force on the snapshot date, not "nu" (review 20.11).
+  await expect(page.getByText(`Gælder pr. ${dateDa(asOf)}: ${periodDa(cur.validFrom, cur.validTo)}`)).toBeVisible();
+  await expect(page.getByText(`Nettariffen kl. 18–19 pr. ${dateDa(asOf)}`)).toHaveCount(isZero(c.number) ? 0 : 1);
   for (const s of await page.getByTestId("source").all()) await expect(s).toContainText("DatahubPricelist");
 });
 

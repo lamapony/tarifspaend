@@ -1,5 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./fixtures";
+import { companies, current, defaultCompany, isZero, kommuner } from "./live-data";
+
+// A company with an all-zero or summer-start row in force (more warnings on screen) when there is one, else the last one.
+const flagged =
+  companies.find((c) => isZero(c.number)) ??
+  companies.find((c) => { const m = Number(current(c.number)?.validFrom.slice(5, 7)); return m >= 4 && m <= 9; }) ??
+  companies[companies.length - 1];
+const longest = [...companies].sort((a, b) => b.name.length - a.name.length)[0]; // the hardest name to reflow
+const other = companies.find((c) => c.number !== defaultCompany.number)!;
 
 async function axe(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
@@ -9,7 +18,7 @@ async function axe(page: Page) {
   expect(serious.map((v) => v.id), summary.join("\n")).toEqual([]);
 }
 
-for (const path of ["/", "/netselskaber", "/metode", "/netselskab/radius-elnet", "/netselskab/kimbrer-elnet", "/findes-ikke"]) {
+for (const path of ["/", "/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, `/netselskab/${flagged.slug}`, "/findes-ikke"]) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
     await axe(page);
@@ -19,7 +28,7 @@ for (const path of ["/", "/netselskaber", "/metode", "/netselskab/radius-elnet",
 test("axe: home with open picker, kommune helper and table", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
-  await page.getByLabel("Kommune").selectOption({ label: "Aarhus" });
+  await page.getByLabel("Kommune").selectOption({ label: kommuner[0].name });
   await page.getByText("Se alle 24 timer som tabel").click();
   await page.getByRole("combobox", { name: "Dit netselskab" }).click();
   await expect(page.getByRole("listbox")).toBeVisible();
@@ -28,13 +37,13 @@ test("axe: home with open picker, kommune helper and table", async ({ page }) =>
 
 test("axe: dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/netselskab/cerius");
+  await page.goto(`/netselskab/${other.slug}`);
   await axe(page);
 });
 
 test("reflow at 320 px: no horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const p of ["/", "/netselskaber", "/netselskab/hjerting-transformatorforening", "/metode"]) {
+  for (const p of ["/", "/netselskaber", `/netselskab/${longest.slug}`, "/metode"]) {
     await page.goto(p);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(320);
   }
