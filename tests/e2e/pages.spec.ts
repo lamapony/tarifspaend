@@ -16,7 +16,7 @@ test("company page: tariff periods, cross-check state, source lines", async ({ p
   await expect(page.getByTestId(verifiedNow(c.number) ? "verified" : "unverified")).toBeVisible();
   // Static page: the row is named as in force on the snapshot date, not "nu" (review 20.11).
   await expect(page.getByText(`Gælder pr. ${dateDa(asOf)}: ${periodDa(cur.validFrom, cur.validTo)}`)).toBeVisible();
-  await expect(page.getByText(`Nettariffen kl. 18–19 pr. ${dateDa(asOf)}`)).toHaveCount(isZero(c.number) ? 0 : 1);
+  await expect(page.locator('[data-figure="peak-now"]')).toHaveCount(isZero(c.number) ? 0 : 1);
   for (const s of await page.getByTestId("source").all()) await expect(s).toContainText("DatahubPricelist");
 });
 

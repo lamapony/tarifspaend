@@ -234,3 +234,24 @@ export function savingLabel(y: Pick<YearSaving, "days" | "firstDate" | "lastDate
   if (y.days === 1) return `på 1 dag med offentliggjort tarif, ${dateDa(y.firstDate)}`;
   return `på ${y.days} dage med offentliggjort tarif mellem ${dateDa(y.firstDate)} og ${dateDa(y.lastDate)}`;
 }
+
+export const SHORT_MONTHS_DA = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
+
+/**
+ * A row's season follows the month it starts in (docs/MODEL.md). When most of the row's months belong to the other
+ * season (Kimbrer: 1 September to 31 December, "sommer"), the season name contradicts the calendar, so the row is
+ * named by its months instead: "sep.–dec. 2026". Null when the season name fits.
+ */
+export function monthsLabel(row: { validFrom: string; validTo: string | null }, season: "vinter" | "sommer" = seasonOf(row.validFrom)): string | null {
+  const [y0, m0] = row.validFrom.split("-").map(Number);
+  if (!row.validTo) return null;
+  const last = new Date(`${row.validTo}T00:00:00Z`);
+  last.setUTCDate(last.getUTCDate() - 1);
+  const y1 = last.getUTCFullYear();
+  const m1 = last.getUTCMonth() + 1;
+  const months: number[] = [];
+  for (let y = y0, m = m0; y < y1 || (y === y1 && m <= m1); m === 12 ? ((m = 1), y++) : m++) months.push(m);
+  const fits = months.filter((m) => seasonOf(`2000-${String(m).padStart(2, "0")}-01`) === season).length;
+  if (fits * 2 >= months.length) return null;
+  return `${SHORT_MONTHS_DA[m0 - 1]}${y0 !== y1 ? ` ${y0}` : ""}–${SHORT_MONTHS_DA[m1 - 1]} ${y1}`;
+}

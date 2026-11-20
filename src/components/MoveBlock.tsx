@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { PRESETS } from "@/lib/constants";
-import { moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { dayProfile, moveSaving, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -14,7 +14,8 @@ const FROM = 18;
 const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
 
 /** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
-export function MoveBlock({ company, profile, seasonLabel, date }: { company: Company; profile: Components[]; seasonLabel: string; date: string }) {
+/** `tariffName`: how the shown row is named in running text ("vintertariffen", or "tariffen for sep.–dec. 2026"). */
+export function MoveBlock({ company, profile, tariffName, date }: { company: Company; profile: Components[]; tariffName: string; date: string }) {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
@@ -30,25 +31,32 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
   const flatGrid = profile.every((p) => p.grid !== null && p.grid === profile[0].grid);
   // The period saving uses each day's own tariff, so it is not "per run × runs" once another tariff takes over inside
   // the covered days: name the first such day (from the published rows, nothing assumed).
-  const nextChange =
+  const nextRow =
     year && year.days > 0
       ? (company.rows.find(
           (r) =>
             r.validFrom > date &&
             (year.lastDate === null || r.validFrom <= year.lastDate) &&
             hourlyPrices(r.prices).some((v, h) => v !== profile[h].grid),
-        )?.validFrom ?? null)
+        ) ?? null)
+      : null;
+  const nextChange = nextRow?.validFrom ?? null;
+  // The per-run saving under that next tariff, computed exactly as the period sum does (cost.ts yearlySaving), so the
+  // reader sees which way the period figure moves.
+  const nextMove =
+    nextRow && kwh !== null
+      ? moveSaving(dayProfile(nextRow, data.spot.zones[company.zone], data.energinet, date).map((p) => p.total), kwh, preset.hours, FROM)
       : null;
 
   return (
     <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
       <h2 id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</h2>
       <p className="mt-1 text-[14px] text-muted">
-        Samme forbrug startet kl. 18 og på den billigste starttid hos {company.name}, med {seasonLabel}tariffen ovenfor.
+        Hvad koster det samme forbrug, startet kl. 18 eller på døgnets billigste starttid? Regnet med {tariffName} hos {company.name} ovenfor.
       </p>
       <fieldset className="mt-4">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {PRESETS.map((p) => (
             <label
               key={p.id}
@@ -71,7 +79,7 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
           ))}
         </div>
       </fieldset>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[12rem_12rem]">
         <div>
           <label htmlFor="kwh" className="block text-[14px] font-semibold">kWh pr. gang</label>
           <input
@@ -99,68 +107,76 @@ export function MoveBlock({ company, profile, seasonLabel, date }: { company: Co
         </div>
       </div>
 
+      {/* The preset's assumptions sit under the inputs they describe, at reading size. */}
+      <p className="mt-2 text-[14px] text-muted" data-testid="move-assumptions">
+        {preset.kwhSource}{" "}
+        {preset.kwhUrl && (
+          <>
+            Kilde:{" "}
+            <a href={preset.kwhUrl} target="_blank" rel="noopener noreferrer">
+              {preset.kwhSourceName}
+            </a>
+            .{" "}
+          </>
+        )}
+        {preset.assumption}
+      </p>
+
       {move && kwh !== null ? (
-        <div className="mt-5" data-testid="move-result">
+        <div className="mt-6 border-t border-border pt-6" data-testid="move-result">
           <p className="text-[28px] font-semibold leading-tight">
             Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
           </p>
+          {/* The two costs explain the per-run figure: one line, breaking only between the two costs on a phone. */}
+          <p className="mt-2 text-[16px]" data-testid="move-costs">
+            <span className="whitespace-nowrap">
+              Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}
+            </span>{" "}
+            <span className="whitespace-nowrap">
+              Billigste start, kl. {hh(move.to)}–{end(move.to)}: {kr(move.toCost)}
+            </span>
+          </p>
+          {flatGrid && (
+            <p className="mt-2 text-[14px] text-muted" data-testid="flat-grid-note">
+              Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
+            </p>
+          )}
           {perWeek === null && (
-            <p id="perweek-error" className="mt-1 text-[16px] text-warn" role="status">
+            <p id="perweek-error" className="mt-3 text-[16px] text-warn" role="status">
               Skriv antal gange om ugen som {RANGE_HINT} for at se besparelsen over flere uger.
             </p>
           )}
           {year && year.days > 0 && (
             <>
-              <p className="mt-1 text-[20px] font-semibold leading-snug" data-testid="year">
-                ca. {wholeKr(year.total)} {savingLabel(year)}{" "}
-                <span className="whitespace-nowrap text-[16px] font-normal">ved {times} gange om ugen</span>
+              <p className="mt-4 text-[20px] font-semibold leading-snug" data-testid="year">
+                ca. {wholeKr(year.total)} {savingLabel(year)}
               </p>
-              {(nextChange || (year.contiguous && year.days < YEAR_DAYS && year.lastDate)) && (
-                <p className="text-[14px] text-muted" data-testid="year-note">
-                  {nextChange && (
-                    <>
-                      Regnet med hver dags egen tarif; fra {dateDa(nextChange)} gælder en anden, så beløbet er ikke bare prisen pr. gang ganget op.{" "}
-                    </>
-                  )}
-                  {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? `Tarifferne er offentliggjort til og med ${dateDa(year.lastDate)}.` : null}
-                </p>
-              )}
+              <p className="mt-1 max-w-[30rem] text-[14px] text-muted" data-testid="year-note">
+                {nextChange && (
+                  <>
+                    Fra {dateDa(nextChange)} gælder en anden tarif
+                    {nextMove ? (
+                      <>
+                        , hvor samme flytning sparer <span className="whitespace-nowrap" data-figure="next-saving">{kr(nextMove.saving)}</span> pr. gang
+                      </>
+                    ) : null}
+                    , så beløbet er ikke prisen pr. gang ganget op.{" "}
+                  </>
+                )}
+                Vi regner med {times} gange om ugen, fordelt jævnt over ugens dage, og den nettarif, der er offentliggjort for hver dag. Dage
+                uden offentliggjort tarif tæller ikke med
+                {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` (tarifferne er offentliggjort til og med ${dateDa(year.lastDate)})` : ""}.
+              </p>
             </>
           )}
-          <p className="mt-3 text-[16px]" data-testid="move-costs">
-            <span className="whitespace-nowrap">Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)};</span>{" "}
-            <span className="whitespace-nowrap">kl. {hh(move.to)}–{end(move.to)} (billigste start): {kr(move.toCost)}</span>
-          </p>
-          {flatGrid && (
-            <p className="mt-1 text-[14px] text-muted" data-testid="flat-grid-note">
-              Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
-            </p>
-          )}
-          <p className="mt-3 text-[12px] leading-relaxed text-muted">
-            {year && year.days > 0 && (
-              <>
-                Regnet dag for dag med den nettarif, der er offentliggjort for hver dag, og gangene fordelt jævnt over ugens dage; dage uden offentliggjort
-                tarif er ikke med.{" "}
-              </>
-            )}
-            {preset.kwhSource}{" "}
-            {preset.kwhUrl && (
-              <>
-                Kilde:{" "}
-                <a href={preset.kwhUrl} target="_blank" rel="noopener noreferrer">
-                  {preset.kwhSourceName}
-                </a>
-                .{" "}
-              </>
-            )}
-            {preset.assumption} Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er
-            ikke med.
-          </p>
         </div>
       ) : (
         <p id="kwh-error" className="mt-4 text-[16px] text-warn" role="status">Skriv antal kWh pr. gang som {RANGE_HINT}.</p>
       )}
-      <SourceLine kinds={["pricelist", "spot"]} />
+      <SourceLine
+        kinds={["pricelist", "spot"]}
+        note="Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er ikke med."
+      />
     </section>
   );
 }

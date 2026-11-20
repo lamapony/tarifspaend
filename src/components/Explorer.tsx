@@ -9,21 +9,21 @@ import { MoveBlock } from "@/components/MoveBlock";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { chargeDate, dayProfile, rowForSeason, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
 import type { Company } from "@/lib/types";
+import { NOTICE } from "@/lib/ui";
 
 type Season = "vinter" | "sommer";
 const STATUS_TEXT = { current: "gælder nu", upcoming: "kommende", expired: "udløbet" } as const;
-const SHORT_MONTHS = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];
 function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcoming" | "expired" }) {
   if (r.status === "current") return "nu";
   const [y, m] = r.row.validFrom.split("-").map(Number);
-  return r.status === "upcoming" ? `fra ${SHORT_MONTHS[m - 1]} ${y}` : `udløbet`;
+  return r.status === "upcoming" ? `fra ${SHORT_MONTHS_DA[m - 1]} ${y}` : `udløbet`;
 }
 
 function readHash(): { slug?: string; season?: Season } {
@@ -75,7 +75,7 @@ export function Explorer() {
 
   return (
     <div data-explorer>
-      <section aria-labelledby="pick" className="mt-6">
+      <section aria-labelledby="pick" className="mt-5">
         <h2 id="pick" className="sr-only">Vælg netselskab</h2>
         <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
         <noscript>
@@ -84,7 +84,7 @@ export function Explorer() {
             <a href="/netselskaber">se alle netselskaber</a>.
           </p>
         </noscript>
-        <details className="mt-3 text-[16px]">
+        <details className="mt-1 text-[16px]">
           <summary className="flex min-h-11 cursor-pointer items-center text-accent">Ved du ikke, hvilket netselskab du har?</summary>
           <div className="mt-1 space-y-3 rounded-[10px] border border-border bg-surface p-4">
             <p className="text-[14px] text-muted">
@@ -146,10 +146,10 @@ export function Explorer() {
 
       <section
         aria-labelledby="result"
-        className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6"
+        className="-mx-4 mt-4 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="flex flex-wrap items-baseline gap-x-2">
             <h2 id="result" className="text-[20px] font-semibold leading-tight">
               {company.name}
             </h2>
@@ -159,7 +159,11 @@ export function Explorer() {
           </div>
           {winter && summer && (
             <div role="radiogroup" aria-label="Sæson" className="flex rounded-full border border-border p-1">
-              {([["vinter", winter], ["sommer", summer]] as const).map(([s, r]) => (
+              {/* Ordered by date, so the row in force (or the nearer one) always comes first. */}
+              {([["vinter", winter], ["sommer", summer]] as const)
+                .slice()
+                .sort((a, b) => (a[1].row.validFrom < b[1].row.validFrom ? -1 : 1))
+                .map(([s, r]) => (
                 <button
                   key={s}
                   type="button"
@@ -168,7 +172,11 @@ export function Explorer() {
                   onClick={() => choose(company, s)}
                   className={`min-h-11 rounded-full px-3 text-[14px] ${shownSeason === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
                 >
-                  {s === "vinter" ? "Vinter" : "Sommer"} <span className="font-normal">({seasonTag(r)})</span>
+                  {(() => {
+                    const months = monthsLabel(r.row, s);
+                    return months ? months.charAt(0).toUpperCase() + months.slice(1) : s === "vinter" ? "Vinter" : "Sommer";
+                  })()}{" "}
+                  <span className="font-normal">({seasonTag(r)})</span>
                 </button>
               ))}
             </div>
@@ -178,33 +186,47 @@ export function Explorer() {
         <CompanyFlags company={company} row={shown?.row ?? null} date={date} compact />
 
         {!inForce && company.rows.length > 0 && (
-          <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="no-current" role="status">
+          <p className={`mt-3 ${NOTICE}`} data-testid="no-current" role="status">
             Prislisten hentet {dateDa(data.asOf)} har ingen C-tarif for {company.name}, der gælder {dateDa(date)}. Tjek selskabets eget prisblad.
           </p>
         )}
         {shown && profile ? (
           <>
             {shown.status !== "current" && (
-              <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="season-note">
+              <p className={`mt-3 ${NOTICE}`} data-testid="season-note">
                 {shown.status === "upcoming" ? "Kommende" : "Udløbet"} {shownSeason}tarif, gyldig fra {dateDa(shown.row.validFrom)}, med spotgennemsnittet fra{" "}
                 {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {shownSeason}pris.
               </p>
             )}
+            <h3 className="mt-5 text-[16px] font-semibold">
+              Pris pr. kWh, time for time
+            </h3>
             <AnswerFigures profile={profile} />
-            <TariffChart key={`${company.number}-${shown.row.validFrom}`} profile={profile} spot={spot} chargeDate={chargeDate(shown.row, date)} idPrefix="home" />
-            <p className="mt-4 text-[14px] text-muted" data-testid="validity">
-              Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
-              <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
-            </p>
-            <CheckLine company={company} row={shown.row} />
-            {inForce && isStale(data.asOf, today) && (
-              <p className="mt-1 text-[14px] text-muted" data-testid="data-age">
-                Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
-              </p>
-            )}
+            <TariffChart
+              key={`${company.number}-${shown.row.validFrom}`}
+              profile={profile}
+              spot={spot}
+              chargeDate={chargeDate(shown.row, date)}
+              idPrefix="home"
+              zone={company.zone}
+              notes={
+                <>
+                  <p data-testid="validity">
+                    <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
+                    <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
+                  </p>
+                  <CheckLine company={company} row={shown.row} />
+                  {inForce && isStale(data.asOf, today) && (
+                    <p data-testid="data-age">
+                      Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
+                    </p>
+                  )}
+                </>
+              }
+            />
             <SourceLine
               kinds={["pricelist", "spot"]}
-              note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}
+              note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets eget tillæg og abonnementer er ikke med.`}
             />
           </>
         ) : (
@@ -216,7 +238,10 @@ export function Explorer() {
         <MoveBlock
           company={company}
           profile={profile}
-          seasonLabel={shownSeason}
+          tariffName={(() => {
+            const months = monthsLabel(shown.row, shownSeason);
+            return months ? `tariffen for ${months}` : `${shownSeason}tariffen`;
+          })()}
           date={date}
         />
       )}

@@ -76,3 +76,13 @@ højlast), petrol `#005f73` with the peak in nettarif `#eb6834`. Source files in
 - Paragraphs: max 62ch (about 78 characters of Plex), `text-wrap: pretty`; headings `text-wrap: balance`.
 - Readout and period tables max 32rem on wide screens, so labels and figures stay close.
 - Source label: semibold "Kilde:", rest regular muted 12 px.
+
+## Result panel and notes (redesign round 2)
+- Order inside the panel: company name (zone as a muted suffix) → season toggle → one notice → title "Pris pr. kWh,
+  time for time" (16 semibold; unit as the 12 px y-axis caption) → two figures (28) → chart → readout + table toggle | notes → Kilde.
+- From 640 px the readout and the note list are two equal columns (gap 32); the notes start level with the legend
+  header. Below 640 px: readout, table toggle, notes.
+- Notes: 14 px muted, 8 px apart, each led by a semibold label ("Spot:", "Tarif:", "Krydstjek:", "Elafgift:").
+- Kilde: 24 px above its hairline.
+- Notice (`src/lib/ui.ts`): 3 px warn rule, 12 px inset, 14 px ink text.
+- Company head: one 16 px paragraph (rank semibold, then the nettarif sentence), zone/date line 14 muted.

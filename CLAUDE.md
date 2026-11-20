@@ -23,7 +23,8 @@ No third-party requests, no cookies, no analytics.
 - Critic round 1 (2026-11-18): no cards inside cards; result panels go full-bleed below 640 px; the answer (two
   figures) comes right after the company name; validity text goes below the chart.
 - Moms is a neutral grey in the chart; nettarif orange is the only warm colour, so the subject stands out.
-- In "flyt forbruget" the per-run saving is the one big figure; the period saving is second; the two costs are one line.
+- In "flyt forbruget" the per-run saving is the one big figure; the period saving is second; the two costs are one line
+  (on a phone it may break between the two costs, never inside one).
 - Never say "om året" unless all 52 weeks (364 days) have a published tariff; otherwise "over de næste N uger", or
   "over de næste N dage" when the covered days are not whole weeks (the saving is prorated per day, never a full week
   for a few-day slice). "De næste" only when the covered days run unbroken from today; with a publication gap say
@@ -39,7 +40,7 @@ No third-party requests, no cookies, no analytics.
 - Company page titles name no season ("<navn>: nettarif time for time").
 - Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):
   - The answer figures say "Hele prisen kl. 18–19, inkl. moms"; nettarif-only figures always say "ekskl. moms".
-  - Company page: name, rank sentence, zone, then the chart block opens with the two figures. Netselskab nr. and GLN
+  - Company page: name, rank line, nettarif figure, zone, then the chart block opens with its title and the two figures. Netselskab nr. and GLN
     live in the source line; code, period and spot window in the validity line below the chart.
   - The cross-check status (CheckLine) sits with the validity text below the chart, as a muted line in both states;
     the warm block is kept for the one notice above the figures. The recorded check result sits under its period.
@@ -49,3 +50,18 @@ No third-party requests, no cookies, no analytics.
   - Every source line starts with a semibold "Kilde:". Every page builds its own OG card (`src/lib/seo.ts`).
   - Running text has a 62ch measure and text-wrap pretty; headings balance.
   - A flat shown nettarif gets a muted note in "flyt forbruget": the per-run saving then comes from spot only.
+- Redesign round 2 (2026-11-21, core flow):
+  - One title per chart block, above the two figures: "Pris pr. kWh, time for time"; the unit is the y-axis caption. The figure labels are the binding "Hele prisen kl. 18–19, inkl. moms".
+  - Under the chart: the readout, the table toggle right under its total, then one note list (Spot, Tarif, Krydstjek,
+    Elafgift), each line led by its semibold label, 14 px muted; beside the readout from 640 px. Then Kilde.
+  - One notice style everywhere (`NOTICE` in `src/lib/ui.ts`): a thin warm rule and ink text, never a filled block
+    (the warm fill means the 17–21 band) and never warm text.
+  - The season toggle is ordered by date. A row whose months mostly belong to the other season (1 Sep–31 Dec) is named
+    by its months ("Sep.–dec. 2026 (nu)", "tariffen for sep.–dec. 2026"), and its period heading drops the season.
+  - Flyt forbruget: preset assumptions sit under the inputs at 14 px; the period saving has one 14 px note, tariff change
+    first, with the per-run saving under the next tariff; the price caveats go in the source line.
+  - Company page head at body size: "Nr. N af M" semibold, "rangerede netselskaber kl. 18–19, den K. dyreste/billigste
+    (nr. 1 er billigst)", then the nettarif sentence; no third figure tier above the chart's two figures (paired critic:
+    a 20 px rank line plus a separate nettarif figure made the head outweigh the name). "Se ranglisten" sits in the zone
+    line. The calculator link is an outlined button, the panel's last row.
+  - A published 0 nettarif keeps a thin orange baseline under its bars, so the subject never vanishes from the chart.

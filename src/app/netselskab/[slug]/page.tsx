@@ -19,6 +19,13 @@ export function generateStaticParams() {
   return data.companies.map((c) => ({ slug: c.slug }));
 }
 
+/** The rank in the words people use: "den 3. dyreste" in the dearer half, "den 4. billigste" in the cheaper half. */
+function rankWords(rank: number, of: number) {
+  if (rank === 1) return "den billigste";
+  if (rank === of) return "den dyreste";
+  return rank > of / 2 ? `den ${of - rank + 1}. dyreste` : `den ${rank}. billigste`;
+}
+
 /** The page title names no season: which season's row is in force depends on the date and the company. */
 const companyTitle = (name: string) => `${name}: nettarif time for time | Tarifspænd`;
 /** ", vinter- og sommertarif" only when the published periods really include both seasons. */
@@ -61,41 +68,63 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <Link href="/netselskaber">Alle netselskaber</Link>
       </p>
       <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
-      <p className="mt-2 text-[16px]">
-        {me?.status === "ranked" ? (
-          <>
-            Nettariffen kl. 18–19 pr. {dateDa(data.asOf)} er <span data-figure="peak-now">{published(me.peak)}</span> kr./kWh ekskl. moms:{" "}
-            <Link href="/netselskaber" className="whitespace-nowrap">
-              nr. <span data-figure="rank">{me.rank}</span> af {ranked}
-            </Link>{" "}
-            rangerede netselskaber (nr. 1 er lavest).
-          </>
-        ) : me?.status === "zero" ? (
-          "Selskabet er ikke med i ranglisten; noten nedenfor siger hvorfor."
-        ) : (
-          `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`
-        )}
-      </p>
-      <p className="mt-1 text-[14px] text-muted">
-        Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}.
+      {me?.status === "ranked" ? (
+        // Body size: the rank and the nettarif it ranks by are two plain sentences, so the chart's two full-price figures
+        // stay the first figures on the page (paired critic, round 2).
+        <p className="mt-3 text-[16px]">
+          <span className="font-semibold">
+            Nr. <span data-figure="rank">{me.rank}</span> af {ranked}
+          </span>{" "}
+          rangerede netselskaber kl. 18–19, {rankWords(me.rank, ranked)} (nr. 1 er billigst). Nettariffen kl. 18–19 er{" "}
+          <span data-figure="peak-now" className="whitespace-nowrap">
+            {published(me.peak)} kr./kWh
+          </span>{" "}
+          ekskl. moms.
+        </p>
+      ) : (
+        <p className="mt-3 text-[16px]">
+          {me?.status === "zero"
+            ? "Ikke med i ranglisten; noten nedenfor siger hvorfor."
+            : `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`}
+        </p>
+      )}
+      <p className="mt-2 text-[14px] text-muted">
+        Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}. <Link href="/netselskaber">Se ranglisten</Link>
       </p>
       <CompanyFlags company={c} />
 
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-          <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
+          <h2 id="nu" className="text-[20px] font-semibold">
+            Pris pr. kWh, time for time
+          </h2>
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <AnswerFigures profile={profile} />
-          <TariffChart profile={profile} spot={data.spot.zones[c.zone]} chargeDate={chargeDate(cur, data.asOf)} idPrefix="company" />
-          <p className="mt-4 text-[14px] text-muted" data-testid="validity">
-            Nettarif «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}, pr. {dateDa(data.asOf)}. Spotprisen er gennemsnittet{" "}
-            {dateDa(data.spot.from)} til {dateDa(data.spot.to)}.
-          </p>
-          <CheckLine company={c} row={cur} />
-          <p className="mt-4 text-[16px]">
-            <Link href={`/#selskab=${c.slug}`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
-          </p>
-          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
+          <TariffChart
+            profile={profile}
+            spot={data.spot.zones[c.zone]}
+            chargeDate={chargeDate(cur, data.asOf)}
+            idPrefix="company"
+            zone={c.zone}
+            notes={
+              <>
+                <p data-testid="validity">
+                  <span className="font-semibold">Tarif:</span> «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}.
+                </p>
+                <CheckLine company={c} row={cur} />
+              </>
+            }
+          />
+          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets tillæg og abonnementer er ikke med.`} />
+          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-[16px]">Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?</p>
+            <Link
+              href={`/#selskab=${c.slug}`}
+              className="inline-flex min-h-11 items-center rounded-full border border-accent px-5 text-[16px] font-semibold text-accent no-underline hover:bg-accent-soft"
+            >
+              Beregn besparelsen
+            </Link>
+          </div>
         </section>
       ) : (
         <>
@@ -104,7 +133,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </>
       )}
 
-      <section aria-labelledby="perioder" className="mt-8">
+      <section aria-labelledby="perioder" className="mt-10">
         <h2 id="perioder" className="text-[20px] font-semibold">Nettarif C som offentliggjort</h2>
         <p className="mt-1 text-[14px] text-muted">
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.

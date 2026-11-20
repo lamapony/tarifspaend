@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -249,5 +249,20 @@ describe("chargeDate (which EA-001 row the elafgift note names)", () => {
     const ea = currentRow(data.energinet.elafgift, data.asOf);
     expect(ea).not.toBeNull();
     expect(chargesOn(data.energinet, data.asOf).elafgift).toBe(hourlyPrices(ea!.prices)[0]);
+  });
+});
+
+describe("monthsLabel: name a row by its months when its season name contradicts them", () => {
+  it("a row from 1 September to 31 December is mostly winter: named by months", () => {
+    expect(monthsLabel({ validFrom: "2026-09-01", validTo: "2027-01-01" })).toBe("sep.–dec. 2026");
+  });
+  it("crossing a year names both years", () => {
+    expect(monthsLabel({ validFrom: "2026-09-01", validTo: "2027-02-01" })).toBe("sep. 2026–jan. 2027");
+  });
+  it("a season row that fits, a short slice and an open row keep the season name", () => {
+    expect(monthsLabel({ validFrom: "2026-10-01", validTo: "2027-01-01" })).toBeNull();
+    expect(monthsLabel({ validFrom: "2026-04-01", validTo: "2026-10-01" })).toBeNull();
+    expect(monthsLabel({ validFrom: "2026-11-16", validTo: "2026-11-21" })).toBeNull();
+    expect(monthsLabel({ validFrom: "2026-09-01", validTo: null })).toBeNull();
   });
 });
