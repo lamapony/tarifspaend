@@ -16,6 +16,7 @@ import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
 import type { Company } from "@/lib/types";
+import { NOTICE } from "@/lib/ui";
 
 type Season = "vinter" | "sommer";
 const STATUS_TEXT = { current: "gælder nu", upcoming: "kommende", expired: "udløbet" } as const;
@@ -75,7 +76,7 @@ export function Explorer() {
 
   return (
     <div data-explorer>
-      <section aria-labelledby="pick" className="mt-6">
+      <section aria-labelledby="pick" className="mt-5">
         <h2 id="pick" className="sr-only">Vælg netselskab</h2>
         <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
         <noscript>
@@ -146,7 +147,7 @@ export function Explorer() {
 
       <section
         aria-labelledby="result"
-        className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6"
+        className="-mx-4 mt-4 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -178,30 +179,40 @@ export function Explorer() {
         <CompanyFlags company={company} row={shown?.row ?? null} date={date} compact />
 
         {!inForce && company.rows.length > 0 && (
-          <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="no-current" role="status">
+          <p className={`mt-3 ${NOTICE}`} data-testid="no-current" role="status">
             Prislisten hentet {dateDa(data.asOf)} har ingen C-tarif for {company.name}, der gælder {dateDa(date)}. Tjek selskabets eget prisblad.
           </p>
         )}
         {shown && profile ? (
           <>
             {shown.status !== "current" && (
-              <p className="mt-3 rounded-md bg-warn-bg px-2 py-1 text-[14px] text-warn" data-testid="season-note">
+              <p className={`mt-3 ${NOTICE}`} data-testid="season-note">
                 {shown.status === "upcoming" ? "Kommende" : "Udløbet"} {shownSeason}tarif, gyldig fra {dateDa(shown.row.validFrom)}, med spotgennemsnittet fra{" "}
                 {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {shownSeason}pris.
               </p>
             )}
             <AnswerFigures profile={profile} />
-            <TariffChart key={`${company.number}-${shown.row.validFrom}`} profile={profile} spot={spot} chargeDate={chargeDate(shown.row, date)} idPrefix="home" />
-            <p className="mt-4 text-[14px] text-muted" data-testid="validity">
-              Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
-              <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
-            </p>
-            <CheckLine company={company} row={shown.row} />
-            {inForce && isStale(data.asOf, today) && (
-              <p className="mt-1 text-[14px] text-muted" data-testid="data-age">
-                Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
-              </p>
-            )}
+            <TariffChart
+              key={`${company.number}-${shown.row.validFrom}`}
+              profile={profile}
+              spot={spot}
+              chargeDate={chargeDate(shown.row, date)}
+              idPrefix="home"
+              notes={
+                <>
+                  <p data-testid="validity">
+                    Nettarif «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.{" "}
+                    <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
+                  </p>
+                  <CheckLine company={company} row={shown.row} />
+                  {inForce && isStale(data.asOf, today) && (
+                    <p data-testid="data-age">
+                      Prislisten er {daysBetween(data.asOf, today as string)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
+                    </p>
+                  )}
+                </>
+              }
+            />
             <SourceLine
               kinds={["pricelist", "spot"]}
               note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${company.zone}, ikke dagens pris. Elselskabets eget tillæg og abonnementer er ikke med.`}

@@ -3,6 +3,7 @@
 import { data } from "@/lib/data";
 import { dateDa, lastDayDa } from "@/lib/format";
 import { daysBetween, isStale } from "@/lib/today";
+import { NOTICE } from "@/lib/ui";
 import { useToday } from "@/lib/useToday";
 
 /**
@@ -15,9 +16,7 @@ import { useToday } from "@/lib/useToday";
 export function SnapshotNotice({ validTo, nextFrom, expiries }: { validTo?: string | null; nextFrom?: string | null; expiries?: (string | null)[] }) {
   const { today } = useToday(data.asOf);
   if (today === null || today <= data.asOf) return null;
-  // A thin warn rule, not a filled block (the warm fill means the 17–21 band) and ink text (warm text would sit next to
-  // the nettarif orange).
-  const cls = "mt-3 border-l-[3px] border-warn pl-3 text-[14px] text-foreground";
+  const cls = `mt-3 ${NOTICE}`;
   if (validTo && today >= validTo) {
     return (
       <p className={cls} data-testid="row-ended" role="status">

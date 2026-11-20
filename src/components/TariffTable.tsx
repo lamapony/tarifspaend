@@ -22,7 +22,12 @@ export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow;
   return (
     <div className="max-w-[32rem] border-t border-border pt-3" data-period={row.validFrom} data-code={row.code}>
       <h3 className="text-[16px] font-semibold">
-        {label}: {periodDa(row.validFrom, row.validTo)}{" "}
+        {/* Status first as a quiet line, so the date range reads as the heading and wraps less. */}
+        <span className="block text-[14px] font-normal text-muted">
+          {label}
+          <span className="sr-only">: </span>
+        </span>
+        {periodDa(row.validFrom, row.validTo)}{" "}
         <span className="font-normal text-muted">({seasonOf(row.validFrom)})</span>
       </h3>
       <p className="mt-1 text-[12px] text-muted">

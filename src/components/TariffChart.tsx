@@ -34,6 +34,7 @@ export function TariffChart({
   chargeDate,
   idPrefix,
   initialHour = 18,
+  notes,
 }: {
   profile: Components[];
   spot: HourStat[];
@@ -41,6 +42,8 @@ export function TariffChart({
   chargeDate: string;
   idPrefix: string;
   initialHour?: number;
+  /** Validity and cross-check lines from the page: shown in the same note group as the hour's spot and elafgift notes. */
+  notes?: React.ReactNode;
 }) {
   const [hour, setHour] = useState(initialHour);
   const totals = profile.map((p) => p.total);
@@ -62,13 +65,15 @@ export function TariffChart({
 
   return (
     <div>
-      <div className="relative mt-12 pl-9" aria-hidden="true">
-        <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
+      <p className="mt-6 text-[14px] font-semibold" aria-hidden="true">
+        Hele prisen time for time <span className="font-normal text-muted">kr./kWh inkl. moms</span>
+      </p>
+      <div className="relative mt-8 pl-9" aria-hidden="true">
         <div className="relative h-56 sm:h-64">
           {/* spidslast band 17–21 */}
           <div className="absolute inset-y-0 rounded-sm bg-peak" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
-          <div className="absolute -top-5 text-[12px] text-muted" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%`, textAlign: "center" }}>
-            17–21
+          <div className="absolute -top-5 whitespace-nowrap text-[12px] text-muted" style={{ left: `${(19 / 24) * 100}%`, transform: "translateX(-50%)" }}>
+            17–21 spidslast
           </div>
           {ticks.map((t) => (
             <div key={t} className="absolute left-0 right-0 border-t border-border" style={{ bottom: `${zeroPct + pct(t)}%` }}>
@@ -102,7 +107,7 @@ export function TariffChart({
           </div>
         </div>
         <div className="mt-1 text-[12px] text-muted">
-<div className="relative h-4 w-full">
+          <div className="relative h-4 w-full">
             {[0, 6, 12, 17, 21].map((h) => (
               <span key={h} className="absolute -translate-x-0" style={{ left: `${(h / 24) * 100}%` }}>
                 {hh(h)}
@@ -112,7 +117,10 @@ export function TariffChart({
         </div>
       </div>
 
-      <div className="mt-6 max-w-[32rem] border-t border-border pt-4" aria-live="polite">
+      {/* Readout and notes side by side from 640 px (one width each, no empty third); on phones the table toggle comes
+          right after the readout's total, then the notes. */}
+      <div className="mt-6 grid gap-x-8 border-t border-border pt-4 sm:grid-cols-2">
+      <div className="sm:col-start-1 sm:row-start-1" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -170,19 +178,14 @@ export function TariffChart({
           </li>
         </ul>
         {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
-          <p className="mt-2 text-[12px] text-muted">
+          <p className="mt-3 text-[14px] text-muted">
             Spotprisen er et gennemsnit over {spot[hour].days} dage for denne time; laveste dag {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste{" "}
             {fixed((spot[hour].max as number) / 1000, 3)} kr. (ekskl. moms). Det er ikke dagens pris.
           </p>
         )}
-        {ea && eaValue !== null && (
-          <p className="mt-1 text-[12px] text-muted" data-testid="elafgift-note">
-            Elafgiften er <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms, {periodDa(ea.validFrom, ea.validTo)}.
-          </p>
-        )}
       </div>
 
-      <details className="group mt-2">
+      <details className="group mt-2 sm:col-span-2 sm:row-start-2">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>Se alle 24 timer som tabel</summary>
         <div className="pb-3">
           <table className="w-full text-right text-[12px] sm:text-[14px]" id={`${idPrefix}-table`}>
@@ -223,6 +226,16 @@ export function TariffChart({
           </p>
         </div>
       </details>
+
+      <div className="mt-3 space-y-2 text-[14px] text-muted sm:col-start-2 sm:row-start-1 sm:mt-0" data-testid="chart-notes">
+        {notes}
+        {ea && eaValue !== null && (
+          <p data-testid="elafgift-note">
+            Elafgiften er <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms, {periodDa(ea.validFrom, ea.validTo)}.
+          </p>
+        )}
+      </div>
+      </div>
     </div>
   );
 }
