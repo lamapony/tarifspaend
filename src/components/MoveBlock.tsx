@@ -151,7 +151,7 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
               <p className="mt-4 text-[20px] font-semibold leading-snug" data-testid="year">
                 ca. {wholeKr(year.total)} {savingLabel(year)}
               </p>
-              <p className="mt-1 max-w-[34rem] text-[14px] text-muted" data-testid="year-note">
+              <p className="mt-1 max-w-[30rem] text-[14px] text-muted" data-testid="year-note">
                 {nextChange && (
                   <>
                     Fra {dateDa(nextChange)} gælder en anden tarif
