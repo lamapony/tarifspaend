@@ -28,8 +28,16 @@ test("every page has a unique Danish title, description and canonical", async ({
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{60,}/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${p === "/" ? "/?$" : p}$`));
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og\.png$/);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+    // A shared link shows this page's own card, not the home page's (Next replaces the layout's openGraph per page).
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", new RegExp(`${p === "/" ? "/?$" : p}$`));
+    const og = await page.locator('meta[property="og:title"]').getAttribute("content");
+    expect(seen.has(`og:${og}`), `og:title ${og}`).toBe(false);
+    seen.add(`og:${og}`);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", (await page.locator('meta[name="description"]').getAttribute("content"))!);
   }
+  await page.goto("/findes-ikke");
+  expect(await page.title()).toBe("Siden findes ikke | Tarifspænd");
   // The title names no season: which season's row is in force depends on the company and the date (review 20.11).
   await page.goto(`/netselskab/${defaultCompany.slug}`);
   expect(await page.title()).toBe(`${defaultCompany.name}: nettarif time for time | Tarifspænd`);

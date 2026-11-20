@@ -6,12 +6,13 @@ import { chargesOn, isChecked } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, published } from "@/lib/format";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Metode: sådan regner Tarifspænd prisen pr. kWh | Tarifspænd",
   description: "Formel, kilder og datagrundlag: nettarif fra Energinets DataHub-prisliste, spotpris fra DayAheadPrices, Energinets tariffer, elafgift og 25 % moms.",
-  alternates: { canonical: "/metode" },
-};
+  path: "/metode",
+});
 
 const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
   <h2 id={id} className="mt-10 text-[20px] font-semibold">
@@ -32,7 +33,7 @@ export default function Metode() {
           forbrug nedenfor.
         </p>
         <p className="rounded-[10px] border border-border bg-surface p-4 font-semibold" data-testid="formula">
-          Pris pr. kWh = (spotpris + nettarif + Energinets nettarif + systemtarif + elafgift) × 1,25
+          Pris pr. kWh = (spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift) × 1,25
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -71,8 +72,8 @@ export default function Metode() {
       <H2 id="valg">Hvilken tarif er husholdningens?</H2>
       <div className="mt-3 max-w-[40rem] space-y-3 text-[16px] leading-relaxed">
         <p>
-          Hvert netselskab har mange takster i prislisten. Vi har gennemgået teksterne (Note og Description) og valgt husholdningstariffen, typisk «Nettarif C». Listen
-          over koder ligger i projektets data/manual/c-tariff-codes.json. Ved hver opdatering melder scriptet nye koder, der ligner en C-tarif.
+          Hvert netselskab har mange takster i prislisten. Vi har gennemgået teksterne (Note og Description) og valgt husholdningstariffen, typisk «Nettarif C». Koden
+          står ved hver tabel på selskabets side. Ved hver opdatering melder scriptet nye koder, der ligner en C-tarif.
         </p>
         <p>
           En tarif gælder fra «gyldig fra» og til, men ikke med, «gyldig til». Dækker flere rækker samme dag, gælder den nyeste. Tariffer kan være startet i et tidligere år.
@@ -102,7 +103,7 @@ export default function Metode() {
             {Array.isArray(c.value) ? <>: {c.value.map((b) => `${b.name} ${b.hours}`).join(", ")}</> : null}
             {typeof c.value === "string" ? <>: {c.value}</> : null}
             <br />
-            {c.source}.{" "}
+            {/[.»]$/.test(c.source) ? c.source : `${c.source}.`}{" "}
             <a href={c.url} target="_blank" rel="noopener noreferrer">
               Kilde
             </a>
@@ -125,11 +126,11 @@ export default function Metode() {
       </ul>
 
       <H2 id="kilder">Datakilder</H2>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-left text-[14px]" data-testid="manifest">
+      <div className="mt-3">
+        <table className="manifest w-full text-left text-[14px]" data-testid="manifest">
           <caption className="sr-only">Datakilder med periode, hentetidspunkt og antal rækker</caption>
           <thead>
-            <tr className="border-b border-border text-muted">
+            <tr className="border-b border-border text-muted max-sm:sr-only">
               <th scope="col" className="py-1 font-normal">Datasæt</th>
               <th scope="col" className="font-normal">Udgiver</th>
               <th scope="col" className="font-normal">Periode</th>
@@ -151,10 +152,10 @@ export default function Metode() {
                     </a>
                   </span>
                 </td>
-                <td className="pr-2">{m.publisher}</td>
-                <td className="pr-2">{m.period}</td>
-                <td className="pr-2">{dateDa(m.fetchedAt)}</td>
-                <td className="text-right">
+                <td className="pr-2" data-label="Udgiver">{m.publisher}</td>
+                <td className="pr-2" data-label="Periode">{m.period}</td>
+                <td className="pr-2" data-label="Hentet">{dateDa(m.fetchedAt)}</td>
+                <td className="text-right" data-label="Rækker">
                   {m.rows.toLocaleString("da-DK")}
                   <span className="block text-[12px] text-muted">{m.kept.toLocaleString("da-DK")} brugt</span>
                 </td>

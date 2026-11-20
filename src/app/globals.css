@@ -72,3 +72,13 @@ body { font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
 /* Set by the inline script on the home page while a shared #selskab= link has not been applied yet (no flash of the
    default company). */
 html[data-hash-pending] [data-explorer] { visibility: hidden; }
+/* /metode data sources: below 640 px each row is a stacked block with labelled cells (one DOM, no sideways scroll). */
+@media (max-width: 639.98px) {
+  table.manifest, table.manifest tbody, table.manifest tr, table.manifest td { display: block; }
+  table.manifest tr { padding: 12px 0; }
+  table.manifest td { padding: 2px 0; text-align: left; }
+  table.manifest td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+  table.manifest td[data-label] > span.block { display: inline; }
+  table.manifest td[data-label] > span.block::before { content: ", "; }
+  table.manifest td:first-child > a { font-weight: 600; }
+}
