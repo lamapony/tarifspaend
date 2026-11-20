@@ -4,7 +4,7 @@
 // preferred while it still meets it). Fixed November 2026 cases live in the unit tests as pinned fixtures.
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { checkedRow, currentRow, dedupeByPeriod, displayRows, hourlyPrices } from "../../src/lib/tariff-core.mjs";
+import { checkedPeriod, checkedRow, currentRow, dedupeByPeriod, displayRows, hourlyPrices } from "../../src/lib/tariff-core.mjs";
 import { rowForSeason } from "../../src/lib/cost";
 import { dateDa } from "../../src/lib/format";
 import type { Company } from "../../src/lib/types";
@@ -21,7 +21,7 @@ const crosscheck = load("manual/crosscheck.json") as Record<string, Parameters<t
 export const rowsOf = (number: string): Row[] => dedupeByPeriod(tariffs[number].rows, tariffs[number].codes);
 export const current = (number: string): Row | null => currentRow(rowsOf(number), asOf);
 /** The period a price-sheet check still certifies, or null. */
-export const checked = (number: string): Row | null => checkedRow(crosscheck[number], rowsOf(number));
+export const checked = (number: string): Row | null => checkedPeriod(crosscheck[number], tariffs[number].rows, tariffs[number].codes);
 export const isZero = (number: string) => {
   const r = current(number);
   return !!r && hourlyPrices(r.prices).every((v) => v === 0);

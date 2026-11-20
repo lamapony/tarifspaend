@@ -3,7 +3,7 @@
 // Fails (exit 1) on anything that would put a wrong or invented number on screen.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { checkedRow, currentRow, hourlyPrices } from "../src/lib/tariff-core.mjs";
+import { checkedPeriod, checkedRow, currentRow, dedupeByPeriod, hourlyPrices, samePeriod } from "../src/lib/tariff-core.mjs";
 
 const load = async (f) => JSON.parse(await readFile(new URL(`../data/${f}`, import.meta.url), "utf8"));
 const manifest = await load("manifest.json");
@@ -29,16 +29,25 @@ assert.ok(!companies.some((c) => /sanity/i.test(c.name) || c.number === "920"), 
 
 for (const c of companies) {
   assert.ok(/^\d{3}$/.test(c.number), `${c.name}: grid company number`);
-  assert.ok(c.gln && /^\d{13}$/.test(c.gln), `${c.name}: GLN`);
+  // A company whose price list could not be matched by name has no GLN; it must carry an issue (shown on the site as
+  // "Ingen prisliste fundet") instead of failing the whole data check.
+  if (c.gln === null) assert.ok(c.issues.length > 0, `${c.name}: no GLN and not flagged`);
+  else assert.ok(/^\d{13}$/.test(c.gln), `${c.name}: GLN`);
   assert.ok(["DK1", "DK2"].includes(c.zone), `${c.name}: zone DK1/DK2`);
   const t = tariffs[c.number];
   assert.ok(t, `${c.name}: tariff entry`);
   const cc = crosscheck[c.number];
-  const checked = checkedRow(cc, t.rows);
+  // The same rows and the same function as scripts/build-client-data.mjs, so this check and the site cannot disagree.
+  const shown = dedupeByPeriod(t.rows, t.codes);
+  const checked = checkedPeriod(cc, t.rows, t.codes);
   assert.equal(c.verified, Boolean(checked), `${c.name}: verified flag matches the checked period in data/manual/crosscheck.json (re-run npm run data)`);
   if (c.verified) assert.ok(c.crosscheck?.url, `${c.name}: verified needs a price-sheet URL`);
-  if (cc?.verified && !checked) flagged.push(`${c.name}: the price-sheet check of ${cc.period?.validFrom ?? "?"} no longer matches DataHub (shown as not cross-checked; re-check and update data/manual/crosscheck.json)`);
-  else if (checked && checked !== currentRow(t.rows, asOf)) flagged.push(`${c.name}: the checked period ${checked.validFrom} is no longer current (current period shown as not cross-checked)`);
+  const shadow = cc?.verified && !checked ? checkedRow(cc, t.rows) : null;
+  if (shadow) {
+    const kept = shown.find((r) => r.validFrom === shadow.validFrom && r.validTo === shadow.validTo);
+    flagged.push(`${c.name}: the price-sheet check names code ${shadow.code}, but the site shows the same period under ${kept?.code ?? "?"} (first whitelisted code); record the check against ${kept?.code ?? "that code"}`);
+  } else if (cc?.verified && !checked) flagged.push(`${c.name}: the price-sheet check of ${cc.period?.validFrom ?? "?"} no longer matches DataHub (shown as not cross-checked; re-check and update data/manual/crosscheck.json)`);
+  else if (checked && !samePeriod(checked, currentRow(shown, asOf))) flagged.push(`${c.name}: the checked period ${checked.validFrom} is no longer current (current period shown as not cross-checked)`);
   for (const r of [...t.rows, ...t.extras]) {
     assert.equal(r.prices.length, 24, `${c.name} ${r.code} ${r.validFrom}: 24 price slots`);
     assert.ok(r.validFrom && (r.validTo === null || r.validTo > r.validFrom), `${c.name} ${r.code}: validity`);

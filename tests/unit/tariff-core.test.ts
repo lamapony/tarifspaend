@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkedRow, conflictingDates, currentRow, dedupeByPeriod, displayRows, hourlyPrices, isFlat, seasonOf } from "@/lib/tariff-core.mjs";
+import { checkedPeriod, checkedRow, conflictingDates, currentRow, dedupeByPeriod, displayRows, hourlyPrices, isFlat, samePeriod, seasonOf } from "@/lib/tariff-core.mjs";
 
 const flat = (p: number) => [p, ...Array(23).fill(null)];
 const shaped = (night: number, day: number, peak: number) =>
@@ -94,5 +94,36 @@ describe("checkedRow (a price-sheet check is bound to one period and its 24 pric
   });
   it("never certifies a later row, even once it is in force", () => {
     expect(checkedRow(cc, [next])).toBeNull();
+  });
+});
+
+describe("checkedPeriod (one rule for the fetch, the data check, the client build and the tests)", () => {
+  // One period published under two whitelisted codes with identical prices; the site keeps the first code.
+  const prices = shaped(0.106175, 0.318524, 0.955573);
+  const first = row("C_A", "2026-10-01", "2027-01-01", prices);
+  const second = row("C_B", "2026-10-01", "2027-01-01", prices);
+  const codes = ["C_A", "C_B"];
+  const ccOn = (code: string) => ({ verified: true, period: { code, validFrom: "2026-10-01", validTo: "2027-01-01" }, hours: hourlyPrices(prices) });
+
+  it("certifies the period when the check names the code the site shows", () => {
+    expect(checkedPeriod(ccOn("C_A"), [second, first], codes)).toBe(first);
+  });
+  it("does not certify a period recorded against a code the site does not show, wherever it is called", () => {
+    // checkedRow on the raw rows would say yes; the de-duplicated rows the site shows say no. checkedPeriod is the one answer.
+    expect(checkedRow(ccOn("C_B"), [first, second])).toBe(second);
+    expect(checkedPeriod(ccOn("C_B"), [first, second], codes)).toBeNull();
+    expect(checkedPeriod(ccOn("C_B"), [second, first], codes)).toBeNull();
+  });
+});
+
+describe("samePeriod (compare rows by value, not by object identity)", () => {
+  const a = row("C_A", "2026-10-01", "2027-01-01", flat(0.3));
+  it("is true for equal code and validity, even for different objects", () => {
+    expect(samePeriod(a, { ...a, prices: [...a.prices] })).toBe(true);
+  });
+  it("is false for another code, other dates or a missing row", () => {
+    expect(samePeriod(a, { ...a, code: "C_B" })).toBe(false);
+    expect(samePeriod(a, { ...a, validTo: null })).toBe(false);
+    expect(samePeriod(a, null)).toBe(false);
   });
 });
