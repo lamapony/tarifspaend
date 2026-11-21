@@ -29,6 +29,7 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 | Control | Details | States |
 |---|---|---|
 | "Dit netselskab" combobox (`CompanyPicker`) | ARIA 1.2 combobox, 48 px input, filters on name (æøå folded) or number; options show name + zone; ↑ ↓ Enter Esc; blur closes after 150 ms and restores the selected name | closed (shows selected name) · open list (max 18 rem, scroll) · no match "Intet netselskab matcher «…»" |
+| Preset note `preset-note` (funnel, 2026-11-21) | muted 14 px line under the box, read with it (`aria-describedby`): "Forvalgt, fordi det har flest målere. Har du et andet netselskab, så vælg det i feltet." The reason is shown only while the kommune data confirms the preset has the most E17 meters; the panel's Kilde then adds `kommuner` | shown until a company is picked or a link names one · hidden while the unknown-link notice shows |
 | "Ved du ikke, hvilket netselskab du har?" disclosure | text: postcode does not decide the company; link "Find netselskab ud fra adresse" (elnet.dk, new tab); "Kommune" select (98 kommuner, "Vælg kommune") | empty · result list `kommune-result`: per company name, "<n> målere (<share> %)" (or "under 1 %"), button "Vælg" (44 px) → picks company · **[fig]** source line `kommuner` + note (E17 meters, names from Danmarks Statistik) |
 | URL hash | `#selskab=<slug>[&saeson=vinter|sommer]`, written with `replaceState` on every choice, read on load and on `hashchange` | unknown slug → default company (`DEFAULT_COMPANY` 791) |
 
