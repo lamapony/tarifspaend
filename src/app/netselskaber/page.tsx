@@ -22,7 +22,7 @@ export default function Leaderboard() {
   const nightFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.night))));
   return (
     <Page>
-      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18 hos alle netselskaber</h1>
+      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18–19 hos alle netselskaber</h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted">
         Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19
         (spidslast hos de fleste). Spot, Energinet, elafgift og moms er ens i samme område og er ikke med.
@@ -30,7 +30,7 @@ export default function Leaderboard() {
       <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
       <section aria-labelledby="liste" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-4 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
         <h2 id="liste" className="sr-only">Rangliste</h2>
-        <p className="text-[12px] leading-relaxed text-muted" data-testid="leaderboard-notes">
+        <p className="text-[14px] leading-relaxed text-muted" data-testid="leaderboard-notes">
           <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
           billige ud kl. 18, men er dyre om natten. <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad;
           de øvrige er ikke krydstjekket.
@@ -65,11 +65,14 @@ export default function Leaderboard() {
                   <td className="pr-1">
                     <span className="flex min-h-11 items-center">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
-                  <td className="pb-2 pr-3 [overflow-wrap:anywhere]">
-                    <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center py-1">
-                      {x.company.name}
-                    </Link>
-                    <span className="block text-[12px] text-muted">{notes.join(". ")}</span>
+                  {/* Phones: the labels under the name. From 640 px: one line per company, labels after the name. */}
+                  <td className="pb-2 pr-3 [overflow-wrap:anywhere] sm:pb-0">
+                    <span className="sm:flex sm:min-h-11 sm:flex-wrap sm:items-center sm:gap-x-3">
+                      <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center py-1 sm:inline-flex">
+                        {x.company.name}
+                      </Link>
+                      <span className="block text-[12px] text-muted sm:inline sm:text-[14px]">{notes.join(". ")}</span>
+                    </span>
                   </td>
                   <td className="text-right">
                     <span className="flex min-h-11 items-center justify-end">
@@ -90,7 +93,7 @@ export default function Leaderboard() {
             })}
           </tbody>
         </table>
-        <p className="mt-3 text-[12px] text-muted">
+        <p className="mt-3 text-[14px] text-muted">
           {ranked} selskaber er rangeret. Nogle selskaber har ekstra takster (fx regional nettarif eller rabat), som ikke er med her; de står på selskabets side.
         </p>
         <SourceLine kinds={["pricelist", "companies"]} />

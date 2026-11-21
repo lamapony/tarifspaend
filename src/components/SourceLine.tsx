@@ -1,5 +1,5 @@
 import { data } from "@/lib/data";
-import { dateDa } from "@/lib/format";
+import { dateDa, isoDatesDa } from "@/lib/format";
 
 type Kind = "pricelist" | "spot" | "companies" | "kommuner";
 
@@ -12,7 +12,7 @@ export function SourceLine({ kinds, note }: { kinds: Kind[]; note?: string }) {
         ? `gennemsnit ${dateDa(data.spot.from)} til ${dateDa(data.spot.to)}`
         : k === "pricelist"
           ? `gældende ${dateDa(data.asOf)}, hentet ${dateDa(s.fetchedAt)}`
-          : `${s.period}, hentet ${dateDa(s.fetchedAt)}`;
+          : `${isoDatesDa(s.period)}, hentet ${dateDa(s.fetchedAt)}`;
     return (
       <span key={k}>
         <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
@@ -23,7 +23,9 @@ export function SourceLine({ kinds, note }: { kinds: Kind[]; note?: string }) {
     );
   });
   return (
-    <p className="mt-6 border-t border-border pt-3 text-[12px] leading-relaxed text-muted" data-testid="source">
+    // The rule runs the full width of its block; the text inside keeps the reading measure.
+    <div className="mt-6 border-t border-border pt-3">
+    <p className="text-[12px] leading-relaxed text-muted" data-testid="source">
       <span className="font-semibold">Kilde:</span> Energinet, Energi Data Service:{" "}
       {parts.map((p, i) => (
         <span key={i}>
@@ -33,5 +35,6 @@ export function SourceLine({ kinds, note }: { kinds: Kind[]; note?: string }) {
       ))}
       .{note ? ` ${note}` : ""}
     </p>
+    </div>
   );
 }

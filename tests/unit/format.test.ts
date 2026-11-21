@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateDa, lastDayDa, parseNum, periodDa, untilDa } from "@/lib/format";
+import { dateDa, isoDatesDa, lastDayDa, parseNum, periodDa, untilDa } from "@/lib/format";
 
 describe("validity wording never produces broken Danish", () => {
   it("closed periods name the last day (ValidTo is exclusive)", () => {
@@ -26,4 +26,21 @@ describe("parseNum (inputs in 'Flyt forbruget')", () => {
   it("rejects empty, zero, negative, 1,000 and above, and text", () => {
     for (const s of ["", " ", "0", "-1", "1000", "2500", "abc"]) expect(parseNum(s), s).toBeNull();
   });
+});
+
+describe("isoDatesDa (pipeline periods read in Danish)", () => {
+  it("rewrites full dates and months, leaves other text alone", () => {
+    const isoDatesDaPlain = (t: string) => isoDatesDa(t).replace(/\u00a0/g, " ");
+    expect(isoDatesDaPlain("ValidFrom 2014-01-01 til 2027-12-23, status pr. 2026-11-18")).toBe(
+      "ValidFrom 1. januar 2014 til 23. december 2027, status pr. 18. november 2026",
+    );
+    expect(isoDatesDaPlain("2026-10")).toBe("oktober 2026");
+    expect(isoDatesDaPlain("2026-10-19 til 2026-11-17")).toBe("19. oktober 2026 til 17. november 2026");
+    expect(isoDatesDaPlain("Gældende kodeliste")).toBe("Gældende kodeliste");
+    expect(isoDatesDaPlain("FOLK1A 2026-13")).toBe("FOLK1A 2026-13");
+  });
+});
+
+it("keeps each date on one line", () => {
+  expect(isoDatesDa("2026-10-19")).toBe("19.\u00a0oktober\u00a02026");
 });

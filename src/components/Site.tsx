@@ -36,7 +36,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-8 border-t border-border sm:mt-12">
+    <footer className="mt-12 border-t border-border">
       <div className="mx-auto max-w-[46rem] space-y-2 px-4 py-8 text-[14px] text-muted">
         <p className="font-semibold text-foreground">{FOOTER_DISCLAIMER}</p>
         <p>
@@ -44,7 +44,7 @@ export function Footer() {
         </p>
         <p>
           Ingen cookies, ingen sporing. Det du vælger og skriver, bliver i din browser.{" "}
-          <Link href="/metode">Sådan regner vi</Link>
+          <Link href="/metode" className="whitespace-nowrap">Sådan regner vi</Link>
         </p>
       </div>
     </footer>
@@ -61,17 +61,18 @@ export function SampleBanner() {
 }
 
 export function Page({ children }: { children: React.ReactNode }) {
+  // A column at least one screen tall, so the footer sits at the bottom of short pages (404) instead of mid-screen.
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <a href="#indhold" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:bg-surface focus:p-2">
         Spring til indhold
       </a>
       <SampleBanner />
       <Header />
-      <main id="indhold" className="mx-auto max-w-[46rem] px-4 pt-6 sm:pt-10">
+      <main id="indhold" className="mx-auto w-full max-w-[46rem] flex-1 px-4 pt-6 sm:pt-10">
         {children}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

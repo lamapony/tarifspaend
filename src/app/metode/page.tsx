@@ -5,7 +5,7 @@ import { ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/const
 import { chargesOn, isChecked } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
-import { dateDa, published } from "@/lib/format";
+import { dateDa, isoDatesDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -91,32 +91,41 @@ export default function Metode() {
           «Ikke krydstjekket mod selskabets prisblad», indtil den er tjekket igen. Det gælder også alle andre selskaber.
         </p>
         <p>
-          Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {data.kommuner.month}). Den afgør ikke dit
+          Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {isoDatesDa(data.kommuner.month)}). Den afgør ikke dit
           netselskab; brug adressesøgningen hos Green Power Denmark.
         </p>
       </div>
 
       <H2 id="konstanter">Konstanter og antagelser</H2>
       <p className="mt-2 text-[14px] text-muted">Tal, der ikke kommer fra de hentede data. Hver har en kilde og en dato for kontrol.</p>
-      <ul className="mt-3 max-w-[36rem] space-y-3 text-[14px]" data-testid="constants">
+      {/* One panel with hairline rows (not a stack of cards): label and value at body size, the source on a muted line. */}
+      <ul
+        className="-mx-4 mt-3 divide-y divide-border border-y border-border bg-surface px-4 sm:mx-0 sm:max-w-[36rem] sm:rounded-[10px] sm:border sm:px-5"
+        data-testid="constants"
+      >
         {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS].map((c) => (
-          <li key={c.label} className="rounded-[10px] border border-border bg-surface p-3">
-            <strong>{c.label}</strong>
-            {typeof c.value === "number" ? <>: {published(c.value)}</> : null}
-            {Array.isArray(c.value) ? <>: {c.value.map((b) => `${b.name} ${b.hours}`).join(", ")}</> : null}
-            {typeof c.value === "string" ? <>: {c.value}</> : null}
-            <br />
+          <li key={c.label} className="py-3">
+            <p className="text-[16px]">
+              <strong className="font-semibold">{c.label}</strong>
+              {typeof c.value === "number" ? <>: {published(c.value)}</> : null}
+              {Array.isArray(c.value) ? <>: {c.value.map((b) => `${b.name} ${b.hours}`).join(", ")}</> : null}
+              {typeof c.value === "string" ? <>: {c.value}</> : null}
+            </p>
+            <p className="mt-1 text-[14px] text-muted">
             {/[.»]$/.test(c.source) ? c.source : `${c.source}.`}{" "}
             <a href={c.url} target="_blank" rel="noopener noreferrer">
               Kilde
             </a>
             , kontrolleret {dateDa(c.verifiedOn)}.
+            </p>
           </li>
         ))}
         {PRESETS.map((p) => (
-          <li key={p.id} className="rounded-[10px] border border-border bg-surface p-3">
-            <strong>{p.label}</strong>: {published(p.kwh)} kWh over {p.hours} {p.hours === 1 ? "time" : "timer"}, {p.perWeek} gange om ugen.
-            <br />
+          <li key={p.id} className="py-3">
+            <p className="text-[16px]">
+              <strong className="font-semibold">{p.label}</strong>: {published(p.kwh)} kWh over {p.hours} {p.hours === 1 ? "time" : "timer"}, {p.perWeek} gange om ugen.
+            </p>
+            <p className="mt-1 text-[14px] text-muted">
             {p.kwhSource} {p.assumption.replace(" Ret tallene ovenfor.", "")}{" "}
             {p.kwhUrl && (
               <a href={p.kwhUrl} target="_blank" rel="noopener noreferrer">
@@ -124,41 +133,41 @@ export default function Metode() {
               </a>
             )}
             {p.kwhUrl ? ", k" : "K"}ontrolleret {dateDa(p.verifiedOn)}.
+            </p>
           </li>
         ))}
       </ul>
 
       <H2 id="kilder">Datakilder</H2>
-      <div className="mt-3">
+      <div className="mt-3 sm:max-w-[36rem]">
         <table className="manifest w-full text-left text-[14px]" data-testid="manifest">
-          <caption className="sr-only">Datakilder med periode, hentetidspunkt og antal rækker</caption>
+          <caption className="sr-only">Datakilder med udgiver, periode, hentetidspunkt og antal rækker</caption>
           <thead>
             <tr className="border-b border-border text-muted max-sm:sr-only">
-              <th scope="col" className="py-1 font-normal">Datasæt</th>
-              <th scope="col" className="font-normal">Udgiver</th>
-              <th scope="col" className="font-normal">Periode</th>
-              <th scope="col" className="font-normal">Hentet</th>
+              <th scope="col" className="py-1 pr-3 font-normal">Datasæt</th>
+              <th scope="col" className="pr-3 font-normal">Periode og hentet</th>
               <th scope="col" className="text-right font-normal">Rækker</th>
             </tr>
           </thead>
           <tbody>
             {data.manifest.map((m) => (
               <tr key={m.id} className="border-b border-border align-top">
-                <td className="py-2 pr-2">
+                <td className="py-2 pr-3">
                   <a href={m.url} target="_blank" rel="noopener noreferrer">
                     {m.dataset}
                   </a>
                   <span className="block text-[12px] text-muted">
-                    Licens:{" "}
+                    {m.publisher}. Licens:{" "}
                     <a href={m.licenceUrl} target="_blank" rel="noopener noreferrer">
                       {m.licence}
                     </a>
                   </span>
                 </td>
-                <td className="pr-2" data-label="Udgiver">{m.publisher}</td>
-                <td className="pr-2" data-label="Periode">{m.period}</td>
-                <td className="pr-2" data-label="Hentet">{dateDa(m.fetchedAt)}</td>
-                <td className="text-right" data-label="Rækker">
+                <td className="py-2 pr-3" data-label="Periode">
+                  {isoDatesDa(m.period)}
+                  <span className="block text-[12px] text-muted">hentet {dateDa(m.fetchedAt).replace(/ /g, "\u00a0")}</span>
+                </td>
+                <td className="whitespace-nowrap py-2 text-right" data-label="Rækker">
                   {m.rows.toLocaleString("da-DK")}
                   <span className="block text-[12px] text-muted">{m.kept.toLocaleString("da-DK")} brugt</span>
                 </td>

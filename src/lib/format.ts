@@ -22,6 +22,17 @@ export function dateDa(d: string | null): string {
   return `${day}. ${MONTHS[m - 1]} ${y}`;
 }
 
+/**
+ * Pipeline text with ISO dates ("ValidFrom 2014-01-01 til 2027-12-23", "2026-10") read in Danish: "1. januar 2014",
+ * "oktober 2026", with no-break spaces so a date never splits across lines. Display only; the text itself stays as the
+ * pipeline wrote it.
+ */
+export function isoDatesDa(text: string): string {
+  return text
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m) => dateDa(m).replace(/ /g, "\u00a0"))
+    .replace(/\b(\d{4})-(\d{2})\b(?!-)/g, (m, y: string, mo: string) => (Number(mo) >= 1 && Number(mo) <= 12 ? `${MONTHS[Number(mo) - 1]}\u00a0${y}` : m));
+}
+
 /** The last day a row applies (ValidTo is exclusive): "2027-01-01" -> "31. december 2026". Open-ended: "uden slutdato". */
 export function lastDayDa(validTo: string | null): string {
   if (!validTo) return "uden slutdato";

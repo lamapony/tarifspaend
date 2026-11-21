@@ -126,7 +126,7 @@ export function TariffChart({
 
       {/* Readout and notes side by side from 640 px (one width each, no empty third); on phones the table toggle comes
           right after the readout's total, then the notes. */}
-      <div className="mt-6 grid gap-x-8 border-t border-border pt-4 sm:grid-cols-2">
+      <div className="mt-6 grid gap-x-8 border-t border-border pt-4 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
       <div className="sm:col-start-1 sm:row-start-1" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -186,10 +186,12 @@ export function TariffChart({
         </ul>
       </div>
 
-      <details className="group mt-2 sm:col-span-2 sm:row-start-2">
+      {/* The toggle stays in the readout's column, right under its total, at every width; the table opens in that column
+          (12 px, it fits 320 px) while the notes keep the other column. */}
+      <details className="group mt-2 sm:col-start-1 sm:row-start-2">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>Se alle 24 timer som tabel</summary>
         <div className="pb-3">
-          <table className="w-full text-right text-[12px] sm:text-[14px]" id={`${idPrefix}-table`}>
+          <table className="w-full text-right text-[12px]" id={`${idPrefix}-table`}>
             <caption className="sr-only">Pris pr. kWh time for time, kr. inkl. moms og fordelt på dele</caption>
             <thead>
               <tr className="border-b border-border text-muted">
@@ -228,7 +230,7 @@ export function TariffChart({
         </div>
       </details>
 
-      <div className="mt-3 space-y-2 text-[14px] text-muted sm:col-start-2 sm:row-start-1 sm:mt-[4.25rem]" data-testid="chart-notes">
+      <div className="mt-3 space-y-2 text-[14px] text-muted sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-[4.25rem] sm:self-start" data-testid="chart-notes">
         {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
           <p>
             <span className="font-semibold">Spot:</span> gennemsnit for {zone} kl. {hourRange(hour)} over {spot[hour].days} dage, {dateDa(data.spot.from)} til{" "}
