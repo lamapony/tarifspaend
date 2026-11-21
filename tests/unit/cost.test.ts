@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -151,6 +151,19 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
     expect(savingLabel(y)).toBe("på 3 dage med offentliggjort tarif mellem 20.\u00a0november 2026 og 22.\u00a0november 2026");
     expect(savingLabel({ days: 1, firstDate: "2026-11-25", lastDate: "2026-11-25", contiguous: false })).toBe("på 1 dag med offentliggjort tarif, 25.\u00a0november 2026");
   });
+  it("counts only the shown row's days when asked (the explorer's other season never mixes with today's row)", () => {
+    const winter: PriceRow = { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-04-01", prices: prof(0.2, 0.4, 1.0) }; // 1.0 per run
+    const summer: PriceRow = { code: "C", note: null, validFrom: "2027-04-01", validTo: "2027-05-17", prices: prof(0.2, 0.4, 0.6) }; // 0.4 × 1.25 = 0.5 per run
+    const c = company([winter, summer]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7, 18, summer);
+    expect(y.days).toBe(46); // 1 April .. 16 May 2027
+    expect(y.total).toBeCloseTo(46 * 0.5, 10);
+    expect([y.firstDate, y.lastDate, y.contiguous]).toEqual(["2027-04-01", "2027-05-16", false]);
+    expect(rowSavingLabel(y, "sommertariffen")).toBe("på 46 dage med sommertariffen, 1.\u00a0april 2027 til og med 16.\u00a0maj 2027");
+    // An ended row has no days left.
+    const ended: PriceRow = { code: "C", note: null, validFrom: "2026-02-01", validTo: "2026-04-01", prices: prof(0.2, 0.4, 1.0) };
+    expect(yearlySaving(company([ended, winter]), spot, flatCharges, "2026-11-18", 1, 1, 7, 18, ended).days).toBe(0);
+  });
   it("a fully published year is contiguous and says 'om året'", () => {
     const c = company([{ code: "C", note: null, validFrom: "2026-01-01", validTo: null, prices: prof(0.2, 0.4, 1.0) }]);
     const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
@@ -244,6 +257,12 @@ describe("chargeDate (which EA-001 row the elafgift note names)", () => {
   it("is the row's start for an upcoming row, else the screen date", () => {
     expect(chargeDate(r("2027-01-01"), "2026-11-18")).toBe("2027-01-01");
     expect(chargeDate(r("2026-10-01"), "2026-11-18")).toBe("2026-11-18");
+  });
+  it("is the row's last day for an ended row (an old tariff is never priced with later charges)", () => {
+    const ended: PriceRow = { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: [1] };
+    expect(chargeDate(ended, "2027-01-02")).toBe("2026-12-31");
+    expect(chargeDate(ended, "2027-01-01")).toBe("2026-12-31");
+    expect(chargeDate(ended, "2026-12-31")).toBe("2026-12-31");
   });
   it("the committed EA-001 row in force on the snapshot date is the one the chart note prints", () => {
     const ea = currentRow(data.energinet.elafgift, data.asOf);

@@ -1,7 +1,7 @@
 import { hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 import { monthsLabel } from "@/lib/cost";
 import { Dec, fracLen } from "@/components/Dec";
-import { dateDa, hh, lastDayDa, published } from "@/lib/format";
+import { dateDa, hh, keepTogether, lastDayDa, published } from "@/lib/format";
 import type { PriceRow } from "@/lib/types";
 
 /** Consecutive hours with the same published price, e.g. 00–06 at 0.106175. Lossless: every hour is covered. */
@@ -22,9 +22,9 @@ export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow;
   const frac = Math.max(0, ...rs.map((r) => fracLen(published(r.price))));
   return (
     <div className="max-w-[32rem] border-t border-border pt-3" data-period={row.validFrom} data-code={row.code}>
-      <h3 className="text-[16px] font-semibold">
+      <h3 className="text-[1rem] font-semibold">
         {/* Status first as a quiet line, so the date range reads as the heading and wraps less. */}
-        <span className="block text-[14px] font-normal text-muted">
+        <span className="block text-[0.875rem] font-normal text-muted">
           {label}
           <span className="sr-only">: </span>
         </span>
@@ -43,13 +43,13 @@ export function TariffPeriod({ row, label, checked, evidence }: { row: PriceRow;
       </h3>
       {/* One cross-check line per period: the status, and for the checked period the recorded evidence after it. */}
       {checked && evidence ? (
-        <p className="mt-1 text-[14px] text-muted" data-testid="crosscheck-evidence">
-          <span className="font-semibold">Krydstjekket mod selskabets prisblad:</span> {evidence}
+        <p className="mt-1 text-[0.875rem] text-muted" data-testid="crosscheck-evidence">
+          <span className="font-semibold">Krydstjekket mod selskabets prisblad:</span> {keepTogether(evidence)}
         </p>
       ) : (
-        <p className="mt-1 text-[14px] text-muted">{checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}</p>
+        <p className="mt-1 text-[0.875rem] text-muted">{checked ? "Krydstjekket mod selskabets prisblad" : "Ikke krydstjekket mod selskabets prisblad"}</p>
       )}
-      <table className="mt-2 w-full text-[14px]">
+      <table className="mt-2 w-full text-[0.875rem]">
         <caption className="sr-only">Nettarif pr. time, {dateDa(row.validFrom)}</caption>
         <thead>
           <tr className="border-b border-border text-muted">

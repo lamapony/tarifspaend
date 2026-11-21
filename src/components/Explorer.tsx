@@ -16,10 +16,9 @@ import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
 import type { Company } from "@/lib/types";
-import { NOTICE } from "@/lib/ui";
+import { NOTICE, OUTLINE_BUTTON, PANEL } from "@/lib/ui";
 
 type Season = "vinter" | "sommer";
-const PANEL = "-mx-4 mt-4 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6";
 const CHART_NOTE = "Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste.";
 const STATUS_TEXT = { current: "gælder nu", upcoming: "kommende", expired: "udløbet" } as const;
 function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcoming" | "expired" }) {
@@ -28,11 +27,17 @@ function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcomin
   return r.status === "upcoming" ? `fra ${SHORT_MONTHS_DA[m - 1]} ${y}` : `udløbet`;
 }
 
-function readHash(): { slug?: string; season?: Season } {
-  if (typeof window === "undefined") return {};
+function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string } {
+  if (typeof window === "undefined") return { ours: false };
   const p = new URLSearchParams(window.location.hash.slice(1));
   const season = p.get("saeson");
-  return { slug: p.get("selskab") ?? undefined, season: season === "sommer" || season === "vinter" ? season : undefined };
+  return {
+    // A hash that names neither company nor season (the skip link's #indhold, an in-page anchor) is not ours to read.
+    ours: p.has("selskab") || p.has("saeson"),
+    slug: p.get("selskab")?.toLowerCase() ?? undefined,
+    season: season === "sommer" || season === "vinter" ? season : undefined,
+    show: p.get("vis") ?? undefined,
+  };
 }
 
 export function Explorer() {
@@ -41,7 +46,14 @@ export function Explorer() {
   // null = no explicit choice: show the row in force now, whatever season its start date falls in.
   const [season, setSeason] = useState<Season | null>(null);
   const [kommune, setKommune] = useState("");
+  // A shared link naming a company we do not know: said once, instead of silently showing another company.
+  const [badSlug, setBadSlug] = useState<string | null>(null);
   const helper = useRef<HTMLDetailsElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  // The last state hash we read or wrote, put back when a foreign hash (#indhold) replaces it.
+  const ownHash = useRef<string | null>(null);
+  // Kommuner by name (the data comes in kommune-code order, which no reader can scan in a phone's picker wheel).
+  const kommuner = useMemo(() => [...data.kommuner.list].sort((a, b) => a.name.localeCompare(b.name, "da")), []);
   // The selected hour, shared by the chart's readout and the note list; back to 18 whenever the company or row changes.
   const [hourState, setHourState] = useState<{ key: string; hour: number }>({ key: "", hour: 18 });
 
@@ -51,11 +63,27 @@ export function Explorer() {
   // The link (#selskab=…&saeson=…) on load and on every hash change (back/forward, an edited URL, an in-page link).
   useEffect(() => {
     const apply = () => {
+      // Set by the inline script in app/page.tsx while the bundle loads.
+      document.documentElement.removeAttribute("data-hash-pending");
+      document.documentElement.removeAttribute("data-hash-slow");
       const h = readHash();
+      if (!h.ours) {
+        if (ownHash.current) history.replaceState(null, "", ownHash.current);
+        return;
+      }
       const c = data.companies.find((x) => x.slug === h.slug);
       if (c) setCompany(c);
+      setBadSlug(h.slug && !c ? h.slug : null);
+      if (h.slug && !c) history.replaceState(null, "", window.location.pathname + window.location.search);
+      else ownHash.current = window.location.hash;
       setSeason(h.season ?? null);
-      document.documentElement.removeAttribute("data-hash-pending"); // set by the inline script in app/page.tsx
+      // "Beregn besparelsen" on a company page links here with vis=flyt: bring the calculator into view.
+      if (h.show === "flyt")
+        requestAnimationFrame(() => {
+          const t = document.getElementById("flyt");
+          t?.scrollIntoView({ block: "start" });
+          t?.focus({ preventScroll: true });
+        });
     };
     apply();
     window.addEventListener("hashchange", apply);
@@ -63,9 +91,14 @@ export function Explorer() {
   }, []);
 
   const choose = (c: Company, s: Season | null = season) => {
+    const hash = `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`;
+    // A new company is a step Back can undo; a season flip on the same company replaces the entry.
+    if (c.number !== company.number) history.pushState(null, "", hash);
+    else history.replaceState(null, "", hash);
+    ownHash.current = hash;
     setCompany(c);
     setSeason(s);
-    history.replaceState(null, "", `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`);
+    setBadSlug(null);
   };
 
   const winter = rowForSeason(company, "vinter", date);
@@ -85,101 +118,106 @@ export function Explorer() {
 
   return (
     <div data-explorer>
-      <section aria-labelledby="pick" className="mt-5">
-        <h2 id="pick" className="sr-only">Vælg netselskab</h2>
-        <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
-        <noscript>
-          <p className="mt-3 border-l-[3px] border-border pl-3 text-[14px]">
-            Uden JavaScript kan du ikke skifte selskab her, så siden viser {company.name}. Hvert netselskab har sin egen side, der virker uden JavaScript:{" "}
-            <a href="/netselskaber">se alle netselskaber</a>.
-          </p>
-        </noscript>
-        <details ref={helper} className="group mt-1 text-[16px]">
-          {/* Same disclosure marker as "Se alle 24 timer som tabel". */}
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-accent [&::-webkit-details-marker]:hidden">
-            <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>
-            Ved du ikke, hvilket netselskab du har?
-          </summary>
-          <div className="mt-1 space-y-3 rounded-[10px] border border-border bg-surface p-4">
-            <p className="text-[14px] text-muted">
-              Postnummeret afgør ikke netselskabet. Den sikre vej er adressesøgningen hos Green Power Denmark:{" "}
-              <a href={ADDRESS_FINDER_URL} target="_blank" rel="noopener noreferrer">
-                Find netselskab ud fra adresse
-              </a>{" "}
-              (åbner elnet.dk). Her kan du se, hvilke netselskaber der har målere i din kommune.
-            </p>
-            <label htmlFor="kommune" className="block font-semibold">
-              Kommune
-            </label>
-            <select
-              id="kommune"
-              className="block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[16px] text-foreground"
-              value={kommune}
-              onChange={(e) => setKommune(e.target.value)}
-            >
-              <option value="">Vælg kommune</option>
-              {data.kommuner.list.map((k) => (
-                <option key={k.code} value={k.code}>
-                  {k.name}
-                </option>
-              ))}
-            </select>
-            {kom && (
-              <div data-testid="kommune-result">
-                <ul className="space-y-1">
-                  {kom.companies.map((x) => {
-                    const c = byNumber.get(x.number);
-                    if (!c) return null;
-                    const share = (x.mps / komTotal) * 100;
-                    return (
-                      <li key={x.number} className="flex items-center justify-between gap-3">
-                        <span>
-                          {c.name}{" "}
-                          <span className="text-[14px] text-muted">
-                            <span data-figure="mps">{x.mps.toLocaleString("da-DK")}</span> målere ({share < 1 ? "under 1" : fixed(share, 0)} %)
-                          </span>
-                        </span>
-                        <button
-                          type="button"
-                          className="min-h-11 shrink-0 rounded-full border border-accent px-4 text-[14px] font-semibold text-accent hover:bg-accent-soft"
-                          onClick={() => {
-                            choose(c);
-                            // The answer is below the open helper: close it and move to the result (focus for screen readers).
-                            if (helper.current) helper.current.open = false;
-                            requestAnimationFrame(() => {
-                              const h = document.getElementById("result");
-                              const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                              h?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
-                              h?.focus({ preventScroll: true });
-                            });
-                          }}
-                          aria-label={`Vælg ${c.name}`}
-                        >
-                          Vælg
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <SourceLine kinds={["kommuner"]} note="Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik." />
-              </div>
-            )}
-          </div>
-        </details>
-      </section>
+      <noscript>
+        <p className="mt-4 border-l-[3px] border-border pl-3 text-[0.875rem]">
+          Uden JavaScript kan du ikke skifte selskab, sæson eller time her, og beregneren regner ikke om, så siden viser {company.name}. Hvert
+          netselskab har sin egen side, der virker uden JavaScript: <a href="/netselskaber">se alle netselskaber</a>.
+        </p>
+      </noscript>
 
       {(() => {
+        // How the shown row is named in running text ("vintertariffen", or "tariffen for sep.–dec. 2026").
+        const tariffName = (() => {
+          if (!shown) return "";
+          const months = monthsLabel(shown.row, shownSeason);
+          return months ? `tariffen for ${months}` : `${shownSeason}tariffen`;
+        })();
+        // Redesign v2-r2: the picker is the panel's identity row (the company name was shown twice, 90 px apart, and the
+        // setup pushed the chart below the first phone screen). The heading stays for screen readers and focus.
         const headEl = (
           <>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex flex-wrap items-baseline gap-x-2">
-                <h2 id="result" tabIndex={-1} className="scroll-mt-4 text-[20px] font-semibold leading-tight outline-none">
-                  {company.name}
-                </h2>
-                <p className="text-[14px] text-muted">
-                  {company.zone}, {company.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}
+            <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
+            <details ref={helper} className="group mt-1 text-[1rem]">
+              {/* Same disclosure marker as "Se alle 24 timer som tabel". */}
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-accent [&::-webkit-details-marker]:hidden">
+                <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>
+                Ved du ikke, hvilket netselskab du har?
+              </summary>
+              {/* A hairline group inside the panel, not a card in a card. */}
+              <div className="mb-2 mt-1 space-y-3 border-y border-border py-4">
+                <p className="text-[0.875rem] text-muted">
+                  Postnummeret afgør ikke netselskabet. Den sikre vej er adressesøgningen hos Green Power Denmark:{" "}
+                  <a href={ADDRESS_FINDER_URL} target="_blank" rel="noopener noreferrer">
+                    Find netselskab ud fra adresse
+                  </a>{" "}
+                  (åbner elnet.dk). Her kan du se, hvilke netselskaber der har målere i din kommune.
                 </p>
+                <label htmlFor="kommune" className="block font-semibold">
+                  Kommune
+                </label>
+                <select
+                  id="kommune"
+                  className="block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[1rem] text-foreground"
+                  value={kommune}
+                  onChange={(e) => setKommune(e.target.value)}
+                >
+                  <option value="">Vælg kommune</option>
+                  {kommuner.map((k) => (
+                    <option key={k.code} value={k.code}>
+                      {k.name}
+                    </option>
+                  ))}
+                </select>
+                {kom && (
+                  <div data-testid="kommune-result">
+                    <ul className="space-y-1">
+                      {kom.companies.map((x) => {
+                        const c = byNumber.get(x.number);
+                        if (!c) return null;
+                        const share = (x.mps / komTotal) * 100;
+                        return (
+                          <li key={x.number} className="flex items-center justify-between gap-3">
+                            <span>
+                              {c.name}{" "}
+                              <span className="text-[0.875rem] text-muted">
+                                <span data-figure="mps">{x.mps.toLocaleString("da-DK")}</span> {x.mps === 1 ? "måler" : "målere"}{" "}
+                                <span className="whitespace-nowrap">({share < 1 ? "under 1" : fixed(share, 0)} %)</span>
+                              </span>
+                            </span>
+                            <button
+                              type="button"
+                              className={OUTLINE_BUTTON}
+                              onClick={() => {
+                                choose(c);
+                                // Close the helper and bring the answer into view (focus for screen readers).
+                                if (helper.current) helper.current.open = false;
+                                requestAnimationFrame(() => {
+                                  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                                  panel.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+                                  document.getElementById("result")?.focus({ preventScroll: true });
+                                });
+                              }}
+                              aria-label={`Vælg ${c.name}`}
+                            >
+                              Vælg
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <SourceLine kinds={["kommuner"]} note="Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik." />
+                  </div>
+                )}
               </div>
+            </details>
+            <h2 id="result" tabIndex={-1} className="sr-only">
+              {company.name}
+            </h2>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <p className="text-[0.875rem] text-muted">
+                {company.zone}, {company.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}.{" "}
+                <a href={`/netselskaber#${company.slug}`}>Sammenlign med de andre</a>
+              </p>
               {winter && summer && (
                 <div role="radiogroup" aria-label="Sæson" className="flex rounded-full border border-border p-1">
                   {/* Ordered by date, so the row in force (or the nearer one) always comes first. */}
@@ -203,7 +241,7 @@ export function Explorer() {
                         const group = e.currentTarget.parentElement;
                         requestAnimationFrame(() => group?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus());
                       }}
-                      className={`min-h-11 rounded-full px-3 text-[14px] ${shownSeason === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
+                      className={`min-h-11 rounded-full px-3 text-[0.875rem] ${shownSeason === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground hover:bg-accent-soft"}`}
                     >
                       {(() => {
                         const months = monthsLabel(r.row, s);
@@ -218,36 +256,42 @@ export function Explorer() {
 
             <CompanyFlags company={company} row={shown?.row ?? null} date={date} compact />
 
-            {!inForce && company.rows.length > 0 && (
+            {/* One notice slot, in priority order: an unknown link, no row in force, then a non-current season. */}
+            {badSlug ? (
+              <p className={`mt-3 ${NOTICE}`} data-testid="bad-slug" role="status">
+                Linket nævner netselskabet «{badSlug}», som vi ikke kender. Siden viser {company.name}; vælg dit netselskab ovenfor.
+              </p>
+            ) : !inForce && company.rows.length > 0 ? (
               <p className={`mt-3 ${NOTICE}`} data-testid="no-current" role="status">
                 Prislisten hentet {dateDa(data.asOf)} har ingen C-tarif for {company.name}, der gælder {dateDa(date)}. Tjek selskabets eget prisblad.
               </p>
-            )}
-            {shown && profile && (
-              <>
-                {shown.status !== "current" && (
-                  <p className={`mt-3 ${NOTICE}`} data-testid="season-note">
-                    {shown.status === "upcoming" ? "Kommende" : "Udløbet"} {shownSeason}tarif, gyldig fra {dateDa(shown.row.validFrom)}, med spotgennemsnittet fra{" "}
-                    {dateDa(data.spot.from)} til {dateDa(data.spot.to)}. Den viser forskellen i nettarif, ikke en egentlig {shownSeason}pris.
-                  </p>
-                )}
-              </>
+            ) : (
+              shown &&
+              profile &&
+              shown.status !== "current" && (
+                <p className={`mt-3 ${NOTICE}`} data-testid="season-note">
+                  {shown.status === "upcoming" ? "Kommende" : "Udløbet"}: {tariffName}, {periodDa(shown.row.validFrom, shown.row.validTo)}. Spotprisen er
+                  det seneste gennemsnit, så tallene viser forskellen i nettarif, ikke en egentlig pris for perioden.
+                </p>
+              )
             )}
           </>
         );
         if (!shown || !profile)
           return (
-            <section aria-labelledby="result" className={PANEL}>
+            <section ref={panel} aria-labelledby="result" className={`mt-5 scroll-mt-4 ${PANEL}`}>
               {headEl}
-              <p className="mt-4 text-[16px]">Der findes ingen offentliggjort C-tarif for {company.name} i prislisten.</p>
+              <p className="mt-4 text-[1rem]">Der findes ingen offentliggjort C-tarif for {company.name} i prislisten.</p>
             </section>
           );
         const tariffNote = (
           <>
             <p data-testid="validity">
-              <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.
+              <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {/* Before mount the visitor's date is unknown (static HTML, no JS): the snapshot date is named, never "nu". */}
+              {today === null && shown.status === "current" ? `gælder pr. ${dateDa(data.asOf)}` : STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.
               {nextRow && <> Næste offentliggjorte tarif gælder fra {dateDa(nextRow.validFrom)}.</>}{" "}
-              <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>
+              <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>.{" "}
+              <Link href="/metode">Sådan regner vi</Link>
             </p>
             <CheckLine company={company} row={shown.row} />
             {inForce && isStale(data.asOf, today) && (
@@ -257,10 +301,6 @@ export function Explorer() {
             )}
           </>
         );
-        const tariffName = (() => {
-          const months = monthsLabel(shown.row, shownSeason);
-          return months ? `tariffen for ${months}` : `${shownSeason}tariffen`;
-        })();
         const chart = (notesApart: boolean, tall = false, layout?: { root?: string; plot?: string; readout?: string }) => (
           <TariffChart
             profile={profile}
@@ -285,13 +325,15 @@ export function Explorer() {
 
         // Reader order (redesign v2-r1, variant A): the finding and the two figures, the chart and its readout, the
         // calculator, then the notes and one Kilde. From 1024 px three columns (the two-column idea adopted from variant
-        // B): row 1 holds the answer and the plot; row 2 the calculator, the readout and the notes side by side, their
-        // hairlines level; row 3 the Kilde. The chart's root dissolves into this grid (`lg:contents`), so phones keep the
-        // block order and no element is rendered twice.
+        // B): row 1 holds the picker, the answer and the plot; row 2 the readout, the calculator and the notes side by
+        // side in DOM order (v2-r2: the calculator sat left of the readout while focus went readout first), their hairlines
+        // level; row 3 the Kilde. The chart's root dissolves into this grid (`lg:contents`), so phones keep the block
+        // order and no element is rendered twice.
         return (
           <section
+            ref={panel}
             aria-labelledby="result"
-            className={`${PANEL} lg:grid lg:grid-cols-[minmax(0,24rem)_minmax(0,21rem)_minmax(0,1fr)] lg:items-start lg:gap-x-10`}
+            className={`mt-5 scroll-mt-4 ${PANEL} lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-8`}
           >
             <div className="lg:col-start-1 lg:row-start-1">
               {headEl}
@@ -302,18 +344,20 @@ export function Explorer() {
             {chart(true, true, {
               root: "lg:contents",
               plot: "lg:col-span-2 lg:col-start-2 lg:row-start-1",
-              readout: "lg:col-start-2 lg:row-start-2 lg:max-w-none",
+              readout: "lg:col-start-1 lg:row-start-2 lg:max-w-none",
             })}
             <MoveBlock
               company={company}
               profile={profile}
               tariffName={tariffName}
               date={date}
+              row={shown.row}
+              status={shown.status}
               embedded
-              className="mt-6 border-t border-border pt-6 lg:col-start-1 lg:row-start-2"
+              className="mt-8 border-t border-border pt-6 lg:col-start-2 lg:row-start-2 lg:pt-4"
             />
-            <div className="mt-8 border-t border-border pt-6 lg:col-start-3 lg:row-start-2 lg:mt-6 lg:pt-4">
-              <h3 className="text-[16px] font-semibold">Om tallene</h3>
+            <div className="mt-8 border-t border-border pt-6 lg:col-start-3 lg:row-start-2 lg:pt-4">
+              <h3 className="text-[1.25rem] font-semibold leading-snug">Om tallene</h3>
               {notesEl("mt-2")}
             </div>
             <div className="lg:col-span-3 lg:row-start-3">{source}</div>

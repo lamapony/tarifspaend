@@ -13,6 +13,7 @@ import { companyBySlug, data } from "@/lib/data";
 import { dateDa, periodDa, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 import { pageMeta } from "@/lib/seo";
+import { OUTLINE_BUTTON, PANEL } from "@/lib/ui";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -42,7 +43,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const peak = h?.[18] ?? null;
   return pageMeta({
     title: companyTitle(c.name),
-    description: `${c.name} nettarif for husholdninger (C-kunder) gældende ${dateDa(data.asOf)}${peak !== null ? `: ${published(peak)} kr./kWh kl. 18 ekskl. moms` : ""}. Alle 24 timer${seasonsText(c.rows)}, pris pr. kWh inkl. spot, elafgift og moms.`,
+    // Under about 155 characters, so search results show it whole; "kl. 18–19" as on the page.
+    description: `${c.name}: nettarif kl. 18–19 ${peak !== null ? `er ${published(peak)} kr./kWh ekskl. moms ` : ""}pr. ${dateDa(data.asOf)}. Alle 24 timer${seasonsText(c.rows)} og hele prisen.`,
     path: `/netselskab/${c.slug}`,
   });
 }
@@ -61,48 +63,78 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   // more (re-priced or ended), it falls back to the end of the section, as before.
   const evidence = c.crosscheck?.result ?? null;
   const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
+  // The spread behind the rank (v2-r2): every ranked company's nettarif kl. 18–19 on one scale, this one marked.
+  const rankedPeaks = lb.filter((x) => x.status === "ranked").map((x) => x.peak as number);
+  const lo = Math.min(...rankedPeaks);
+  const hi = Math.max(...rankedPeaks);
+  const at = (v: number) => `${hi > 0 ? (v / hi) * 100 : 0}%`;
 
   return (
     <Page current="netselskaber" wide>
-      <p className="text-[14px]">
+      <p className="text-[0.875rem]">
         <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
           Alle netselskaber
         </Link>
       </p>
-      <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
+      <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem]">{c.name}</h1>
       {me?.status === "ranked" ? (
         // Body size: the rank and the nettarif it ranks by are two plain sentences, so the chart's two full-price figures
         // stay the first figures on the page (paired critic, round 2).
-        <p className="mt-3 text-[16px]">
+        <p className="mt-3 text-[1rem]">
           <span className="font-semibold">
             Nr. <span data-figure="rank">{me.rank}</span> af {ranked}
           </span>{" "}
-          rangerede netselskaber kl. 18–19, {rankWords(me.rank, ranked)} (nr. 1 er billigst). Nettariffen kl. 18–19 er{" "}
+          rangerede netselskaber kl.{"\u00a0"}18–19, {rankWords(me.rank, ranked)} (nr. 1 er billigst). Nettariffen kl.{"\u00a0"}18–19 er{" "}
           <span data-figure="peak-now" className="whitespace-nowrap">
             {published(me.peak)} kr./kWh
           </span>{" "}
           ekskl. moms.
         </p>
       ) : (
-        <p className="mt-3 text-[16px]">
+        <p className="mt-3 text-[1rem]">
           {me?.status === "zero"
             ? "Ikke med i ranglisten."
             : `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`}
         </p>
       )}
-      <p className="mt-2 text-[14px] text-muted">
-        Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}. <Link href="/netselskaber">Se ranglisten</Link>
-        {/* On phones the published table is three screens down; from 1024 px it sits beside the chart. */}
-        <span className="lg:hidden">
-          {" "}eller <a href="#perioder">tariffen som offentliggjort</a>
-        </span>
+      {me?.status === "ranked" && hi > 0 && (
+        // How much dearer or cheaper, as a picture: one tick per ranked company on a shared 0–max scale, this company as
+        // the orange bar. The figures are in the sentence and caption; the picture is decorative for screen readers.
+        <figure className="mt-3 max-w-[32rem]" data-testid="rank-spread">
+          <div className="relative h-6 forced-color-adjust-none" aria-hidden="true">
+            <div className="absolute inset-x-0 top-1/2 border-t border-border" />
+            {rankedPeaks.map((v, i) => (
+              <span key={i} className="absolute top-1.5 h-3 w-px bg-muted" style={{ left: at(v) }} />
+            ))}
+            <span className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-[2px]" style={{ left: at(me.peak as number), background: "var(--s-grid)" }} />
+          </div>
+          <figcaption className="mt-1 text-[0.875rem] text-muted">
+            Nettariffen kl.{"\u00a0"}18–19 hos de {ranked} selskaber, ekskl. moms: fra{" "}
+            <span className="whitespace-nowrap">{published(lo)} kr./kWh</span> til <span className="whitespace-nowrap">{published(hi)} kr./kWh</span>. Den
+            orange streg er {c.name}.
+          </figcaption>
+        </figure>
+      )}
+      <p className="mt-2 text-[0.875rem] text-muted">
+        Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}.
+      </p>
+      {/* Two ways on, as 44 px rows: to this company's row in the ranking, and (on phones, where it is three screens down)
+          to the published table; from 1024 px that table sits beside the chart. */}
+      <p className="flex flex-wrap gap-x-6 text-[1rem]">
+        {/* A plain link (a full page load), so the ranking row is the :target and gets its mark. */}
+        <a href={`/netselskaber#${c.slug}`} className="inline-flex min-h-11 items-center">
+          Se {c.name} i ranglisten
+        </a>
+        <a href="#perioder" className="inline-flex min-h-11 items-center lg:hidden">
+          Tariffen som offentliggjort
+        </a>
       </p>
       <CompanyFlags company={c} />
 
       {/* From 1024 px the published tariff sits beside the chart (adopted from variant B in v2-r1). */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-x-6">
       {cur && profile ? (
-        <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
+        <section aria-labelledby="nu" className={`mt-6 ${PANEL}`}>
           {/* The block is headed by the finding (the evening–night gap), with the nettarif share as its caption. */}
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <AnswerFigures profile={profile} finding as="h2" id="nu" />
@@ -116,6 +148,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               <>
                 <p data-testid="validity">
                   <span className="font-semibold">Tarif:</span> «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}.
+                  {upcoming[0] && (
+                    <>
+                      {" "}Næste offentliggjorte tarif gælder fra {dateDa(upcoming[0].validFrom)}: <a href="#perioder">se den under tariffen som offentliggjort</a>.
+                    </>
+                  )}
                 </p>
                 <CheckLine company={c} row={cur} />
               </>
@@ -123,11 +160,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           />
           <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets tillæg og abonnementer er ikke med.`} />
           <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="text-[16px]">Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?</p>
-            <Link
-              href={`/#selskab=${c.slug}`}
-              className="inline-flex min-h-11 items-center rounded-full border border-accent px-5 text-[16px] font-semibold text-accent no-underline hover:bg-accent-soft"
-            >
+            <p className="text-[1rem]">Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?</p>
+            <Link href={`/#selskab=${c.slug}&vis=flyt`} className={OUTLINE_BUTTON}>
               Beregn besparelsen
             </Link>
           </div>
@@ -139,10 +173,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </>
       )}
 
-      <section aria-labelledby="perioder" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-        <h2 id="perioder" className="text-[20px] font-semibold">Nettarif C som offentliggjort</h2>
-        <p className="mt-1 text-[14px] text-muted">
-          Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
+      <section aria-labelledby="perioder" className={`mt-6 ${PANEL}`}>
+        <h2 id="perioder" className="text-[1.25rem] font-semibold">Nettarif C som offentliggjort</h2>
+        <p className="mt-1 text-[0.875rem] text-muted">
+          Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr./kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
         <div className="mt-4 space-y-6">
           {cur && <TariffPeriod row={cur} label={`Gælder pr. ${dateDa(data.asOf)}`} checked={isChecked(c, cur)} evidence={evidence} />}
@@ -151,9 +185,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
         {(upcoming.length > 3 || past.length > 0) && (
-          <details className="mt-4">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true">▸</span>
+          <details className="group mt-4">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[1rem] text-accent [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>
               Flere perioder ({upcoming.length > 3 ? `${upcoming.length - 3} kommende, ` : ""}
               {past.length} tidligere)
             </summary>
@@ -169,11 +203,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         )}
         {c.extras.length > 0 && (
           <div className="mt-6">
-            <h3 className="text-[16px] font-semibold">Andre takster i selskabets prisliste, som ikke er lagt til</h3>
-            <p className="text-[14px] text-muted">
+            <h3 className="text-[1rem] font-semibold">Andre takster i selskabets prisliste, som ikke er lagt til</h3>
+            <p className="text-[0.875rem] text-muted">
               Vi ved ikke, om alle husholdninger betaler dem. Tjek selskabets eget prisblad.
             </p>
-            <ul className="mt-2 space-y-1 text-[14px]">
+            <ul className="mt-2 space-y-1 text-[0.875rem]">
               {c.extras.map((e) => (
                 <li key={e.code + e.validFrom}>
                   «{e.note ?? e.code}» ({e.code}), {periodDa(e.validFrom, e.validTo)}:{" "}
@@ -186,7 +220,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             </ul>
           </div>
         )}
-        {evidence && !evidenceShown && <p className="mt-4 text-[14px] text-muted">Krydstjek: {evidence}</p>}
+        {evidence && !evidenceShown && <p className="mt-4 text-[0.875rem] text-muted">Krydstjek: {evidence}</p>}
         <SourceLine className="sm:max-w-[32rem]" kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
       </section>
       </div>

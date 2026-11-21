@@ -33,7 +33,7 @@ export function SourceLine({ kinds, note, className = "" }: { kinds: Kind[]; not
   return (
     // The rule runs the full width of its block; the text inside keeps the reading measure.
     <div className={`mt-6 border-t border-border pt-3 ${className}`}>
-    <p className="text-[12px] leading-relaxed text-muted" data-testid="source">
+    <p className="text-[0.75rem] leading-relaxed text-muted" data-testid="source">
       <span className="font-semibold">Kilde:</span>{" "}
       {groups.map((g, gi) => (
         <span key={g.publisher}>

@@ -40,7 +40,7 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
   const extras = !compact && company.extras.length > 0;
   if (!zero && !(cur && days !== null && days <= 14) && !extras && company.issues.length === 0) return null;
   return (
-    <div className="mt-3 space-y-2 text-[14px]">
+    <div className="mt-3 space-y-2 text-[0.875rem]">
       {zero && (
         <p className={NOTICE} data-testid="zero">
           Prislisten viser 0 kr. i alle timer for denne tarif. Det er det, DataHub offentliggør, ikke en påstand om at nettet er gratis. Tjek

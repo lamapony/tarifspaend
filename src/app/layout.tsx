@@ -38,8 +38,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef1f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1418" },
+    // The header's surface colour, so the browser bar and the header read as one strip.
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#162026" },
   ],
 };
 
