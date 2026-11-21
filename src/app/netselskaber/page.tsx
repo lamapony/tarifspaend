@@ -61,7 +61,6 @@ export default function Leaderboard() {
             {lb.map((x) => {
               const short = x.row?.validTo ? (Date.parse(x.row.validTo) - Date.parse(x.row.validFrom)) / 86_400_000 <= 14 : false;
               const notes = [
-                x.company.zone,
                 x.flat && "Flad tarif",
                 short && x.row && `Gyldig til og med ${lastDayDa(x.row.validTo)}`,
                 x.status === "zero" && "Prislisten viser 0 i alle timer. Ikke rangeret",
@@ -77,10 +76,13 @@ export default function Leaderboard() {
                       area covers the whole name cell (::after), so the row is the tap target, not just the text. */}
                   <td className="relative py-3 pr-3 [overflow-wrap:anywhere] sm:py-0">
                     <span className="sm:flex sm:min-h-11 sm:flex-wrap sm:items-center sm:gap-x-3">
-                      <Link href={`/netselskab/${x.company.slug}`} className="after:absolute after:inset-0 after:content-['']">
-                        {x.company.name}
-                      </Link>
-                      <span className="mt-1 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}.</span>
+                      <span>
+                        <Link href={`/netselskab/${x.company.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                          {x.company.name}
+                        </Link>{" "}
+                        <span className="whitespace-nowrap text-[12px] text-muted sm:text-[14px]">{x.company.zone}</span>
+                      </span>
+                      {notes.length > 0 && <span className="mt-1 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}.</span>}
                     </span>
                   </td>
                   <td className="text-right">

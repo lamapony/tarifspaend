@@ -63,9 +63,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
 
   return (
-    <Page>
+    <Page current="netselskaber">
       <p className="text-[14px]">
-        <Link href="/netselskaber">Alle netselskaber</Link>
+        <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
+          Alle netselskaber
+        </Link>
       </p>
       <h1 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">{c.name}</h1>
       {me?.status === "ranked" ? (
@@ -84,7 +86,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       ) : (
         <p className="mt-3 text-[16px]">
           {me?.status === "zero"
-            ? "Ikke med i ranglisten; noten nedenfor siger hvorfor."
+            ? "Ikke med i ranglisten."
             : `Selskabet er ikke med i ranglisten, fordi ingen C-tarif gælder pr. ${dateDa(data.asOf)} i prislisten.`}
         </p>
       )}
@@ -181,7 +183,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           </div>
         )}
         {evidence && !evidenceShown && <p className="mt-4 text-[14px] text-muted">Krydstjek: {evidence}</p>}
-        <SourceLine kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
+        <SourceLine className="sm:max-w-[32rem]" kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
       </section>
     </Page>
   );

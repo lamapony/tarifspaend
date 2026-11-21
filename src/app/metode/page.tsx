@@ -36,7 +36,7 @@ export default function Metode() {
       </div>
       {/* A plain contents list for a long page: four links, no numbering. */}
       <nav aria-label="På siden" className="mt-3">
-        <ul className="flex flex-wrap gap-x-5 text-[16px]">
+        <ul className="grid grid-cols-2 gap-x-5 text-[16px] sm:flex sm:flex-wrap">
           {[
             ["#flyt", "Flyt forbruget"],
             ["#valg", "Hvilken tarif"],
@@ -56,7 +56,7 @@ export default function Metode() {
         className="-mx-4 my-4 max-w-none border-y border-border bg-surface px-4 py-4 text-[16px] font-semibold sm:mx-0 sm:rounded-[10px] sm:border sm:px-5"
         data-testid="formula"
       >
-        Pris pr. kWh = (spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift) × 1,25
+        Pris pr. kWh = (spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift)&nbsp;×&nbsp;1,25
       </p>
       <div className="max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <ul className="list-disc space-y-1 pl-5">
@@ -119,7 +119,9 @@ export default function Metode() {
             <ul className="list-disc pl-5">
               {verified.map((c) => (
                 <li key={c.number}>
-                  <Link href={`/netselskab/${c.slug}`}>{c.name}</Link>
+                  <Link href={`/netselskab/${c.slug}`} className="inline-flex min-h-11 items-center">
+                    {c.name}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -214,13 +216,13 @@ export default function Metode() {
             ))}
           </tbody>
         </table>
+        <p className="mt-3 mb-2 text-[14px] leading-relaxed text-muted">
+          Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
+          offentliggjort, uden garanti.
+        </p>
       </div>
-      <p className="mt-4 text-[14px] leading-relaxed text-muted">
-        Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
-        offentliggjort, uden garanti.
-      </p>
       {data.sample && <p className="mt-2 font-semibold text-warn">Siden viser eksempeldata, ikke rigtige tal.</p>}
-      <SourceLine kinds={["pricelist", "spot", "companies", "kommuner"]} />
+      <SourceLine kinds={["pricelist", "spot", "companies", "kommuner", "kommunenavne"]} />
     </Page>
   );
 }

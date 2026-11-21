@@ -84,8 +84,12 @@ export function Explorer() {
             <a href="/netselskaber">se alle netselskaber</a>.
           </p>
         </noscript>
-        <details className="mt-1 text-[16px]">
-          <summary className="flex min-h-11 cursor-pointer items-center text-accent">Ved du ikke, hvilket netselskab du har?</summary>
+        <details className="group mt-1 text-[16px]">
+          {/* Same disclosure marker as "Se alle 24 timer som tabel". */}
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-accent [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>
+            Ved du ikke, hvilket netselskab du har?
+          </summary>
           <div className="mt-1 space-y-3 rounded-[10px] border border-border bg-surface p-4">
             <p className="text-[14px] text-muted">
               Postnummeret afgør ikke netselskabet. Den sikre vej er adressesøgningen hos Green Power Denmark:{" "}
