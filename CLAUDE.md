@@ -89,3 +89,15 @@ No third-party requests, no cookies, no analytics.
   - In "flyt forbruget" the saving comes right after the presets and keeps its height while the visitor types; only the
     amount is big ("Du sparer **37,16 kr.** pr. gang"), so the line never wraps; errors sit under the inputs.
   - Lead under the H1 is one line (source and date). The readout's hour and band share one line.
+- Redesign v2 round 2 (2026-11-21, review round: five checkers and a task critic, then one fix pass):
+  - The picker is the result panel's identity row; the company is named once (the panel's H2 is screen-reader only).
+  - Every figure in "flyt forbruget" comes from the row the panel shows; on the other season the period counts only that
+    row's days ("på N dage med sommertariffen, X til og med Y"). An Elbil charge takes ceil(kWh / 11) hours (11 kW,
+    antagelse); once an input differs, the assumption line starts "Du regner med …" and calls the preset "Forvalget".
+  - The chart marks the finding's second hour: a dashed ink level at the 02–03 price, carried across to 19.
+  - The company page shows the rank's spread: one tick per ranked company on a 0–max scale, this company orange. The
+    leaderboard is headed by the 18–19 range and has a shared-scale bar per row; its rows are link targets.
+  - /metode carries a worked example from the data (default company, kl. 18–19) under the formula, which uses the
+    readout's five labels.
+  - Type sizes are rem. One notice slot in priority order (unknown link, no row in force, other season).
+

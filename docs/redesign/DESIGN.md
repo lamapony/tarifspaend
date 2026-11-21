@@ -26,23 +26,24 @@ Chosen in v2-r1 by the task rubric (`ROUNDS.md`: variant A "understand first", w
 
 **Opening = the decisive number and its basis, co-primary.** The first phone screen holds: company, season toggle, the
 finding (gap), the two whole prices, the nettarif-share caption and the top of the chart. Nothing else is allowed above
-the result panel than the H1 (one question), a one-line lead (source and date), the picker and the "Ved du ikke"
-disclosure.
+the result panel than the H1 (one question) and a one-line lead (source and date). v2-r2: the picker is the panel's
+identity row (the company is named once, in the box; the panel's H2 is screen-reader only), with "Ved du ikke" under it.
 
 **One result panel, reader order** (home):
 
 ```
-phone / tablet (block order)              ≥ 1024 px (three columns, 24rem | 21rem | 1fr)
-H1 · lead · picker · Ved du ikke          H1 · lead · picker · Ved du ikke
+phone / tablet (block order)              ≥ 1024 px (three columns, 22rem | 1fr | 1fr; v2-r2)
+H1 · lead                                 H1 · lead
 ┌ panel ───────────────────────┐          ┌ panel ─────────────────────────────────────────────┐
-│ name, zone        season     │          │ name, zone, season │ plot (spans two columns)      │
+│ picker, Ved du ikke ▸        │          │ picker, Ved du ▸   │ plot (spans two columns)      │
+│ zone · Sammenlign   season   │          │ zone, season       │ dashed 02–03 level → 18–19    │
 │ FINDING (gap)                │          │ FINDING            │                               │
 │ 4,01 | 1,90   caption        │          │ 4,01 | 1,90        │                               │
-│ plot                         │          │ caption            │                               │
+│ plot (02–03 level dashed)    │          │ caption            │                               │
 │ readout (= legend), table ▸  │          │────────────────────│───────────────│───────────────│
-│ ─ Flyt forbruget             │          │ Flyt forbruget     │ readout       │ Om tallene    │
-│   presets → saving → inputs  │          │ presets → saving   │ table ▸       │ Spot, Tarif,  │
-│ ─ Om tallene (notes)         │          │ inputs → period    │               │ Krydstjek, …  │
+│ ─ Flyt forbruget             │          │ readout            │ Flyt forbruget│ Om tallene    │
+│   presets → saving → inputs  │          │ table ▸            │ presets →     │ Spot, Tarif,  │
+│ ─ Om tallene (notes)         │          │                    │ saving → …    │ Krydstjek, …  │
 │ Kilde (one line)             │          │ Kilde (spans all three)                            │
 └──────────────────────────────┘          └────────────────────────────────────────────────────┘
 ```
@@ -51,16 +52,23 @@ H1 · lead · picker · Ved du ikke          H1 · lead · picker · Ved du ikke
 - The readout stays directly under the plot (it is the legend). The calculator follows the readout; notes and Kilde
   close the panel (the audit path never sits between the answer and the decision).
 - Wide screens use the width for the decision beside its evidence, not for a second argument: the three row-2
-  hairlines (calculator, readout, notes) sit level. A chart component that has to join a page grid dissolves
-  (`lg:contents`) instead of being rendered twice.
-- **Company page:** H1, rank sentence, zone line (with an in-page link to the published table on phones), then the chart
-  panel headed by the same finding; from 1024 px the published-tariff panel ("Nettarif C som offentliggjort") is the
-  right column beside it (26 rem).
+  hairlines (readout, calculator, notes) sit level, in DOM order left to right, so focus order equals reading order. A
+  chart component that has to join a page grid dissolves (`lg:contents`) instead of being rendered twice.
+- The chart shows the finding's geometry: the 18–19 bar is outlined (selected hour) and the 02–03 price is a dashed ink
+  level carried across to 19, so the gap in the heading reads as a height.
+- **Company page:** H1, rank sentence, the spread strip (every ranked company's 18–19 nettarif as a tick on one 0–max
+  scale, this company as the orange bar, a 14 px caption with min and max), zone line, then two 44 px links (its row in
+  the ranking, and on phones the published table), then the chart panel headed by the same finding; from 1024 px the
+  published-tariff panel ("Nettarif C som offentliggjort") is the right column beside it (26 rem).
+- **Leaderboard:** headed by the finding (the 18–19 range, min to max), one-line lead, labelled notes, then the table;
+  every row carries a bar on one shared scale (18–19) with a tick at 02–03, and an `id` so a company page can link to
+  its own marked row.
 - Secondary pages (leaderboard, metode, 404) keep the 46 rem column; only pages with a two-part result go wide (76 rem,
   header and footer follow).
 
 **Task limits (measured, `TASKS.md`):** T1 figures end above 1.0 viewport at every width; T3 caption above 1.0; T2
-per-run saving ends within 2.0 on a 375 × 812 phone and within 1.25 at 1440; T5 published table above 1.0 at 1440.
+per-run saving ends within 2.0 on a 375 × 812 phone (v2-r2: 1.94, so a notice above the figures no longer pushes it past
+two screens by much) and within 1.25 at 1440; T5 published table above 1.0 at 1440.
 
 ## 3. Headings and captions
 
@@ -122,6 +130,19 @@ The critic fails a page that shows any of these. Named so they can be recognised
   question the block answers instead.
 - **Two compositions merged by duplication:** rendering a block twice (one hidden per breakpoint) to get a different wide
   layout. Dissolve the wrapper into the grid (`lg:contents`) or reorder with grid placement.
+- **Name twice (v2-r2):** the company in a picker and again as a heading 90 px lower. The picker is the identity row.
+- **Two seasons in one block (v2-r2):** a per-run figure from one tariff row next to a period figure or note counted on
+  another. Every figure in a block is computed from the row the block names; a non-current row counts only its own days.
+- **Stale assumption (v2-r2):** preset text ("18 kWh rækker til ca. 100 km", "2 timer") left standing after the visitor
+  typed other numbers, or a computation that keeps the preset's hours for a larger load. Say what the text describes
+  ("Forvalget: …") and compute with what was typed.
+- **Rank without spread (v2-r2):** "Nr. 32 af 34" or a ranked table with no picture of how far apart the companies are.
+  Show the spread on one shared scale.
+- **Finding without geometry (v2-r2):** a heading comparing two hours over a chart that marks only one of them.
+- **Fixed-pixel type (v2-r2):** text sizes in px ignore the browser's font setting. Sizes are rem (12/14/16/20/28/36 px
+  at the default), and two-figure rows stack when the text no longer fits.
+- **Silent fallback (v2-r2):** an unknown company in a link, or a slow bundle, quietly showing another company's prices.
+  Name the unknown link; while a shared link loads, offer the company's own page instead.
 - **Generic dark mode, Inter, purple, identical cards, centred hero + card grid.** Plex Sans, grid-grey paper, petrol.
 
 ## 6. Tokens (summary; full tables in the root `DESIGN.md`)
@@ -133,8 +154,9 @@ The critic fails a page that shows any of these. Named so they can be recognised
 | 17–21 band | `#f3e7dc` (the only warm fill) |
 | Notice | 3 px warn rule `#8a4b00`, ink text (`NOTICE`, `src/lib/ui.ts`) |
 | Series | nettarif `#eb6834` (bottom, the subject), spot `#2a78d6`, Energinet `#1baf7a`, elafgift `#eda100`, moms grey `#aab4bb` |
-| Type | IBM Plex Sans, tabular figures; sizes 12 / 14 / 16 / 20 / 28 / 36 only |
-| Spacing | 4 px base: 4, 8, 12, 16, 24, 32, 48, 64; panels pad 16 / 24 |
+| Type | IBM Plex Sans, tabular figures; sizes 12 / 14 / 16 / 20 / 28 / 36 only, written in rem; labels semibold 600 |
+| Spacing | 4 px base: 4, 8, 12, 16, 24, 32, 48, 64; panels pad 16 / 24 (`PANEL` in `src/lib/ui.ts`); inner groups a hairline and 32 |
+| Shared classes | `PANEL`, `NOTICE`, `OUTLINE_BUTTON` in `src/lib/ui.ts`: one panel, one notice, one outlined button everywhere |
 | Shape | radius 10 panels, 999 chips, 3 bar ends; 1 px borders; no shadows except focus rings |
 | Tap targets | 44 px minimum (prev/next, chips, toggle, links in lists) |
 | Measure | running text 62ch, `text-wrap: pretty`; headings balance |
