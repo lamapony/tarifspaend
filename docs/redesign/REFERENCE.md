@@ -24,9 +24,10 @@ Plex Sans stay.
 3. **Stacked parts with the grid tariff as its own band; the readout is the legend.** Two references stack, only
    Strømligning stacks with the local tariff visible, and both it and we name the parts in the selected-hour readout
    instead of a legend box. Keep.
-4. **The chart stays one full-width column.** Every reference gives the hourly chart the full column; the only side rail
-   (OWID) is for choosing entities, not for a second argument. Tested in round v2-r1 (variant B put the calculator in a
-   rail beside the chart; see `ROUNDS.md`).
+4. **The chart gets the widest cell.** Every reference gives the hourly chart the full column; the only side rail
+   (OWID) is for choosing entities. We keep the full column on phones and tablets. From 1024 px v2-r1 tested a rail
+   (variant B) and kept a softer form of it: the plot spans two of three columns, and the column beside it holds our own
+   contribution (the answer and the calculator, rule 6), not a second chart or a KPI stack. See `ROUNDS.md`.
 5. **Source and caveat sit with the figure, not in the footer.** OWID (source in the chart panel) and Agile (caveat
    under the chart) do it; Elprisen lige nu and Strømligning bury it. For us: one Kilde line per result panel.
 6. **No reference pairs the chart with a saving calculation.** That is Tarifspænd's own contribution and must not be

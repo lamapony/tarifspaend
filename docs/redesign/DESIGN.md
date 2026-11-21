@@ -22,7 +22,45 @@ versus at night, how much of that gap is my grid company's nettarif, and what is
 
 ## 2. Composition
 
-<!-- COMPOSITION: filled in after the v2-r1 variant comparison (ROUNDS.md). -->
+Chosen in v2-r1 by the task rubric (`ROUNDS.md`: variant A "understand first", with variant B's wide grid).
+
+**Opening = the decisive number and its basis, co-primary.** The first phone screen holds: company, season toggle, the
+finding (gap), the two whole prices, the nettarif-share caption and the top of the chart. Nothing else is allowed above
+the result panel than the H1 (one question), a one-line lead (source and date), the picker and the "Ved du ikke"
+disclosure.
+
+**One result panel, reader order** (home):
+
+```
+phone / tablet (block order)              ≥ 1024 px (three columns, 24rem | 21rem | 1fr)
+H1 · lead · picker · Ved du ikke          H1 · lead · picker · Ved du ikke
+┌ panel ───────────────────────┐          ┌ panel ─────────────────────────────────────────────┐
+│ name, zone        season     │          │ name, zone, season │ plot (spans two columns)      │
+│ FINDING (gap)                │          │ FINDING            │                               │
+│ 4,01 | 1,90   caption        │          │ 4,01 | 1,90        │                               │
+│ plot                         │          │ caption            │                               │
+│ readout (= legend), table ▸  │          │────────────────────│───────────────│───────────────│
+│ ─ Flyt forbruget             │          │ Flyt forbruget     │ readout       │ Om tallene    │
+│   presets → saving → inputs  │          │ presets → saving   │ table ▸       │ Spot, Tarif,  │
+│ ─ Om tallene (notes)         │          │ inputs → period    │               │ Krydstjek, …  │
+│ Kilde (one line)             │          │ Kilde (spans all three)                            │
+└──────────────────────────────┘          └────────────────────────────────────────────────────┘
+```
+
+- The chart is the one bold element: full column on phones, two of three columns on wide screens, 320 px tall there.
+- The readout stays directly under the plot (it is the legend). The calculator follows the readout; notes and Kilde
+  close the panel (the audit path never sits between the answer and the decision).
+- Wide screens use the width for the decision beside its evidence, not for a second argument: the three row-2
+  hairlines (calculator, readout, notes) sit level. A chart component that has to join a page grid dissolves
+  (`lg:contents`) instead of being rendered twice.
+- **Company page:** H1, rank sentence, zone line (with an in-page link to the published table on phones), then the chart
+  panel headed by the same finding; from 1024 px the published-tariff panel ("Nettarif C som offentliggjort") is the
+  right column beside it (26 rem).
+- Secondary pages (leaderboard, metode, 404) keep the 46 rem column; only pages with a two-part result go wide (76 rem,
+  header and footer follow).
+
+**Task limits (measured, `TASKS.md`):** T1 figures end above 1.0 viewport at every width; T3 caption above 1.0; T2
+per-run saving ends within 2.0 on a 375 × 812 phone and within 1.25 at 1440; T5 published table above 1.0 at 1440.
 
 ## 3. Headings and captions
 

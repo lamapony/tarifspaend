@@ -119,6 +119,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | 1 | 2026-11-20 | Every route, section, control, state and data-testid above was re-checked on the after-3 build: all present (e2e 40 passed, 1 skipped as before; the moved items are listed above). No figure or source line dropped. |
 | 2 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r2/after/`): every test id in the checklist is still rendered by the code (grep of all 31 ids), e2e 40 passed, 1 skipped as before; every figure, note and source line of round 1 is present, moved or merged as listed in "Round 2" below (the only text removed is a repeated sentence: "Spotprisen er et dateret gennemsnit for <zone>, ikke dagens pris" in the chart source note, now said once in the Spot note with the zone). |
 | 3 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r3/after/`): every test id in the checklist still rendered (grep), e2e all green (1 skipped as before); every figure, note, link and source line present, moved or reworded as listed in "Round 3" below. Nothing removed. |
+| v2-r1 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/v2-r1/after/`): every test id in the checklist still rendered (grep below), e2e 43 passed, 1 skipped as before; every figure, note, link, control and source line of round 3 present; the moves are listed in the v2-r1 table at the end. |
 
 ## Round 2 (2026-11-21): added, moved, reworded (nothing dropped)
 
@@ -180,3 +181,28 @@ New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.
 | `/metode` data sources and licence line | bare table; licence line 16 px ink | table on a panel; licence line 14 px muted (same text) |
 | Company "Nettarif C som offentliggjort" | on the paper | on a panel like the other data tables (full-bleed on phones) |
 | 404 link | "alle netselskaber" | "listen over alle netselskaber" |
+
+## Redesign v2 round 1 (2026-11-21): added, moved, reworded (nothing dropped)
+
+| Item | Before (round 3) | After (v2-r1) |
+|---|---|---|
+| Home H1 | "Hvad koster en kWh hos dit netselskab, time for time?" | "Hvad koster en kWh hos dit netselskab?" ("time for time" stays in the page title, description and OG card) |
+| Home lead | "Vælg dit netselskab og se, hvor kronen går hen, time for time. Tariffer fra Energinets DataHub, hentet <asOf>." | "Tal fra Energinet, hentet <asOf>." (one line on a phone; the five parts are named by the readout, the datasets by the Kilde line) |
+| Chart block title (home, company) | "Pris pr. kWh, time for time" | the finding "Kl. 18–19 koster en kWh X kr. mere end kl. 02–03" (`answer-title`; gap of the two shown figures, `priceGap`); the label returns when there is no positive gap or a price is missing |
+| Gap caption | none | `gap`: "Nettariffen står for N % af forskellen, resten er spotgennemsnittet." (or the flat / lower / dominant sentences in `gapCaption`) |
+| Two answer figures | `dl` | same text, now `answer-figures` inside `answer` |
+| Home: notes (Spot, Tarif, Krydstjek, Elafgift, data age) | beside the readout from 640 px | own block "Om tallene" after the calculator (`chart-notes`, same lines); beside the readout from 1024 px |
+| Tarif note (home) | "… gyldig <period>. Alle perioder for …" | adds "Næste offentliggjorte tarif gælder fra <dato>." when a later row is published (any season) |
+| Flyt forbruget | own panel with its own H2 and Kilde | inside the result panel (`move`, `role=region`, H3 "Flyt forbruget væk fra kl. 18"); its caveat text moved into the panel's one Kilde line (same words) |
+| Flyt lead | "Hvad koster det samme forbrug, startet kl. 18 eller på døgnets billigste starttid? Regnet med <tarif> hos <navn> ovenfor." | "Det samme forbrug startet kl. 18 eller på døgnets billigste starttid, regnet med <tarif> ovenfor." |
+| Flyt order | presets → inputs → assumptions → result → period | presets → result (`move-result`: `move-saving`, `move-costs`, `flat-grid-note`; fixed height) → inputs → errors → assumptions → period (`year`, `year-note`) |
+| Flyt big figure | "Du sparer X kr. pr. gang" all at 28 px | "Du sparer" and "pr. gang" at 16 px, the amount at 28 px (never wraps while typing) |
+| `kwh-error` | replaced the result | under the inputs; the result shows "Du sparer – pr. gang" and "Skriv antal kWh pr. gang nedenfor." |
+| `perweek-error` | inside the result | under the inputs |
+| Readout hour | "Kl. 18–19" with the band on a second line | one line: "Kl. 18–19 spidslast" |
+| Kommune "Vælg" | picked the company, helper stayed open, result out of view | picks the company, closes the helper, scrolls to the result and focuses its heading (reduced motion: no smooth scroll) |
+| Home and company width | 46 rem | 76 rem from 1024 px (header and footer follow); secondary pages unchanged |
+| Company: "Nettarif C som offentliggjort" | under the chart panel | from 1024 px the right column beside the chart panel; on phones the zone line ends "Se ranglisten eller tariffen som offentliggjort" (in-page link to `#perioder`) |
+
+New test ids: `answer`, `answer-title`, `answer-figures`, `gap`, `move`, `move-saving`. New unit: `priceGap`
+(`docs/MODEL.md` case E). New e2e assertion: typing an invalid kWh does not move the input.
