@@ -3,11 +3,11 @@ import { dateDa, isoDatesDa, lastDayDa, parseNum, periodDa, untilDa } from "@/li
 
 describe("validity wording never produces broken Danish", () => {
   it("closed periods name the last day (ValidTo is exclusive)", () => {
-    expect(periodDa("2026-10-01", "2027-01-01")).toBe("1. oktober 2026 til og med 31. december 2026");
-    expect(untilDa("2027-01-01")).toBe("til og med 31. december 2026");
+    expect(periodDa("2026-10-01", "2027-01-01")).toBe("1.\u00a0oktober 2026 til og med 31.\u00a0december 2026");
+    expect(untilDa("2027-01-01")).toBe("til og med 31.\u00a0december 2026");
   });
   it("open-ended periods say so, never 'til og med indtil videre'", () => {
-    expect(periodDa("2026-10-01", null)).toBe("fra 1. oktober 2026, uden slutdato");
+    expect(periodDa("2026-10-01", null)).toBe("fra 1.\u00a0oktober 2026, uden slutdato");
     expect(untilDa(null)).toBe("uden slutdato");
     expect(lastDayDa(null)).toBe("uden slutdato");
     expect(periodDa("2026-10-01", null)).not.toMatch(/til og med (indtil|uden)/);

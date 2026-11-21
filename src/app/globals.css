@@ -96,5 +96,4 @@ html[data-hash-pending] [data-explorer] { visibility: hidden; }
   table.manifest td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
   table.manifest td[data-label] > span.block { display: inline; }
   table.manifest td[data-label] > span.block::before { content: ", "; }
-  table.manifest td:first-child > a { font-weight: 600; }
 }

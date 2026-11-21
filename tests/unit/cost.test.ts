@@ -142,14 +142,14 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
     expect(y.days).toBe(2);
     expect(y.contiguous).toBe(false);
     expect([y.firstDate, y.lastDate]).toEqual(["2026-11-18", "2026-11-25"]);
-    expect(savingLabel(y)).toBe("på 2 dage med offentliggjort tarif mellem 18. november 2026 og 25. november 2026");
+    expect(savingLabel(y)).toBe("på 2 dage med offentliggjort tarif mellem 18.\u00a0november 2026 og 25.\u00a0november 2026");
   });
   it("coverage that starts after today is not 'the next N days' either", () => {
     const c = company([{ code: "C", note: null, validFrom: "2026-11-20", validTo: "2026-11-23", prices: prof(0.2, 0.4, 1.0) }]);
     const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
     expect([y.days, y.contiguous]).toEqual([3, false]);
-    expect(savingLabel(y)).toBe("på 3 dage med offentliggjort tarif mellem 20. november 2026 og 22. november 2026");
-    expect(savingLabel({ days: 1, firstDate: "2026-11-25", lastDate: "2026-11-25", contiguous: false })).toBe("på 1 dag med offentliggjort tarif, 25. november 2026");
+    expect(savingLabel(y)).toBe("på 3 dage med offentliggjort tarif mellem 20.\u00a0november 2026 og 22.\u00a0november 2026");
+    expect(savingLabel({ days: 1, firstDate: "2026-11-25", lastDate: "2026-11-25", contiguous: false })).toBe("på 1 dag med offentliggjort tarif, 25.\u00a0november 2026");
   });
   it("a fully published year is contiguous and says 'om året'", () => {
     const c = company([{ code: "C", note: null, validFrom: "2026-01-01", validTo: null, prices: prof(0.2, 0.4, 1.0) }]);

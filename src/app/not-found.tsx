@@ -13,7 +13,7 @@ export default function NotFound() {
     <Page>
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Siden findes ikke</h1>
       <p className="mt-3 text-[16px] leading-relaxed">
-        Adressen er forkert eller siden er flyttet. Gå til <Link href="/">forsiden</Link> eller se <Link href="/netselskaber">ranglisten over alle netselskaber</Link>.
+        Adressen er forkert eller siden er flyttet. Gå til <Link href="/">forsiden</Link> eller se <Link href="/netselskaber">listen over alle netselskaber</Link>.
       </p>
       <section aria-labelledby="selskaber" className="mt-10">
         <h2 id="selskaber" className="text-[20px] font-semibold">

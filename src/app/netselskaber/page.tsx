@@ -71,26 +71,27 @@ export default function Leaderboard() {
               return (
                 <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
                   <td className="pr-2 text-right">
-                    <span className="flex min-h-11 items-center justify-end">{x.status === "ranked" ? x.rank : "–"}</span>
+                    <span className="block py-3 sm:flex sm:min-h-11 sm:items-center sm:justify-end sm:py-0">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
-                  {/* Phones: the labels under the name. From 640 px: one line per company, labels after the name. */}
-                  <td className="pb-2 pr-3 [overflow-wrap:anywhere] sm:pb-0">
+                  {/* Phones: the labels under the name. From 640 px: one line per company, labels after the name. The link's hit
+                      area covers the whole name cell (::after), so the row is the tap target, not just the text. */}
+                  <td className="relative py-3 pr-3 [overflow-wrap:anywhere] sm:py-0">
                     <span className="sm:flex sm:min-h-11 sm:flex-wrap sm:items-center sm:gap-x-3">
-                      <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center py-1 sm:inline-flex">
+                      <Link href={`/netselskab/${x.company.slug}`} className="after:absolute after:inset-0 after:content-['']">
                         {x.company.name}
                       </Link>
-                      <span className="-mt-2 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}</span>
+                      <span className="mt-1 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}.</span>
                     </span>
                   </td>
                   <td className="text-right">
-                    <span className="flex min-h-11 items-center justify-end">
+                    <span className="block py-3 sm:flex sm:min-h-11 sm:items-center sm:justify-end sm:py-0">
                       <span data-figure="peak">
                         <Dec v={published(x.peak)} frac={peakFrac} />
                       </span>
                     </span>
                   </td>
                   <td className="pl-5 text-right">
-                    <span className="flex min-h-11 items-center justify-end">
+                    <span className="block py-3 sm:flex sm:min-h-11 sm:items-center sm:justify-end sm:py-0">
                       <span data-figure="night">
                         <Dec v={published(x.night)} frac={nightFrac} />
                       </span>

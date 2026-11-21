@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
 import { ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
@@ -33,6 +34,23 @@ export default function Metode() {
           forbrug nedenfor.
         </p>
       </div>
+      {/* A plain contents list for a long page: four links, no numbering. */}
+      <nav aria-label="På siden" className="mt-3">
+        <ul className="flex flex-wrap gap-x-5 text-[16px]">
+          {[
+            ["#flyt", "Flyt forbruget"],
+            ["#valg", "Hvilken tarif"],
+            ["#konstanter", "Konstanter"],
+            ["#kilder", "Datakilder"],
+          ].map(([href, label]) => (
+            <li key={href}>
+              <a href={href} className="flex min-h-11 items-center">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       {/* The formula is a panel like the other panels: full column width, full-bleed on phones. */}
       <p
         className="-mx-4 my-4 max-w-none border-y border-border bg-surface px-4 py-4 text-[16px] font-semibold sm:mx-0 sm:rounded-[10px] sm:border sm:px-5"
@@ -51,31 +69,39 @@ export default function Metode() {
             {dateDa(data.spot.to)}. Først gennemsnit pr. dag og time, derefter over dagene, så hver dag vejer lige meget. Det er et dateret øjebliksbillede, ikke dagens pris.
           </li>
           <li>
-            <strong>Energinet:</strong> transmissionsnettarif (40000) <span data-figure="c-40000">{published(ch.transmission)}</span> kr./kWh og systemtarif (41000){" "}
-            <span data-figure="c-41000">{published(ch.system)}</span> kr./kWh pr. {dateDa(data.asOf)}. For en kommende tarif bruges Energinets satser på tariffens startdato.
+            <strong>Energinet:</strong> transmissionsnettarif (40000) <span data-figure="c-40000">{published(ch.transmission)}</span>&nbsp;kr./kWh og systemtarif (41000){" "}
+            <span data-figure="c-41000">{published(ch.system)}</span>&nbsp;kr./kWh pr. {dateDa(data.asOf)}. For en kommende tarif bruges Energinets satser på tariffens startdato.
           </li>
           <li>
-            <strong>Elafgift:</strong> DataHub-taksten EA-001, <span data-figure="c-ea001">{published(ch.elafgift)}</span> kr./kWh pr. {dateDa(data.asOf)}. Krydstjekket mod
+            <strong>Elafgift:</strong> DataHub-taksten EA-001, <span data-figure="c-ea001">{published(ch.elafgift)}</span>&nbsp;kr./kWh pr. {dateDa(data.asOf)}. Krydstjekket mod
             Skattestyrelsen (se konstanter).
           </li>
           <li>
-            <strong>Moms:</strong> 25 % af summen.
+            <strong>Moms:</strong> 25&nbsp;% af summen.
           </li>
         </ul>
         <p>
           <strong>Ikke med:</strong> elselskabets eget tillæg pr. kWh, abonnementer (netselskabets og Energinets), gebyrer, rabatordninger og særlige tariffer for
           egenproducenter, elvarme over 4.000&nbsp;kWh, B- og A-kunder. Din faktiske regning er derfor højere.
         </p>
-        <p>
-          <strong>Flyt forbruget:</strong> en opgave bruger et antal kWh fordelt ligeligt over et helt antal timer. Vi sammenligner start kl. 18 med den starttid, der giver
-          den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn). Besparelsen over de næste 52 uger regnes dag for dag: gangene om
-          ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif, der er offentliggjort for netop den dag.
-        </p>
-        <p>
-          Dage uden offentliggjort tarif
-          tæller ikke med; så skriver vi «over de næste N uger» (eller dage) i stedet for «om året». Er der et hul i de offentliggjorte dage, skriver vi antallet
-          af dage og datoerne i stedet for «de næste». Spotgennemsnittet er det samme for alle dage.
-        </p>
+      </div>
+
+      <H2 id="flyt">Flyt forbruget</H2>
+      <div className="mt-3 max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>En opgave bruger et antal kWh fordelt ligeligt over et helt antal timer.</li>
+          <li>
+            Vi sammenligner start kl. 18 med den starttid, der giver den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn).
+          </li>
+          <li>
+            Besparelsen over de næste 52 uger regnes dag for dag: gangene om ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif,
+            der er offentliggjort for netop den dag. Spotgennemsnittet er det samme for alle dage.
+          </li>
+          <li>
+            Dage uden offentliggjort tarif tæller ikke med; så skriver vi «over de næste N uger» (eller dage) i stedet for «om året». Er der et hul i de offentliggjorte
+            dage, skriver vi antallet af dage og datoerne i stedet for «de næste».
+          </li>
+        </ul>
       </div>
 
       <H2 id="valg">Hvilken tarif er husholdningens?</H2>
@@ -87,12 +113,19 @@ export default function Metode() {
         <p>
           En tarif gælder fra «gyldig fra» og til, men ikke med, «gyldig til». Dækker flere rækker samme dag, gælder den nyeste. Tariffer kan være startet i et tidligere år.
         </p>
+        {verified.length > 0 && (
+          <>
+            <p>Den gældende periode er krydstjekket mod selskabets eget prisblad ({checkedOn.map(dateDa).join(", ")}) hos:</p>
+            <ul className="list-disc pl-5">
+              {verified.map((c) => (
+                <li key={c.number}>
+                  <Link href={`/netselskab/${c.slug}`}>{c.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         <p>
-          {verified.length > 0 && (
-            <>
-              Den gældende periode er krydstjekket mod selskabets eget prisblad ({checkedOn.map(dateDa).join(", ")}): {verified.map((c) => c.name).join(", ")}.{" "}
-            </>
-          )}
           Et krydstjek gælder én periode og de 24 timepriser, vi sammenlignede. Ændrer DataHub prisen, eller træder en ny periode i kraft, vises perioden med mærket
           «Ikke krydstjekket mod selskabets prisblad», indtil den er tjekket igen. Det gælder også alle andre selskaber.
         </p>
@@ -113,7 +146,7 @@ export default function Metode() {
           <li key={c.label} className="py-3">
             <p className="text-[16px]">
               <strong className="font-semibold">{c.label}</strong>
-              {typeof c.value === "number" ? <>: {published(c.value)}</> : null}
+              {typeof c.value === "number" ? <>: {c === MOMS_C ? `${published(c.value * 100)}\u00a0%` : `${published(c.value)}\u00a0kr./kWh`}</> : null}
               {Array.isArray(c.value) ? <>: {c.value.map((b) => `${b.name} ${b.hours}`).join(", ")}</> : null}
               {typeof c.value === "string" ? <>: {c.value}</> : null}
             </p>
@@ -145,7 +178,7 @@ export default function Metode() {
       </ul>
 
       <H2 id="kilder">Datakilder</H2>
-      <div className="mt-3">
+      <div className="-mx-4 mt-3 border-y border-border bg-surface px-4 py-2 sm:mx-0 sm:rounded-[10px] sm:border sm:px-5">
         <table className="manifest w-full text-left text-[14px]" data-testid="manifest">
           <caption className="sr-only">Datakilder med udgiver, periode, hentetidspunkt og antal rækker</caption>
           <thead>
@@ -157,7 +190,7 @@ export default function Metode() {
           </thead>
           <tbody>
             {data.manifest.map((m) => (
-              <tr key={m.id} className="border-b border-border align-top">
+              <tr key={m.id} className="border-b border-border align-top last:border-0">
                 <td className="py-2 pr-3">
                   <a href={m.url} target="_blank" rel="noopener noreferrer">
                     {m.dataset}

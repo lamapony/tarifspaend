@@ -15,11 +15,14 @@ export const wholeKr = (v: number | null): string =>
 
 const MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
 
-/** "2026-10-01" -> "1. oktober 2026". A missing date reads as unknown, never as a made-up date. */
+/**
+ * "2026-10-01" -> "1. oktober 2026" (a no-break space after the day, so "1." never ends a line on a phone). A missing
+ * date reads as unknown, never as a made-up date.
+ */
 export function dateDa(d: string | null): string {
   if (!d) return "ukendt dato";
   const [y, m, day] = d.slice(0, 10).split("-").map(Number);
-  return `${day}. ${MONTHS[m - 1]} ${y}`;
+  return `${day}.\u00a0${MONTHS[m - 1]} ${y}`;
 }
 
 /**
