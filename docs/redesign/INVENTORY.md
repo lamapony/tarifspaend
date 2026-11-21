@@ -146,3 +146,22 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | Chart, published 0 nettarif | no orange at all | 3 px orange baseline under each such bar |
 
 New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.
+
+## Round 3 (2026-11-21): added, moved, reworded (nothing dropped)
+
+| Item | Before (round 2) | After (round 3) |
+|---|---|---|
+| Leaderboard H1 | "Nettarif kl. 18 hos alle netselskaber" | "Nettarif kl. 18–19 hos alle netselskaber" (same hour as the column and the company page) |
+| Leaderboard row labels (zone, "Flad tarif", "Gyldig til og med …", "Ikke rangeret", "Krydstjekket") | 12 px line under the name | phones: unchanged; from 640 px on the name's line at 14 px (one line per company) |
+| Leaderboard labelled note and ranked-count footnote | 12 px | 14 px (same text) |
+| Table toggle "Se alle 24 timer som tabel" (home, company) | under both columns from 640 px (below the taller notes) | in the readout column, right under "I alt inkl. moms"; the table opens in that column at 12 px |
+| Source line hairline | as wide as the 62ch text | runs the width of its block; the text keeps the measure (same text, same test id) |
+| `/metode` constants and presets | eight bordered cards | one panel with hairline rows: label and value 16 px, source and check date 14 px muted (same text, links, dates) |
+| `/metode` data sources | columns Datasæt, Udgiver, Periode, Hentet, Rækker; ISO dates | Datasæt (publisher and licence under the name), "Periode og hentet" (period read in Danish dates, "hentet …" under it), Rækker; the pipeline text is unchanged, dates are shown in Danish and never break |
+| Source line `companies` / `kommuner` period | "2026-10" | "oktober 2026" (display of the same manifest value) |
+| `/metode` kommune helper month | "2026-11" | "november 2026" |
+| 404 | H1 and one sentence with two links | same, plus "Ledte du efter et netselskab?" with links to all 35 company pages (static, no JavaScript); footer sits at the bottom of the screen |
+| Footer link "Sådan regner vi" | could wrap inside the link | never wraps |
+| Season toggle (keyboard) | two tab stops | one tab stop, arrow keys move and select (ARIA radio group) |
+| Company list (keyboard) | the open list was a tab stop | not a tab stop (driven from the input) |
+| Forced colours | bars and selected states would vanish (backgrounds become Canvas) | bars, band and legend swatches keep their colours; selected season, preset chip and active option take the system highlight |

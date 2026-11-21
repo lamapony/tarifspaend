@@ -133,7 +133,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </>
       )}
 
-      <section aria-labelledby="perioder" className="mt-10">
+      <section aria-labelledby="perioder" className="mt-10 sm:max-w-[32rem]">
         <h2 id="perioder" className="text-[20px] font-semibold">Nettarif C som offentliggjort</h2>
         <p className="mt-1 text-[14px] text-muted">
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.

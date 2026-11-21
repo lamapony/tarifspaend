@@ -21,25 +21,33 @@ export default function Leaderboard() {
   const peakFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.peak))));
   const nightFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.night))));
   return (
-    <Page>
+    <Page current="netselskaber">
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18–19 hos alle netselskaber</h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted">
         Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19
-        (spidslast hos de fleste). Spot, Energinet, elafgift og moms er ens i samme område og er ikke med.
+        (spidslast hos de fleste).
       </p>
       <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
       <section aria-labelledby="liste" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-4 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
         <h2 id="liste" className="sr-only">Rangliste</h2>
-        <p className="text-[14px] leading-relaxed text-muted" data-testid="leaderboard-notes">
-          <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
-          billige ud kl. 18, men er dyre om natten. <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad;
-          de øvrige er ikke krydstjekket.
-        </p>
-        <table className="mt-2 w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
+        {/* One labelled line per term, so the labels in the rows are explained once. */}
+        <div className="space-y-1 text-[14px] leading-relaxed text-muted" data-testid="leaderboard-notes">
+          <p>
+            <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
+            billige ud kl. 18, men er dyre om natten.
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">Ikke med:</strong> spot, Energinet, elafgift og moms. De er ens i samme område.
+          </p>
+        </div>
+        <table className="mt-3 w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
           <caption className="sr-only">Netselskaber efter nettarif kl. 18–19, laveste først, kr. pr. kWh ekskl. moms</caption>
           <thead>
             <tr className="border-b border-border text-left align-bottom text-[14px] text-muted">
-              <th scope="col" className="py-2 pr-1 font-normal">Nr.</th>
+              <th scope="col" className="py-2 pr-2 text-right font-normal">Nr.</th>
               <th scope="col" className="py-2 font-normal">Netselskab</th>
               <th scope="col" className="whitespace-nowrap py-2 text-right font-normal">
                 Kl. 18–19<span className="block text-[12px]">kr./kWh</span>
@@ -62,8 +70,8 @@ export default function Leaderboard() {
               ].filter(Boolean);
               return (
                 <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
-                  <td className="pr-1">
-                    <span className="flex min-h-11 items-center">{x.status === "ranked" ? x.rank : "–"}</span>
+                  <td className="pr-2 text-right">
+                    <span className="flex min-h-11 items-center justify-end">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
                   {/* Phones: the labels under the name. From 640 px: one line per company, labels after the name. */}
                   <td className="pb-2 pr-3 [overflow-wrap:anywhere] sm:pb-0">
@@ -71,7 +79,7 @@ export default function Leaderboard() {
                       <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center py-1 sm:inline-flex">
                         {x.company.name}
                       </Link>
-                      <span className="block text-[12px] text-muted sm:inline sm:text-[14px]">{notes.join(". ")}</span>
+                      <span className="-mt-2 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}</span>
                     </span>
                   </td>
                   <td className="text-right">

@@ -157,7 +157,7 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
                     Fra {dateDa(nextChange)} gælder en anden tarif
                     {nextMove ? (
                       <>
-                        , hvor samme flytning sparer <span className="whitespace-nowrap" data-figure="next-saving">{kr(nextMove.saving)}</span> pr. gang
+                        , hvor samme flytning sparer <span className="whitespace-nowrap font-semibold text-foreground" data-figure="next-saving">{kr(nextMove.saving)}</span> pr. gang
                       </>
                     ) : null}
                     , så beløbet er ikke prisen pr. gang ganget op.{" "}

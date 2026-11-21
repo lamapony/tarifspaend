@@ -33,6 +33,9 @@ export function isoDatesDa(text: string): string {
     .replace(/\b(\d{4})-(\d{2})\b(?!-)/g, (m, y: string, mo: string) => (Number(mo) >= 1 && Number(mo) <= 12 ? `${MONTHS[Number(mo) - 1]}\u00a0${y}` : m));
 }
 
+/** A manifest period as reader text: the DataHub field name becomes Danish ("ValidFrom 2014-01-01 til …" -> "Startdato fra 1. januar 2014 til …"). */
+export const manifestPeriodDa = (text: string): string => isoDatesDa(text.replace(/^ValidFrom /, "Startdato fra "));
+
 /** The last day a row applies (ValidTo is exclusive): "2027-01-01" -> "31. december 2026". Open-ended: "uden slutdato". */
 export function lastDayDa(validTo: string | null): string {
   if (!validTo) return "uden slutdato";

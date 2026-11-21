@@ -5,7 +5,7 @@ import { ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/const
 import { chargesOn, isChecked } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
-import { dateDa, isoDatesDa, published } from "@/lib/format";
+import { dateDa, isoDatesDa, manifestPeriodDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -22,19 +22,25 @@ const H2 = ({ id, children }: { id: string; children: React.ReactNode }) => (
 
 export default function Metode() {
   const ch = chargesOn(data.energinet, data.asOf);
-  const verified = data.companies.filter((c) => isChecked(c, currentRow(c.rows, data.asOf)));
+  const verified = data.companies.filter((c) => isChecked(c, currentRow(c.rows, data.asOf))).sort((a, b) => a.name.localeCompare(b.name, "da"));
   const checkedOn = [...new Set(verified.map((c) => c.crosscheck?.checkedOn).filter((d): d is string => !!d))].sort();
   return (
-    <Page>
+    <Page current="metode">
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Sådan regner vi</h1>
       <div className="mt-4 max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <p>
           Prisen for én kWh i en given time er summen af fem dele. Alle tal kommer fra Energinets Energi Data Service, undtagen momssatsen og antagelserne om
           forbrug nedenfor.
         </p>
-        <p className="rounded-[10px] border border-border bg-surface p-4 font-semibold" data-testid="formula">
-          Pris pr. kWh = (spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift) × 1,25
-        </p>
+      </div>
+      {/* The formula is a panel like the other panels: full column width, full-bleed on phones. */}
+      <p
+        className="-mx-4 my-4 max-w-none border-y border-border bg-surface px-4 py-4 text-[16px] font-semibold sm:mx-0 sm:rounded-[10px] sm:border sm:px-5"
+        data-testid="formula"
+      >
+        Pris pr. kWh = (spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift) × 1,25
+      </p>
+      <div className="max-w-[36rem] space-y-3 text-[16px] leading-relaxed">
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Nettarif:</strong> netselskabets tarif for husholdninger (C-kunder, 0,4 kV) for hver af døgnets 24 timer, fra DataHub-prislisten (ChargeType D03).
@@ -58,7 +64,7 @@ export default function Metode() {
         </ul>
         <p>
           <strong>Ikke med:</strong> elselskabets eget tillæg pr. kWh, abonnementer (netselskabets og Energinets), gebyrer, rabatordninger og særlige tariffer for
-          egenproducenter, elvarme over 4.000 kWh, B- og A-kunder. Din faktiske regning er derfor højere.
+          egenproducenter, elvarme over 4.000&nbsp;kWh, B- og A-kunder. Din faktiske regning er derfor højere.
         </p>
         <p>
           <strong>Flyt forbruget:</strong> en opgave bruger et antal kWh fordelt ligeligt over et helt antal timer. Vi sammenligner start kl. 18 med den starttid, der giver
@@ -100,7 +106,7 @@ export default function Metode() {
       <p className="mt-2 text-[14px] text-muted">Tal, der ikke kommer fra de hentede data. Hver har en kilde og en dato for kontrol.</p>
       {/* One panel with hairline rows (not a stack of cards): label and value at body size, the source on a muted line. */}
       <ul
-        className="-mx-4 mt-3 divide-y divide-border border-y border-border bg-surface px-4 sm:mx-0 sm:max-w-[36rem] sm:rounded-[10px] sm:border sm:px-5"
+        className="-mx-4 mt-3 divide-y divide-border border-y border-border bg-surface px-4 sm:mx-0 sm:rounded-[10px] sm:border sm:px-5"
         data-testid="constants"
       >
         {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS].map((c) => (
@@ -139,7 +145,7 @@ export default function Metode() {
       </ul>
 
       <H2 id="kilder">Datakilder</H2>
-      <div className="mt-3 sm:max-w-[36rem]">
+      <div className="mt-3">
         <table className="manifest w-full text-left text-[14px]" data-testid="manifest">
           <caption className="sr-only">Datakilder med udgiver, periode, hentetidspunkt og antal rækker</caption>
           <thead>
@@ -156,7 +162,7 @@ export default function Metode() {
                   <a href={m.url} target="_blank" rel="noopener noreferrer">
                     {m.dataset}
                   </a>
-                  <span className="block text-[12px] text-muted">
+                  <span className="block text-muted">
                     {m.publisher}. Licens:{" "}
                     <a href={m.licenceUrl} target="_blank" rel="noopener noreferrer">
                       {m.licence}
@@ -164,19 +170,19 @@ export default function Metode() {
                   </span>
                 </td>
                 <td className="py-2 pr-3" data-label="Periode">
-                  {isoDatesDa(m.period)}
-                  <span className="block text-[12px] text-muted">hentet {dateDa(m.fetchedAt).replace(/ /g, "\u00a0")}</span>
+                  {manifestPeriodDa(m.period)}
+                  <span className="block text-muted">hentet {dateDa(m.fetchedAt).replace(/ /g, "\u00a0")}</span>
                 </td>
                 <td className="whitespace-nowrap py-2 text-right" data-label="Rækker">
                   {m.rows.toLocaleString("da-DK")}
-                  <span className="block text-[12px] text-muted">{m.kept.toLocaleString("da-DK")} brugt</span>
+                  <span className="block text-muted">{m.kept.toLocaleString("da-DK")} brugt</span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-[36rem] text-[14px] leading-relaxed">
+      <p className="mt-4 max-w-[36rem] text-[14px] leading-relaxed text-muted">
         Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
         offentliggjort, uden garanti.
       </p>
