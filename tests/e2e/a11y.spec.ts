@@ -74,3 +74,21 @@ test("reduced motion: no transitions", async ({ page }) => {
   const marker = page.locator("summary span[aria-hidden]").first();
   expect(await marker.evaluate((e) => getComputedStyle(e).transitionDuration)).toMatch(/^0s/);
 });
+
+test("keyboard: the season group is one tab stop with arrow keys; the open company list is not a tab stop", async ({ page }) => {
+  await page.goto("/");
+  const radios = page.getByRole("radiogroup", { name: "Sæson" }).getByRole("radio");
+  if ((await radios.count()) === 2) {
+    const checked = page.getByRole("radiogroup", { name: "Sæson" }).locator('[aria-checked="true"]');
+    await checked.focus();
+    const before = await checked.textContent();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('[role="radio"][aria-checked="true"]')).not.toHaveText(before!);
+    await expect(page.locator('[role="radio"][aria-checked="true"]')).toBeFocused();
+    expect(await radios.evaluateAll((els) => els.filter((e) => e.getAttribute("tabindex") === "0").length)).toBe(1);
+  }
+  await page.getByRole("combobox", { name: "Dit netselskab" }).click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.getAttribute("role"))).not.toBe("listbox");
+});

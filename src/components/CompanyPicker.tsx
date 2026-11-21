@@ -101,6 +101,8 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
           id={`${id}-list`}
           role="listbox"
           aria-label="Netselskaber"
+          // Scrollable lists are tab stops in Chromium; this one is driven from the input (aria-activedescendant).
+          tabIndex={-1}
           className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[10px] border border-border bg-surface py-1 shadow-lg"
         >
           {matches.length === 0 && <li className="px-3 py-3 text-[16px] text-muted">Intet netselskab matcher «{text}»</li>}
