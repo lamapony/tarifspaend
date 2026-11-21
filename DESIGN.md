@@ -1,5 +1,9 @@
 # Tarifspænd: design tokens
 
+> Since redesign v2 (2026-11-21) the rulebook is `docs/redesign/DESIGN.md` (reader job, composition, data honesty,
+> rejected reflexes). This file keeps the token tables and per-round component detail. Where the two differ on layout,
+> `docs/redesign/DESIGN.md` is current; the "Layout" section below is the round 1 decision, superseded by its section 2.
+
 ## Layout (one choice, justified)
 One centred column (max 46rem), task order top to bottom: pick company → chart → "flyt forbruget" → sources.
 Why: the chart needs the full width on a 375 px phone, the reading order equals the task order, and a desktop

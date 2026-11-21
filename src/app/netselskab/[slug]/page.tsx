@@ -63,7 +63,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
 
   return (
-    <Page current="netselskaber">
+    <Page current="netselskaber" wide>
       <p className="text-[14px]">
         <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
           Alle netselskaber
@@ -92,16 +92,20 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       )}
       <p className="mt-2 text-[14px] text-muted">
         Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}. <Link href="/netselskaber">Se ranglisten</Link>
+        {/* On phones the published table is three screens down; from 1024 px it sits beside the chart. */}
+        <span className="lg:hidden">
+          {" "}eller <a href="#perioder">tariffen som offentliggjort</a>
+        </span>
       </p>
       <CompanyFlags company={c} />
 
+      {/* From 1024 px the published tariff sits beside the chart (adopted from variant B in v2-r1). */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-x-6">
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-          <h2 id="nu" className="text-[20px] font-semibold">
-            Pris pr. kWh, time for time
-          </h2>
+          {/* The block is headed by the finding (the evening–night gap), with the nettarif share as its caption. */}
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
-          <AnswerFigures profile={profile} />
+          <AnswerFigures profile={profile} finding as="h2" id="nu" />
           <TariffChart
             profile={profile}
             spot={data.spot.zones[c.zone]}
@@ -185,6 +189,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         {evidence && !evidenceShown && <p className="mt-4 text-[14px] text-muted">Krydstjek: {evidence}</p>}
         <SourceLine className="sm:max-w-[32rem]" kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
       </section>
+      </div>
     </Page>
   );
 }

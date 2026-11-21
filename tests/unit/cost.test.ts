@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -264,5 +264,26 @@ describe("monthsLabel: name a row by its months when its season name contradicts
     expect(monthsLabel({ validFrom: "2026-04-01", validTo: "2026-10-01" })).toBeNull();
     expect(monthsLabel({ validFrom: "2026-11-16", validTo: "2026-11-21" })).toBeNull();
     expect(monthsLabel({ validFrom: "2026-09-01", validTo: null })).toBeNull();
+  });
+});
+
+describe("priceGap (docs/MODEL.md, case E)", () => {
+  const c = { transmission: 0.043, system: 0.072, elafgift: 0.008 };
+  const flatNight = hourComponents(400, 0.1, c);
+  const peak = hourComponents(2000, 0.9, c);
+  const profile = Array.from({ length: 24 }, (_, h) => (h === 18 ? peak : flatNight));
+  it("gives the gap of the two shown figures and the nettarif share", () => {
+    const g = priceGap(profile)!;
+    expect(g.peak).toBe(Math.round(peak.total! * 100) / 100);
+    expect(g.gap).toBeCloseTo(g.peak - g.night, 10);
+    // parts ex moms: nettarif +0.8, spot +1.6 → 1/3 and 2/3
+    expect(g.gridShare).toBeCloseTo(1 / 3, 10);
+    expect(g.spotShare).toBeCloseTo(2 / 3, 10);
+  });
+  it("is null when a price is missing, and gives no shares when there is no gap", () => {
+    const missing = profile.map((p, h) => (h === 2 ? hourComponents(null, 0.1, c) : p));
+    expect(priceGap(missing)).toBeNull();
+    const same = Array.from({ length: 24 }, () => flatNight);
+    expect(priceGap(same)).toMatchObject({ gap: 0, gridShare: null, spotShare: null });
   });
 });

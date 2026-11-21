@@ -51,9 +51,11 @@ No third-party requests, no cookies, no analytics.
   - Running text has a 62ch measure and text-wrap pretty; headings balance.
   - A flat shown nettarif gets a muted note in "flyt forbruget": the per-run saving then comes from spot only.
 - Redesign round 2 (2026-11-21, core flow):
-  - One title per chart block, above the two figures: "Pris pr. kWh, time for time"; the unit is the y-axis caption. The figure labels are the binding "Hele prisen kl. 18–19, inkl. moms".
+  - One title per chart block, above the two figures; the unit is the y-axis caption. The figure labels are the binding "Hele prisen kl. 18–19, inkl. moms". (v2-r1: the title is now the finding, see below.)
   - Under the chart: the readout, the table toggle right under its total, then one note list (Spot, Tarif, Krydstjek,
-    Elafgift), each line led by its semibold label, 14 px muted; beside the readout from 640 px. Then Kilde.
+    Elafgift), each line led by its semibold label, 14 px muted. Then Kilde. (v2-r1: on the home page the notes close the
+    panel under "Om tallene", after the calculator; beside the readout only from 1024 px. The company page keeps them
+    beside the readout from 640 px.)
   - One notice style everywhere (`NOTICE` in `src/lib/ui.ts`): a thin warm rule and ink text, never a filled block
     (the warm fill means the 17–21 band) and never warm text.
   - The season toggle is ordered by date. A row whose months mostly belong to the other season (1 Sep–31 Dec) is named
@@ -75,3 +77,15 @@ No third-party requests, no cookies, no analytics.
   - Pipeline text is shown as written, but ISO dates and the field name "ValidFrom" are read in Danish on screen.
   - The 404 lists every company page (most broken links are mistyped company URLs); footer at the screen bottom.
   - Forced colours keep the chart's series colours and mark selected controls with the system highlight.
+- Redesign v2 round 1 (2026-11-21, task-first structure; `docs/redesign/DESIGN.md` is the rulebook, `TASKS.md` the
+  reader tasks, `ROUNDS.md` the scores):
+  - The chart block is headed by the finding the reader can repeat, built from the two shown figures: "Kl. 18–19 koster
+    en kWh 2,11 kr. mere end kl. 02–03"; one caption under the figures names the nettarif share ("Med moms står nettariffen for
+    50 % af forskellen, resten er spotgennemsnittet"). No gap or a missing price: the label "Pris pr. kWh, time for time".
+  - Home is one result panel in reader order: answer, chart, readout, "Flyt forbruget", "Om tallene" (notes), one Kilde
+    for the whole panel. The audit path never sits between the answer and the decision.
+  - From 1024 px home and company pages go wide (76 rem): home has the answer and calculator beside the chart, readout and
+    notes side by side under it; the company page has the published tariff beside the chart. Secondary pages stay 46 rem.
+  - In "flyt forbruget" the saving comes right after the presets and keeps its height while the visitor types; only the
+    amount is big ("Du sparer **37,16 kr.** pr. gang"), so the line never wraps; errors sit under the inputs.
+  - Lead under the H1 is one line (source and date). The readout's hour and band share one line.

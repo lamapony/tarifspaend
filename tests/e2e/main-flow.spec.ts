@@ -53,17 +53,21 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   await page.getByText("Opvask", { exact: true }).click();
   await expect(page.getByTestId("move-result")).toContainText("Du sparer");
   await page.getByText("Elbil", { exact: true }).click();
+  // The result sits above the inputs: typing an invalid value must not move the input under the finger.
+  const kwhTop = () => page.getByLabel("kWh pr. gang").evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  const before = await kwhTop();
   await page.getByLabel("kWh pr. gang").fill("0");
+  expect(await kwhTop()).toBe(before);
   await expect(page.getByRole("status")).toContainText("Skriv antal kWh pr. gang");
   await page.getByLabel("kWh pr. gang").fill("1000");
   await expect(page.getByRole("status")).toContainText("over 0 og under 1.000");
   await page.getByLabel("kWh pr. gang").fill("30");
   // An invalid "Gange om ugen" says why the period figure is gone instead of hiding it silently.
   await page.getByLabel("Gange om ugen").fill("0");
-  await expect(page.getByTestId("move-result")).toContainText("Skriv antal gange om ugen");
+  await expect(page.getByTestId("move")).toContainText("Skriv antal gange om ugen");
   await expect(page.getByTestId("year")).toHaveCount(0);
   await page.getByLabel("Gange om ugen").fill("3");
-  await expect(page.getByTestId("move-result")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)|på \d+ dage? med offentliggjort tarif/);
+  await expect(page.getByTestId("move")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)|på \d+ dage? med offentliggjort tarif/);
 
   // No horizontal scroll on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

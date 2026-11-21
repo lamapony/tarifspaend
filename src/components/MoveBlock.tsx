@@ -11,11 +11,30 @@ import type { Company } from "@/lib/types";
 
 const FROM = 18;
 
+/** The calculator's caveats; in the embedded form the result panel's Kilde line carries them. */
+export const MOVE_SOURCE_NOTE =
+  "Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er ikke med.";
+
 const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
 
 /** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
 /** `tariffName`: how the shown row is named in running text ("vintertariffen", or "tariffen for sep.–dec. 2026"). */
-export function MoveBlock({ company, profile, tariffName, date }: { company: Company; profile: Components[]; tariffName: string; date: string }) {
+export function MoveBlock({
+  company,
+  profile,
+  tariffName,
+  date,
+  embedded = false,
+  className = "",
+}: {
+  company: Company;
+  profile: Components[];
+  tariffName: string;
+  date: string;
+  /** Inside the result panel: an h3, no panel of its own, and the panel's Kilde line carries MOVE_SOURCE_NOTE. */
+  embedded?: boolean;
+  className?: string;
+}) {
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
@@ -48,15 +67,16 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
       ? moveSaving(dayProfile(nextRow, data.spot.zones[company.zone], data.energinet, date).map((p) => p.total), kwh, preset.hours, FROM)
       : null;
 
-  return (
-    <section aria-labelledby="flyt" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-      <h2 id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</h2>
+  const H = embedded ? "h3" : "h2";
+  const body = (
+    <>
+      <H id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</H>
       <p className="mt-1 text-[14px] text-muted">
-        Hvad koster det samme forbrug, startet kl. 18 eller på døgnets billigste starttid? Regnet med {tariffName} hos {company.name} ovenfor.
+        Hvad koster samme forbrug kl. 18 og på døgnets billigste starttid? Regnet med {tariffName} ovenfor.
       </p>
-      <fieldset className="mt-4">
+      <fieldset className="mt-3">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="mt-2 grid grid-cols-2 gap-2 @lg:grid-cols-4">
           {PRESETS.map((p) => (
             <label
               key={p.id}
@@ -79,7 +99,38 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
           ))}
         </div>
       </fieldset>
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[12rem_12rem]">
+
+      {/* The answer comes right after the choice. Its two lines keep their height while the visitor types below, so the
+          input under the finger never moves. */}
+      <div className="mt-3" data-testid="move-result" aria-live="polite">
+        {/* Only the amount is big: the words around it are body size, so the line holds even 2.000,00 kr. on a phone and
+            never wraps while the visitor types. */}
+        <p className="text-[16px] leading-tight" data-testid="move-saving">
+          Du sparer <span className="text-[28px] font-semibold">{move ? kr(move.saving) : "–"}</span> pr. gang
+        </p>
+        {/* The two costs explain the per-run figure: one line, breaking only between the two costs on a phone. */}
+        <p className="mt-2 min-h-12 text-[16px] @lg:min-h-6" data-testid="move-costs">
+          {move ? (
+            <>
+              <span className="whitespace-nowrap">
+                Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}
+              </span>{" "}
+              <span className="whitespace-nowrap">
+                Billigste start, kl. {hh(move.to)}–{end(move.to)}: {kr(move.toCost)}
+              </span>
+            </>
+          ) : (
+            "Skriv antal kWh pr. gang nedenfor."
+          )}
+        </p>
+        {flatGrid && (
+          <p className="mt-2 text-[14px] text-muted" data-testid="flat-grid-note">
+            Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
+          </p>
+        )}
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-3 @lg:grid-cols-[12rem_12rem]">
         <div>
           <label htmlFor="kwh" className="block text-[14px] font-semibold">kWh pr. gang</label>
           <input
@@ -106,6 +157,15 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
           />
         </div>
       </div>
+      {/* Errors sit next to the inputs they are about. */}
+      {kwh === null && (
+        <p id="kwh-error" className="mt-2 text-[16px] text-warn" role="status">Skriv antal kWh pr. gang som {RANGE_HINT}.</p>
+      )}
+      {perWeek === null && (
+        <p id="perweek-error" className="mt-2 text-[16px] text-warn" role="status">
+          Skriv antal gange om ugen som {RANGE_HINT} for at se besparelsen over flere uger.
+        </p>
+      )}
 
       {/* The preset's assumptions sit under the inputs they describe, at reading size. */}
       <p className="mt-2 text-[14px] text-muted" data-testid="move-assumptions">
@@ -122,61 +182,42 @@ export function MoveBlock({ company, profile, tariffName, date }: { company: Com
         {preset.assumption}
       </p>
 
-      {move && kwh !== null ? (
-        <div className="mt-6 border-t border-border pt-6" data-testid="move-result">
-          <p className="text-[28px] font-semibold leading-tight">
-            Du sparer {kr(move.saving)} <span className="text-[16px] font-normal">pr. gang</span>
+      {year && year.days > 0 && move && (
+        <div className="mt-5">
+          <p className="text-[20px] font-semibold leading-snug" data-testid="year">
+            ca. {wholeKr(year.total)} {savingLabel(year)}
           </p>
-          {/* The two costs explain the per-run figure: one line, breaking only between the two costs on a phone. */}
-          <p className="mt-2 text-[16px]" data-testid="move-costs">
-            <span className="whitespace-nowrap">
-              Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}
-            </span>{" "}
-            <span className="whitespace-nowrap">
-              Billigste start, kl. {hh(move.to)}–{end(move.to)}: {kr(move.toCost)}
-            </span>
-          </p>
-          {flatGrid && (
-            <p className="mt-2 text-[14px] text-muted" data-testid="flat-grid-note">
-              Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
-            </p>
-          )}
-          {perWeek === null && (
-            <p id="perweek-error" className="mt-3 text-[16px] text-warn" role="status">
-              Skriv antal gange om ugen som {RANGE_HINT} for at se besparelsen over flere uger.
-            </p>
-          )}
-          {year && year.days > 0 && (
-            <>
-              <p className="mt-4 text-[20px] font-semibold leading-snug" data-testid="year">
-                ca. {wholeKr(year.total)} {savingLabel(year)}
-              </p>
-              <p className="mt-1 max-w-[30rem] text-[14px] text-muted" data-testid="year-note">
-                {nextChange && (
+          <p className="mt-1 max-w-[30rem] text-[14px] text-muted" data-testid="year-note">
+            {nextChange && (
+              <>
+                Fra {dateDa(nextChange)} gælder en anden tarif
+                {nextMove ? (
                   <>
-                    Fra {dateDa(nextChange)} gælder en anden tarif
-                    {nextMove ? (
-                      <>
-                        , hvor samme flytning sparer <span className="whitespace-nowrap font-semibold text-foreground" data-figure="next-saving">{kr(nextMove.saving)}</span> pr. gang
-                      </>
-                    ) : null}
-                    , så beløbet er ikke prisen pr. gang ganget op.{" "}
+                    , hvor samme flytning sparer <span className="whitespace-nowrap font-semibold text-foreground" data-figure="next-saving">{kr(nextMove.saving)}</span> pr. gang
                   </>
-                )}
-                Vi regner med {times} gange om ugen, fordelt jævnt over ugens dage, og den nettarif, der er offentliggjort for hver dag. Dage
-                uden offentliggjort tarif tæller ikke med
-                {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` (tarifferne er offentliggjort til og med ${dateDa(year.lastDate)})` : ""}.
-              </p>
-            </>
-          )}
+                ) : null}
+                , så beløbet er ikke prisen pr. gang ganget op.{" "}
+              </>
+            )}
+            Vi regner med {times} gange om ugen, fordelt jævnt over ugens dage, og den nettarif, der er offentliggjort for hver dag. Dage
+            uden offentliggjort tarif tæller ikke med
+            {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` (tarifferne er offentliggjort til og med ${dateDa(year.lastDate)})` : ""}.
+          </p>
         </div>
-      ) : (
-        <p id="kwh-error" className="mt-4 text-[16px] text-warn" role="status">Skriv antal kWh pr. gang som {RANGE_HINT}.</p>
       )}
-      <SourceLine
-        kinds={["pricelist", "spot"]}
-        note="Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er ikke med."
-      />
+    </>
+  );
+
+  if (embedded)
+    return (
+      <div role="region" aria-labelledby="flyt" className={`@container ${className}`} data-testid="move">
+        {body}
+      </div>
+    );
+  return (
+    <section aria-labelledby="flyt" className="@container -mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6" data-testid="move">
+      {body}
+      <SourceLine kinds={["pricelist", "spot"]} note={MOVE_SOURCE_NOTE} />
     </section>
   );
 }
