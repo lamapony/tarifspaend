@@ -15,12 +15,29 @@ export const wholeKr = (v: number | null): string =>
 
 const MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
 
-/** "2026-10-01" -> "1. oktober 2026". A missing date reads as unknown, never as a made-up date. */
+/**
+ * "2026-10-01" -> "1. oktober 2026" (a no-break space after the day, so "1." never ends a line on a phone). A missing
+ * date reads as unknown, never as a made-up date.
+ */
 export function dateDa(d: string | null): string {
   if (!d) return "ukendt dato";
   const [y, m, day] = d.slice(0, 10).split("-").map(Number);
-  return `${day}. ${MONTHS[m - 1]} ${y}`;
+  return `${day}.\u00a0${MONTHS[m - 1]} ${y}`;
 }
+
+/**
+ * Pipeline text with ISO dates ("ValidFrom 2014-01-01 til 2027-12-23", "2026-10") read in Danish: "1. januar 2014",
+ * "oktober 2026", with no-break spaces so a date never splits across lines. Display only; the text itself stays as the
+ * pipeline wrote it.
+ */
+export function isoDatesDa(text: string): string {
+  return text
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m) => dateDa(m).replace(/ /g, "\u00a0"))
+    .replace(/\b(\d{4})-(\d{2})\b(?!-)/g, (m, y: string, mo: string) => (Number(mo) >= 1 && Number(mo) <= 12 ? `${MONTHS[Number(mo) - 1]}\u00a0${y}` : m));
+}
+
+/** A manifest period as reader text: the DataHub field name becomes Danish ("ValidFrom 2014-01-01 til …" -> "Startdato fra 1. januar 2014 til …"). */
+export const manifestPeriodDa = (text: string): string => isoDatesDa(text.replace(/^ValidFrom /, "Startdato fra "));
 
 /** The last day a row applies (ValidTo is exclusive): "2027-01-01" -> "31. december 2026". Open-ended: "uden slutdato". */
 export function lastDayDa(validTo: string | null): string {

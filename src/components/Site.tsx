@@ -14,7 +14,13 @@ export function Wordmark() {
   );
 }
 
-export function Header() {
+type Section = "netselskaber" | "metode";
+const NAV: { id: Section; href: string; label: string }[] = [
+  { id: "netselskaber", href: "/netselskaber", label: "Netselskaber" },
+  { id: "metode", href: "/metode", label: "Metode" },
+];
+
+export function Header({ current }: { current?: Section }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-[46rem] flex-wrap items-center justify-between gap-x-4 px-4">
@@ -22,12 +28,19 @@ export function Header() {
           <Wordmark />
         </Link>
         <nav aria-label="Hovedmenu" className="flex text-[16px]">
-          <Link href="/netselskaber" className="flex min-h-11 items-center px-2 text-foreground no-underline hover:underline">
-            Netselskaber
-          </Link>
-          <Link href="/metode" className="flex min-h-11 items-center px-2 text-foreground no-underline hover:underline">
-            Metode
-          </Link>
+          {/* The current section: semibold with a petrol underline (aria-current), so the visitor knows where they are. */}
+          {NAV.map((n) => (
+            <Link
+              key={n.id}
+              href={n.href}
+              aria-current={current === n.id ? "page" : undefined}
+              className={`flex min-h-11 items-center px-2 text-foreground hover:underline ${
+                current === n.id ? "font-semibold underline decoration-accent decoration-2 underline-offset-[6px]" : "no-underline"
+              }`}
+            >
+              {n.label}
+            </Link>
+          ))}
         </nav>
       </div>
     </header>
@@ -36,7 +49,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-8 border-t border-border sm:mt-12">
+    <footer className="mt-12 border-t border-border">
       <div className="mx-auto max-w-[46rem] space-y-2 px-4 py-8 text-[14px] text-muted">
         <p className="font-semibold text-foreground">{FOOTER_DISCLAIMER}</p>
         <p>
@@ -44,7 +57,7 @@ export function Footer() {
         </p>
         <p>
           Ingen cookies, ingen sporing. Det du vælger og skriver, bliver i din browser.{" "}
-          <Link href="/metode">Sådan regner vi</Link>
+          <Link href="/metode" className="whitespace-nowrap">Sådan regner vi</Link>
         </p>
       </div>
     </footer>
@@ -60,18 +73,19 @@ export function SampleBanner() {
   );
 }
 
-export function Page({ children }: { children: React.ReactNode }) {
+export function Page({ children, current }: { children: React.ReactNode; current?: Section }) {
+  // A column at least one screen tall, so the footer sits at the bottom of short pages (404) instead of mid-screen.
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <a href="#indhold" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10 focus:bg-surface focus:p-2">
         Spring til indhold
       </a>
       <SampleBanner />
-      <Header />
-      <main id="indhold" className="mx-auto max-w-[46rem] px-4 pt-6 sm:pt-10">
+      <Header current={current} />
+      <main id="indhold" className="mx-auto w-full max-w-[46rem] flex-1 px-4 pt-6 sm:pt-10">
         {children}
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

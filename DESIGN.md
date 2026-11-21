@@ -86,3 +86,23 @@ højlast), petrol `#005f73` with the peak in nettarif `#eb6834`. Source files in
 - Kilde: 24 px above its hairline.
 - Notice (`src/lib/ui.ts`): 3 px warn rule, 12 px inset, 14 px ink text.
 - Company head: one 16 px paragraph (rank semibold, then the nettarif sentence), zone/date line 14 muted.
+
+## Secondary pages and accessibility (redesign round 3)
+- Panels: every data table and figure block sits on one surface panel, full column width (46rem), full-bleed below 640
+  px (leaderboard, company periods, metode formula, constants, data sources). Prose stays on the paper at its measure.
+  Inside a panel, rows are separated by hairlines, never by nested cards.
+- Source line: its hairline spans the block; the text inside keeps the 62ch measure.
+- Leaderboard: the zone is a muted suffix tied to the name (no-break space); from 640 px one 44 px line per company
+  (labels after the name, 14 px muted, every cell 10 px from the top so figures sit on the name's line); on phones the
+  labels sit under the name at 12 px with a 4 px gap. The name link covers its cell (`::after`), so the row is the tap target.
+  Ranks right-aligned. The labelled note has one line per term.
+- Header nav: the current page is semibold with a 2 px petrol underline (`aria-current="page"`).
+- Dates: a no-break space after the day ("18. november 2026" never ends a line at "18."); numbers and units are bound
+  with no-break spaces in running text.
+- Short pages: the page is a min-100dvh column, so the footer sits at the bottom (404).
+- Forced colours: chart bars, the 17–21 band and legend swatches use `forced-color-adjust: none` (they keep the series
+  colours); the selected season, preset chip and active picker option take `Highlight`/`HighlightText`; the selected
+  hour's outline is `Highlight`.
+- Reduced motion: no transitions or animations.
+- Keyboard: the season toggle is one tab stop with arrow keys (ARIA radio group); the open company list is not a tab
+  stop (the input drives it via `aria-activedescendant`).

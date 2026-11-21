@@ -21,25 +21,33 @@ export default function Leaderboard() {
   const peakFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.peak))));
   const nightFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.night))));
   return (
-    <Page>
-      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18 hos alle netselskaber</h1>
+    <Page current="netselskaber">
+      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18–19 hos alle netselskaber</h1>
       <p className="mt-3 text-[16px] leading-relaxed text-muted">
         Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19
-        (spidslast hos de fleste). Spot, Energinet, elafgift og moms er ens i samme område og er ikke med.
+        (spidslast hos de fleste).
       </p>
       <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
       <section aria-labelledby="liste" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-4 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
         <h2 id="liste" className="sr-only">Rangliste</h2>
-        <p className="text-[12px] leading-relaxed text-muted" data-testid="leaderboard-notes">
-          <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
-          billige ud kl. 18, men er dyre om natten. <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad;
-          de øvrige er ikke krydstjekket.
-        </p>
-        <table className="mt-2 w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
+        {/* One labelled line per term, so the labels in the rows are explained once. */}
+        <div className="space-y-1 text-[14px] leading-relaxed text-muted" data-testid="leaderboard-notes">
+          <p>
+            <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
+            billige ud kl. 18, men er dyre om natten.
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">Ikke med:</strong> spot, Energinet, elafgift og moms. De er ens i samme område.
+          </p>
+        </div>
+        <table className="mt-3 w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
           <caption className="sr-only">Netselskaber efter nettarif kl. 18–19, laveste først, kr. pr. kWh ekskl. moms</caption>
           <thead>
             <tr className="border-b border-border text-left align-bottom text-[14px] text-muted">
-              <th scope="col" className="py-2 pr-1 font-normal">Nr.</th>
+              <th scope="col" className="py-2 pr-2 text-right font-normal">Nr.</th>
               <th scope="col" className="py-2 font-normal">Netselskab</th>
               <th scope="col" className="whitespace-nowrap py-2 text-right font-normal">
                 Kl. 18–19<span className="block text-[12px]">kr./kWh</span>
@@ -53,7 +61,6 @@ export default function Leaderboard() {
             {lb.map((x) => {
               const short = x.row?.validTo ? (Date.parse(x.row.validTo) - Date.parse(x.row.validFrom)) / 86_400_000 <= 14 : false;
               const notes = [
-                x.company.zone,
                 x.flat && "Flad tarif",
                 short && x.row && `Gyldig til og med ${lastDayDa(x.row.validTo)}`,
                 x.status === "zero" && "Prislisten viser 0 i alle timer. Ikke rangeret",
@@ -62,24 +69,33 @@ export default function Leaderboard() {
               ].filter(Boolean);
               return (
                 <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
-                  <td className="pr-1">
-                    <span className="flex min-h-11 items-center">{x.status === "ranked" ? x.rank : "–"}</span>
+                  <td className="pr-2 text-right">
+                    <span className="block py-3 sm:py-2.5">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
-                  <td className="pb-2 pr-3 [overflow-wrap:anywhere]">
-                    <Link href={`/netselskab/${x.company.slug}`} className="flex min-h-11 items-center py-1">
-                      {x.company.name}
-                    </Link>
-                    <span className="block text-[12px] text-muted">{notes.join(". ")}</span>
+                  {/* Phones: the labels under the name. From 640 px: one line per company, labels after the name. The link's hit
+                      area covers the whole name cell (::after), so the row is the tap target, not just the text. */}
+                  <td className="relative py-3 pr-3 [overflow-wrap:anywhere] sm:py-2.5">
+                    <span className="sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-3">
+                      <span>
+                        <Link href={`/netselskab/${x.company.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                          {x.company.name}
+                        </Link>
+                        {/* A no-break space ties the zone to the name's last word, so it never takes a line of its own. */}
+                        {"\u00a0"}
+                        <span className="whitespace-nowrap text-[12px] text-muted sm:text-[14px]">{x.company.zone}</span>
+                      </span>
+                      {notes.length > 0 && <span className="mt-1 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}.</span>}
+                    </span>
                   </td>
                   <td className="text-right">
-                    <span className="flex min-h-11 items-center justify-end">
+                    <span className="block py-3 sm:py-2.5">
                       <span data-figure="peak">
                         <Dec v={published(x.peak)} frac={peakFrac} />
                       </span>
                     </span>
                   </td>
                   <td className="pl-5 text-right">
-                    <span className="flex min-h-11 items-center justify-end">
+                    <span className="block py-3 sm:py-2.5">
                       <span data-figure="night">
                         <Dec v={published(x.night)} frac={nightFrac} />
                       </span>
@@ -90,7 +106,7 @@ export default function Leaderboard() {
             })}
           </tbody>
         </table>
-        <p className="mt-3 text-[12px] text-muted">
+        <p className="mt-3 text-[14px] text-muted">
           {ranked} selskaber er rangeret. Nogle selskaber har ekstra takster (fx regional nettarif eller rabat), som ikke er med her; de står på selskabets side.
         </p>
         <SourceLine kinds={["pricelist", "companies"]} />

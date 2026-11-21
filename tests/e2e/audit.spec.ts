@@ -23,7 +23,7 @@ async function sourcesOk(page: Page) {
   for (const l of await lines.all()) {
     await expect(l).toContainText(/Energi Data Service/);
     await expect(l).toContainText(/DatahubPricelist|DayAheadPrices|ElectricitySupplierChangePerGridArea|DatahubMeasuringPointStatistics/);
-    await expect(l).toContainText(/\d{1,2}\. \w+ 20\d\d/);
+    await expect(l).toContainText(/\d{1,2}\.\s\w+ 20\d\d/);
   }
 }
 

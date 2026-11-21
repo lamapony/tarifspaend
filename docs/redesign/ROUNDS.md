@@ -140,3 +140,107 @@ as the method says.
 - Text density in "flyt forbruget" on phones (period note plus a second source line).
 - Data display: "Aal El-Net A M B A" is the pipeline name; a display rule would need a decision (no hand edits).
 - The selected-hour outline runs above the band; make it bar height.
+
+## Round 3 (2026-11-21, base `orch/ts-redesign-r2` f8759f9): secondary pages, mobile, accessibility, performance
+
+Scope: `/netselskaber`, `/metode`, 404, mobile polish and consistency on every page, accessibility (contrast, focus,
+keyboard, forced colours, reduced motion) and a performance re-check. Same reference (OWID chart page). Shots at 375,
+768, 1440 of `/` (Radius, Aal, Kimbrer), `/netselskab/radius-elnet`, `/netselskab/kimbrer-elnet`, `/netselskaber`,
+`/metode`, 404, clock pinned to asOf (2026-11-18): `.orchestra/shots/r3/before/`, `after-1/` … `after-3/`, `after/`
+(final build, pass-4 fixes). Forced-colours and dark shots: `.orchestra/shots/r3/a11y-before/`.
+
+### Scores (overall; a fresh critic each pass, never shown earlier scores)
+
+| Page | Before | Pass 2 | Pass 3 | Pass 4 | Paired A/B ¹ |
+|---|---|---|---|---|---|
+| Leaderboard | 6.5 | 7.2 | 7.3 | 7.5 | **6.6 → 7.8** |
+| Metode | 7 | 6.8 | 7.2 | 7.5 | **6.5 → 7.6** |
+| 404 | 6 | 7 | 7.5 | 7 | **5.5 → 7** |
+| Company | 7.8 | 8 | 8.1 | 8 | **7.6 → 7.8** |
+| Home | 8 | 8.2 | 8.2 | 8.5 | **7.8 → 8** |
+
+¹ One critic scored the before shots (A) and the final shots (B) side by side on the same scale, not told which is
+newer. Leaderboard: hierarchy 6.5 → 8, spacing 6 → 8, trust 7 → 8. Metode: hierarchy 6 → 7.5, spacing 6 → 7.5, trust
+7 → 8. 404: hierarchy 5 → 7. It named four regressions; three were fixed after it and not re-scored (Kimbrer's "0"
+figures sat on its label line at 768/1440; the zone could take a line of its own after a long name at 375; the
+cross-checked companies had become an airy 44 px link list, now one sentence with links). The fourth (grey strip
+between the last full-bleed panel and the footer rule at 375) is the same on every page since round 1 and was left.
+
+Honest reading: the secondary pages moved by about one point; home and company moved little (they were the subject
+of round 2). No page reached 8.5 in this round; the loop stopped after four fix passes as the method says.
+
+### Scores across all rounds (each round's own first and last critic)
+
+| Page | R1 before | R1 final | R2 before | R2 final (paired) | R3 before | R3 final (paired) |
+|---|---|---|---|---|---|---|
+| Home | 7 | 8 | 6.5 | 6 → 7 | 8 | **7.8 → 8** |
+| Company | 6 | 8.5 | 6.5 | 6 → 6 | 7.8 | **7.6 → 7.8** |
+| Leaderboard | 5.5 | 7.5 | – | – | 6.5 | **6.6 → 7.8** |
+| Metode | 6 | 8 | – | – | 7 | **6.5 → 7.6** |
+| 404 | 7.5 | 8 | – | – | 6 | **5.5 → 7** |
+
+Read with care: every critic is a fresh agent and the scales drift between rounds (round 2's critics were the
+strictest; round 3's first critic gave home 8 for a state round 2 scored 6.5 → 7). Within a round, the paired A/B
+score (one critic, both states side by side) is the cleanest signal.
+
+### What changed
+
+Secondary pages:
+- **Leaderboard:** title says "kl. 18–19" like its column; one 44 px line per company from 640 px (zone as a muted
+  suffix, labels after it at 14 px); on phones the zone sits on the name line and only real labels wrap; the name link
+  covers its cell, so the whole row is the tap target; ranks right-aligned; the note above the table is one labelled
+  line per term, with "Ikke med" moved there from the lead; notes and footnote 12 → 14 px.
+- **Metode:** a "På siden" contents list (2×2 grid of 44 px links on phones); "Flyt forbruget" is its own section with
+  four bullet rules; the formula is a full-width panel; the eight constant cards became hairline rows in one panel
+  (value at 16 px, source and check date at 14 px); "Moms: 25 %" instead of "0,25", elafgift with its unit; the
+  data-sources table sits on a panel with publisher and licence under the dataset, "Periode og hentet" in Danish dates
+  that never break ("Startdato fra 1. januar 2014 …" for DataHub's field name), counts on one line, the licence line
+  as its muted caption; cross-checked companies are a sorted list of links; the source line now lists Danmarks
+  Statistik FOLK1A like the table.
+- **404:** lists all 35 company pages (most broken links are mistyped company URLs; static, works without JS); footer
+  at the bottom of the screen instead of mid-page.
+
+Everywhere:
+- Header marks the current page (semibold, petrol underline, `aria-current`), also on company pages.
+- Source lines: the hairline spans the block (it stopped at 80 % and read as a bug), text keeps the measure; grouped
+  by publisher.
+- Dates never break after the day; numbers never part from units; footer link never wraps.
+- Home/company: the table toggle stays right under "I alt inkl. moms" at every width (it fell below the taller notes
+  column on desktop); company period tables on a panel like the other data tables; the kommune disclosure has the
+  same marker as the table toggle; the next-tariff saving figure is in ink.
+
+Accessibility:
+- **Forced colours** (Windows contrast themes): the chart bars, the 17–21 band and the legend swatches keep their
+  series colours (`forced-color-adjust: none`), the selected hour's outline is `Highlight`; the selected season,
+  preset chip and active picker option take `Highlight`/`HighlightText` (they were background-only and would vanish).
+- **Keyboard:** the season toggle is one tab stop with arrow keys (ARIA radio group); the open company list was a tab
+  stop (Chromium makes scrollable boxes focusable) and is not any more. Focus walk on `/`: every stop has the 3 px
+  petrol ring.
+- **Reduced motion:** transitions and animations off.
+- **Contrast** (computed, tokens unchanged): muted 6.0:1 on paper and 6.8:1 on white, accent 6.4:1 and 7.3:1; dark muted 7.5:1 on surface, dark accent 9.1:1. axe clean in light and dark.
+- e2e added: forced colours, reduced motion, radio group keyboard, listbox not a tab stop, the leaderboard row tap
+  opens the company.
+
+### Checks
+- Lint, typecheck clean. Unit 94 passed (isoDatesDa and no-break dates added). e2e 43 passed, 1 skipped (as before).
+  Static build, 35 company pages.
+- No horizontal overflow at 375, 768 or 1440 on any page; no control under 44 px (the leaderboard links' measured
+  box is 24 px from 768 px, their hit area is the 44 px cell).
+- Lighthouse (indexable build, `NEXT_PUBLIC_SITE_URL` on a non-pages.dev host): `/`, `/netselskaber`, `/metode`,
+  `/netselskab/radius-elnet` 0.99 / 1 / 1 / 1; `/netselskab/kimbrer-elnet` 0.98 / 1 / 1 / 1. CLS 0 except
+  `/netselskaber` 0.043 (unchanged since round 2: the visitor-date notice mounts after hydration above the table; on
+  the snapshot date it is not shown at all).
+- `npx impeccable detect`: 0 findings on `/`, `/netselskaber`, `/metode` and both company pages (one line-length
+  finding on `/metode` fixed during the round).
+- Inventory re-checked (`INVENTORY.md`, "Round 3" table and end-of-round row): nothing dropped.
+
+### Open after round 3
+- The chart is modest on desktop (704 px column, about 260 px tall). A wider chart breaks the one-column layout decided
+  in DESIGN.md; worth a deliberate decision, not a polish fix.
+- 404 at 375 is a single column of 35 links (about 1,500 px). A company search there needs a picker that navigates
+  (the current one is built around a selected company).
+- The company cross-check evidence is one recorded sentence with slash triples; a "Prisblad, øre/kWh" column needs the
+  check values stored as data, not prose.
+- `/netselskaber` CLS 0.043 from the visitor-date notice mounting after hydration (would need a pre-paint script).
+- "Aal El-Net A M B A" sorts last (correct Danish "Aa" collation) and is the pipeline's name; a display rule needs a
+  decision.

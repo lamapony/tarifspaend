@@ -54,3 +54,41 @@ test("the chart has a text alternative: readout and a 24-row table", async ({ pa
   await expect(page.getByRole("list", { name: "Fordeling af prisen" }).getByRole("listitem")).toHaveCount(6);
   await expect(page.locator("#home-table caption")).toHaveText(/time for time/);
 });
+
+test("forced colours: chart bars keep their colours, the selected season takes the system highlight", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const bars = page.locator("[data-hour]").first().locator("..");
+  expect(await bars.evaluate((e) => getComputedStyle(e).forcedColorAdjust)).toBe("none");
+  const checked = page.locator('[role="radio"][aria-checked="true"]');
+  if (await checked.count()) {
+    expect(await checked.first().evaluate((e) => getComputedStyle(e).forcedColorAdjust)).toBe("none");
+  }
+  const chip = page.locator('label:has(> input[type="radio"]:checked)').first();
+  expect(await chip.evaluate((e) => getComputedStyle(e).forcedColorAdjust)).toBe("none");
+});
+
+test("reduced motion: no transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const marker = page.locator("summary span[aria-hidden]").first();
+  expect(await marker.evaluate((e) => getComputedStyle(e).transitionDuration)).toMatch(/^0s/);
+});
+
+test("keyboard: the season group is one tab stop with arrow keys; the open company list is not a tab stop", async ({ page }) => {
+  await page.goto("/");
+  const radios = page.getByRole("radiogroup", { name: "Sæson" }).getByRole("radio");
+  if ((await radios.count()) === 2) {
+    const checked = page.getByRole("radiogroup", { name: "Sæson" }).locator('[aria-checked="true"]');
+    await checked.focus();
+    const before = await checked.textContent();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('[role="radio"][aria-checked="true"]')).not.toHaveText(before!);
+    await expect(page.locator('[role="radio"][aria-checked="true"]')).toBeFocused();
+    expect(await radios.evaluateAll((els) => els.filter((e) => e.getAttribute("tabindex") === "0").length)).toBe(1);
+  }
+  await page.getByRole("combobox", { name: "Dit netselskab" }).click();
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.getAttribute("role"))).not.toBe("listbox");
+});

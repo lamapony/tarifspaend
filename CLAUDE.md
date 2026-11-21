@@ -65,3 +65,13 @@ No third-party requests, no cookies, no analytics.
     a 20 px rank line plus a separate nettarif figure made the head outweigh the name). "Se ranglisten" sits in the zone
     line. The calculator link is an outlined button, the panel's last row.
   - A published 0 nettarif keeps a thin orange baseline under its bars, so the subject never vanishes from the chart.
+- Redesign round 3 (2026-11-21, secondary pages, mobile, accessibility):
+  - Every data table sits on a surface panel (full-bleed below 640 px), never on bare paper and never in nested cards;
+    prose stays on the paper. `/metode` constants are hairline rows in one panel, not a stack of cards.
+  - Leaderboard: one line per company from 640 px; the name link covers its cell as the tap target; ranks right-aligned;
+    the note above the table has one labelled line per term ("Flad tarif", "Krydstjekket", "Ikke med").
+  - The header marks the current page (semibold, petrol underline, `aria-current`).
+  - Dates never break after the day; numbers never part from their unit.
+  - Pipeline text is shown as written, but ISO dates and the field name "ValidFrom" are read in Danish on screen.
+  - The 404 lists every company page (most broken links are mistyped company URLs); footer at the screen bottom.
+  - Forced colours keep the chart's series colours and mark selected controls with the system highlight.

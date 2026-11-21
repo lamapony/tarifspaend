@@ -84,8 +84,12 @@ export function Explorer() {
             <a href="/netselskaber">se alle netselskaber</a>.
           </p>
         </noscript>
-        <details className="mt-1 text-[16px]">
-          <summary className="flex min-h-11 cursor-pointer items-center text-accent">Ved du ikke, hvilket netselskab du har?</summary>
+        <details className="group mt-1 text-[16px]">
+          {/* Same disclosure marker as "Se alle 24 timer som tabel". */}
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-accent [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>
+            Ved du ikke, hvilket netselskab du har?
+          </summary>
           <div className="mt-1 space-y-3 rounded-[10px] border border-border bg-surface p-4">
             <p className="text-[14px] text-muted">
               Postnummeret afgør ikke netselskabet. Den sikre vej er adressesøgningen hos Green Power Denmark:{" "}
@@ -160,16 +164,26 @@ export function Explorer() {
           {winter && summer && (
             <div role="radiogroup" aria-label="Sæson" className="flex rounded-full border border-border p-1">
               {/* Ordered by date, so the row in force (or the nearer one) always comes first. */}
+              {/* ARIA radio group: one tab stop (the checked option), arrow keys move and select. */}
               {([["vinter", winter], ["sommer", summer]] as const)
                 .slice()
                 .sort((a, b) => (a[1].row.validFrom < b[1].row.validFrom ? -1 : 1))
-                .map(([s, r]) => (
+                .map(([s, r], _i, all) => (
                 <button
                   key={s}
                   type="button"
                   role="radio"
                   aria-checked={shownSeason === s}
+                  tabIndex={shownSeason === s ? 0 : -1}
                   onClick={() => choose(company, s)}
+                  onKeyDown={(e) => {
+                    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+                    e.preventDefault();
+                    const other = all.find(([x]) => x !== s)![0];
+                    choose(company, other);
+                    const group = e.currentTarget.parentElement;
+                    requestAnimationFrame(() => group?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus());
+                  }}
                   className={`min-h-11 rounded-full px-3 text-[14px] ${shownSeason === s ? "bg-accent font-semibold text-accent-fg" : "text-foreground"}`}
                 >
                   {(() => {

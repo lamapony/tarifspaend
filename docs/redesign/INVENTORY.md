@@ -118,6 +118,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 |---|---|---|
 | 1 | 2026-11-20 | Every route, section, control, state and data-testid above was re-checked on the after-3 build: all present (e2e 40 passed, 1 skipped as before; the moved items are listed above). No figure or source line dropped. |
 | 2 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r2/after/`): every test id in the checklist is still rendered by the code (grep of all 31 ids), e2e 40 passed, 1 skipped as before; every figure, note and source line of round 1 is present, moved or merged as listed in "Round 2" below (the only text removed is a repeated sentence: "Spotprisen er et dateret gennemsnit for <zone>, ikke dagens pris" in the chart source note, now said once in the Spot note with the zone). |
+| 3 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r3/after/`): every test id in the checklist still rendered (grep), e2e all green (1 skipped as before); every figure, note, link and source line present, moved or reworded as listed in "Round 3" below. Nothing removed. |
 
 ## Round 2 (2026-11-21): added, moved, reworded (nothing dropped)
 
@@ -146,3 +147,36 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | Chart, published 0 nettarif | no orange at all | 3 px orange baseline under each such bar |
 
 New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.
+
+## Round 3 (2026-11-21): added, moved, reworded (nothing dropped)
+
+| Item | Before (round 2) | After (round 3) |
+|---|---|---|
+| Leaderboard H1 | "Nettarif kl. 18 hos alle netselskaber" | "Nettarif kl. 18–19 hos alle netselskaber" (same hour as the column and the company page) |
+| Leaderboard row labels (zone, "Flad tarif", "Gyldig til og med …", "Ikke rangeret", "Krydstjekket") | 12 px line under the name | phones: unchanged; from 640 px on the name's line at 14 px (one line per company) |
+| Leaderboard labelled note and ranked-count footnote | 12 px | 14 px (same text) |
+| Table toggle "Se alle 24 timer som tabel" (home, company) | under both columns from 640 px (below the taller notes) | in the readout column, right under "I alt inkl. moms"; the table opens in that column at 12 px |
+| Source line hairline | as wide as the 62ch text | runs the width of its block; the text keeps the measure (same text, same test id) |
+| `/metode` constants and presets | eight bordered cards | one panel with hairline rows: label and value 16 px, source and check date 14 px muted (same text, links, dates) |
+| `/metode` data sources | columns Datasæt, Udgiver, Periode, Hentet, Rækker; ISO dates | Datasæt (publisher and licence under the name), "Periode og hentet" (period read in Danish dates, "hentet …" under it), Rækker; the pipeline text is unchanged, dates are shown in Danish and never break |
+| Source line `companies` / `kommuner` period | "2026-10" | "oktober 2026" (display of the same manifest value) |
+| `/metode` kommune helper month | "2026-11" | "november 2026" |
+| 404 | H1 and one sentence with two links | same, plus "Ledte du efter et netselskab?" with links to all 35 company pages (static, no JavaScript); footer sits at the bottom of the screen |
+| Footer link "Sådan regner vi" | could wrap inside the link | never wraps |
+| Season toggle (keyboard) | two tab stops | one tab stop, arrow keys move and select (ARIA radio group) |
+| Company list (keyboard) | the open list was a tab stop | not a tab stop (driven from the input) |
+| Forced colours | bars and selected states would vanish (backgrounds become Canvas) | bars, band and legend swatches keep their colours; selected season, preset chip and active option take the system highlight |
+| Header nav | no current-page state | `aria-current="page"`, semibold with a petrol underline on its own page |
+| Leaderboard labelled note | one paragraph ("Flad tarif:", "Krydstjekket:") + "Spot, Energinet, elafgift og moms er ens i samme område og er ikke med." in the lead | one line per label: "Flad tarif:", "Krydstjekket:", "Ikke med: spot, Energinet, elafgift og moms. De er ens i samme område." (the sentence moved from the lead into the note) |
+| Leaderboard rank column | left-aligned | right-aligned (tabular) |
+| Leaderboard name link | 44 px link box | the link covers its whole name cell (`::after`), so the row is the tap target; the zone is a muted suffix tied to the name with a no-break space; the other labels end with a full stop |
+| Dates everywhere | "18. november 2026" could break after "18." | no-break space after the day (`dateDa`) |
+| `/metode` formula | inset card inside the prose | full-width panel, full-bleed on phones (same text, `formula`) |
+| `/metode` "Flyt forbruget" method | two paragraphs in the intro | own section "Flyt forbruget" (`#flyt`) with four bullets (same rules and wording) |
+| `/metode` contents | none | "På siden" list: Flyt forbruget, Hvilken tarif, Konstanter, Datakilder |
+| `/metode` cross-checked companies | run-on sentence, data order | the same sentence, sorted, each name a link to the company page |
+| `/metode` constants: Moms | "Moms: 0,25" | "Moms: 25 %" (the same constant × 100); Elafgift value gains its unit "kr./kWh" |
+| `/metode` DataHub period | "ValidFrom 2014-01-01 til …" | "Startdato fra 1. januar 2014 til …" (display of the same manifest text) |
+| `/metode` data sources and licence line | bare table; licence line 16 px ink | table on a panel; licence line 14 px muted (same text) |
+| Company "Nettarif C som offentliggjort" | on the paper | on a panel like the other data tables (full-bleed on phones) |
+| 404 link | "alle netselskaber" | "listen over alle netselskaber" |

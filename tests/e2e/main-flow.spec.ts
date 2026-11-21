@@ -160,9 +160,20 @@ test("tap targets are at least 44 px and nothing overflows at 375 px", async ({ 
     expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(375);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll("main button, main summary, main select, main input:not(.sr-only), header a, [data-testid=leaderboard] td a")]
-        .map((e) => ({ t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30), h: e.getBoundingClientRect().height }))
+        // A leaderboard name link stretches over its whole cell (::after), so the cell is its tap target.
+        .map((e) => ({
+          t: (e.textContent || e.getAttribute("aria-label") || e.tagName).trim().slice(0, 30),
+          h: (e.matches("[data-testid=leaderboard] td a") ? e.closest("td")! : e).getBoundingClientRect().height,
+        }))
         .filter((x) => x.h > 0 && x.h < 44),
     );
     expect(small, `${p}: ${JSON.stringify(small)}`).toEqual([]);
   }
+  // The stretched hit area really is there: a tap on a row's label line opens that company.
+  await page.goto("/netselskaber");
+  const first = page.getByTestId("leaderboard").locator("tbody tr").first();
+  const href = await first.locator("td a").getAttribute("href");
+  const box = (await first.locator("td a + span").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(new RegExp(`${href}/?$`));
 });
