@@ -365,3 +365,153 @@ complaint was the audit wall between the answer and the decision.
 5. From 640 to 1023 px the home readout keeps its 22 rem width, with empty space to its right.
 6. Leaderboard: the critic asked for a picture of the spread (all companies on one scale). That needs a structure
    round of its own.
+
+## Redesign v2, round 2 (2026-11-21, base `orch/ts-v2-r1` b230a68): review round
+
+Shape: five read-only checkers in parallel (consistency, mobile, states, live scenario with keyboard only, launch) and a
+fresh task critic for the baseline; one fix pass in the main session from their combined list; then `baseline-ui`,
+`fixing-accessibility`, `fixing-motion-performance`; a paired blind critic (before as X, after as Y, not told which is
+newer); a short fix pass on its findings. Shots (not committed): `.orchestra/shots/v2-r2/before/` and `after/` at 375,
+768 and 1440 (plus 375 dark), each with `measure.json`. Reports: `.orchestra/checks/*.md`, `.orchestra/critic-after/`.
+
+### What the checkers found (combined, about 80 items; P1 first)
+- **States, P1:** "Flyt" mixed seasons. With "Sommer" chosen, the per-run saving came from the summer row, but the period
+  figure and the "Fra 1. januar 2027 …" note were counted from today. A typed EV charge (40 kWh) kept the preset's 2
+  hours, which made the saving about 27 % too high against the page's own 11 kW assumption. The preset text stayed
+  after edits. The focus ring vanished on the selected preset chip.
+- **Live, P1:** arrow keys did not scroll the company list (Enter was pressed blind). The skip link's `#indhold` wiped
+  the shared link's state. Also: Enter without typing switched company, Back did not step through companies, an unknown
+  slug failed silently, "Beregn besparelsen" landed at the top of home.
+- **Mobile, P1:** with enlarged text the two answer figures printed on top of each other. Sizes were in px, so the
+  browser font setting was ignored. The open 24-hour table could widen the page. T2 had zero margin (2.00).
+- **Consistency:** the kommune helper was a card inside the panel, with two outlined-button styles, a shadow on the
+  list, warm error text, a marker that did not turn, panel padding on five values, three heading line heights, note
+  labels in two colours, units written two ways, and dark moms and band colours too weak.
+- **Launch:** "1 målere", kommuner in code order, no way back from /metode and /netselskaber, long titles and
+  descriptions, a double space in a share title, the 404 inheriting the home card, `interest-cohort`, theme colour
+  against a white header, no `/favicon.ico`.
+- **Baseline critic:** the proof (chart) sat below the first phone screen behind setup chrome, and the company name was
+  shown twice. The chart did not mark the second hour of its own finding. "Nettarif" and "spot" were never explained.
+  The company page and leaderboard had no picture of the spread. /metode had no worked example, and the 404 offered no
+  guess.
+
+### Structural changes (composition and headings, not palette)
+- **Home:** the picker is the result panel's identity row; the company is named once. The wide grid runs readout, Flyt,
+  notes in DOM order, so focus order now equals reading order. The chart draws the 02–03 price as a dashed level across
+  to 19, so the heading's gap reads as a height; the axis caption names it.
+- **Company page:** a spread strip under the rank sentence shows every ranked company's 18–19 nettarif on one scale,
+  this company in orange, with the lowest and highest at the ends. 44 px links lead to its own row in the ranking and,
+  on phones, to the published table. The Tarif note names the next tariff.
+- **Leaderboard:** the heading is the finding ("Kl. 18–19 spænder nettariffen fra 0,1864 til 1,5803 kr./kWh blandt de 34
+  rangerede"), with a one-line lead and a shared-scale bar per row with a tick at 02–03. Rows are link targets that get
+  marked, the column labels stick, and a link leads back to home.
+- **/metode:** a worked example from the data sits under the formula (Radius kl. 18–19: (2,127 + 0,955573 + 0,115 +
+  0,008) × 1,25 = 4,01). The formula uses the readout's five labels. "Krydstjek" has its own section, the sections follow
+  audit order, and the page's one Kilde closes the Datakilder panel.
+- **404:** "Mente du <navn>" is guessed in the browser from the mistyped address, plus two 44 px ways back.
+
+### Scores
+
+Baseline critic (fresh, before any change), mean of the seven rubric rows: home 3.6 / 3.6 / 3.6 (375 / 768 / 1440),
+company 3.3 / 3.4 / 3.7, leaderboard 2.7 / 3.0 (375 / 1440), metode 3.3 / 3.3, 404 3.8.
+
+Paired blind critic, before (X) / after (Y), 1–5. Rows: 1 first-screen decision, 2 executive path, 3 audit path,
+4 language, 5 composition, 6 evidence and restraint, 7 mobile, themes and trust.
+
+| Page, width | 1 | 2 | 3 | 4 | 5 | 6 | 7 | Mean X → Y |
+|---|---|---|---|---|---|---|---|---|
+| Home 375 | 4/4 | 4/4 | 4/4 | 3/**4** | 4/4 | 4/3 | 4/4 | 3.86 → 3.86 |
+| Home 768 | 4/**5** | 4/4 | 4/4 | 3/**4** | 4/4 | 4/3 | 4/4 | 3.86 → 4.00 |
+| Home 1440 | 4/**5** | 3/**4** | 4/4 | 3/**4** | 4/3 | 4/3 | 4/4 | 3.71 → 3.86 |
+| Company 375 | 4/3 | 4/4 | 4/4 | 3/**4** | 4/3 | 4/3 | 4/4 | 3.86 → 3.57 * |
+| Company 768 | 4/4 | 4/4 | 4/4 | 3/**4** | 4/3 | 4/4 | 4/4 | 3.86 → 3.86 |
+| Company 1440 | 4/4 | 4/4 | 4/4 | 3/**4** | 4/4 | 4/4 | 4/4 | 3.86 → 4.00 |
+| Leaderboard 375 | 3/**4** | 2/**3** | 4/4 | 3/**4** | 3/3 | 4/3 | 4/4 | 3.29 → 3.57 |
+| Leaderboard 1440 | 3/**4** | 3/3 | 4/4 | 3/**4** | 4/4 | 4/3 | 4/4 | 3.57 → 3.71 |
+| Metode 375 | 3/**4** | 3/**4** | 4/4 | 3/**4** | 4/4 | 4/4 | 4/4 | 3.57 → 4.00 |
+| Metode 1440 | 3/**4** | 3/**4** | 4/**5** | 3/**4** | 4/4 | 4/4 | 4/4 | 3.57 → 4.14 |
+| 404 375 | 3/**5** | 3/**5** | – | 4/4 | 3/**4** | 4/4 | 4/4 | 3.50 → 4.33 |
+
+Tasks (paired critic, phone, first visit; X → Y): T1 pass 6 s → 5 s; T2 pass 22 s → 18 s; T3 pass 15 s → 10 s (the
+caption now explains both words); T4 pass 30 s → 30 s; T5 pass 15 s → 12 s; T6 pass with caveat 40 s → 35 s; T7 pass
+50 s → 35 s.
+
+\* Fixed after the paired critic, not re-scored. The critic marked row 6 down on several Y pages for two reasons: the
+dashed level had no name (the axis caption now says "Stiplet: kl. 02–03"), and the leaderboard range left out the
+company with a published 0 (it now says "blandt de 34 rangerede"). The company head outweighed the answer on phones.
+The strip caption became end labels and "(orange nedenfor)", and the links share one row, which moved the two prices from
+0.78 back to 0.73. A kommune share of 99,9997 % now reads "over 99 %".
+
+Measured task positions (bottom of the answer, viewport heights; before → after):
+
+| Task | 375 × 812 | 768 × 1024 | 1440 × 900 |
+|---|---|---|---|
+| Home T1 two prices | 0.78 → **0.72** | 0.53 → **0.50** | 0.70 → **0.65** |
+| Home T1 chart baseline | 1.19 → **1.16** | 0.86 → **0.85** | 0.82 → **0.64** |
+| Home T2 per-run saving | 2.00 → **1.94** | 1.45 → **1.42** | 1.19 → **1.05** |
+| Home T3 gap and nettarif share | 0.85 → **0.83** | 0.56 → 0.56 | 0.76 → **0.74** |
+| Company T1 two prices | 0.59 → 0.73 (the spread strip sits above) | 0.43 → 0.48 | 0.46 → 0.54 |
+| Company T5 published table | 2.74 → 2.95 (plus a 44 px link in the head) | 1.82 → 1.94 | 0.87 → 0.95 |
+| Home page length | 3.70 → **3.64** | 2.54 → **2.51** | 2.14 → **2.05** |
+
+### Checks
+- Lint and typecheck clean. Unit tests: 99 passed (3 new: the other season's days, `chargeDate` for ended rows,
+  `keepTogether`; `parseNum` cases added). e2e: 51 passed, 1 skipped as before (8 new in `tests/e2e/review-r2.spec.ts`).
+- Lighthouse, indexable build (`NEXT_PUBLIC_SITE_URL` on a non-pages.dev host, as in earlier rounds), mobile preset:
+  `/` 98 / 100 / 100 / 100, CLS 0; desktop preset 100 / 100 / 100 / 100. `/netselskab/radius-elnet` 98 / 100 / 100 / 100;
+  `/netselskaber` 99 / 100 / 100 / 100 (CLS 0.043, the post-mount expiry notice, unchanged since round 2); `/metode`
+  99 / 100 / 100 / 100. The default noindex build scores SEO 66 by design.
+- No horizontal overflow at 320, 360 and 375 on any page. All controls are at least 44 px, and the company head links
+  are now 44 px rows. Typing, preset taps, season flips and hour steps move nothing above the finger (checker, plus the
+  existing e2e). axe was clean on all five pages, light and dark (baseline critic). Polish pipeline: `baseline-ui`
+  removed letter-spacing from the H1s and used `size-*`. `fixing-accessibility` made focus visible after the kommune
+  choice and after the jump to the calculator. `fixing-motion-performance` found nothing to change: only the marker
+  rotation (transform, 150 ms) and a one-shot scroll that respects reduced motion.
+- Inventory re-checked: every test id is in the code, and the moves are listed in the v2-r2 table in `INVENTORY.md`.
+  Nothing was dropped.
+
+### Encoded back into the guidance
+- `docs/redesign/DESIGN.md`: the composition with the picker in the panel and the new wide-grid order, the finding's
+  geometry, the company spread strip and the leaderboard bars, shared `PANEL` / `NOTICE` / `OUTLINE_BUTTON`, rem type, and
+  seven new named reflexes: name twice, two seasons in one block, stale assumption, rank without spread, finding without
+  geometry, fixed-pixel type, silent fallback.
+- `CLAUDE.md` `## taste`: a v2-r2 block.
+
+### Open after v2-r2
+1. **T6, a question for Dima:** the season toggle hides a same-season change. Radius has Oct–Dec, Jan–Mar and Apr–May
+   rows, and the 17–21 nettarif rises from 0,955573 to 1,043399 on 1 January, but "Vinter (nu)" shows only Oct–Dec. The
+   Tarif note and the Flyt note name the date. One option per published period would fix it, but that changes the
+   approved toggle labels.
+2. The period saving is one figure across several tariffs (Jan and Apr steps). A line per period with its days and kr.
+   per run would let a reader check it.
+3. Company page on phones: the published table is still at 2.95 viewports, behind the readout, notes and Kilde (a 44 px
+   link in the head jumps there). Moving the current period's table up would mean a second order for phones.
+4. Leaderboard: a direct visitor still scrolls to find their row. A "find your company" jump and a median tick were
+   suggested.
+5. The rank sentence and the spread strip sit outside a block with a Kilde line, as the rank sentence did before.
+6. From earlier rounds, still open: one shared OG card for all pages; the post-mount notice shifts on the leaderboard
+   and company pages (CLS up to 0.045); expired rows sort before current ones in the toggle (a question for Dima).
+
+## Redesign v2 summary (v2-r1 + v2-r2)
+
+v2 replaced the beauty gate with reader tasks. **Before v2**, the critic's first-screen score was 2 on every home and
+company view. No line stated the evening–night gap or the nettarif part of it (T3 failed everywhere). The phone saving
+sat at 2.86 viewports, and the published table at 2.65.
+
+- **v2-r1 (structure):** two compositions were built and scored on the tasks. The winner leads with a finding ("Kl. 18–19
+  koster en kWh 2,11 kr. mere end kl. 02–03") with the nettarif share as its caption. One panel holds the result in
+  reader order, and from 1024 px the decision sits beside the chart. First-screen scores went from 2 to 4 everywhere,
+  T3 from fail to 0.85, and T2 from 2.86 to 2.00.
+- **v2-r2 (review):** five checkers found about 80 items, among them three P1 calculator faults that changed figures
+  (mixed seasons, the charger's hours, stale assumptions). They also found keyboard and enlarged-text failures. The fix
+  pass corrected them, folded the picker into the panel and gave the chart the finding's geometry. It added the
+  missing "by how much" to the company page and leaderboard, a worked example to /metode and a guess to the 404.
+  - Secondary pages moved most: leaderboard 3.29 → 3.57, metode 3.57 → 4.14, 404 3.50 → 4.33.
+  - Home went to 5 for first-screen decision at 768 and 1440. Language went from 3 to 4 on every page.
+- **Task results across v2 (phone, first visit):**
+  - T1 passes in about 5 s.
+  - T2: the saving now ends at 1.94 viewports, and the calculator never mixes tariffs.
+  - T3: the gap and the nettarif share, in plain words, sit at 0.83.
+  - T5: rank and spread are at 0.23, and the published table is one tap away.
+  - T7: the worked example rebuilds 4,01 from the data.
+  - T6 still depends on the open toggle question above.
