@@ -83,7 +83,7 @@ export function TariffChart({
   return (
     <div className={layout?.root ?? ""}>
       <div className={`relative mt-12 pl-9 ${layout?.plot ?? ""}`} aria-hidden="true">
-        <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
+        <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms, time for time</span>
         <div className={`relative h-56 sm:h-64 ${tall ? "lg:h-80" : ""}`}>
           {/* spidslast band 17–21 */}
           <div className="absolute inset-y-0 rounded-sm bg-peak forced-color-adjust-none" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />

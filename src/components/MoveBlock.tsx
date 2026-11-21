@@ -72,7 +72,7 @@ export function MoveBlock({
     <>
       <H id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</H>
       <p className="mt-1 text-[14px] text-muted">
-        Det samme forbrug startet kl. 18 eller på døgnets billigste starttid, regnet med {tariffName} ovenfor.
+        Hvad koster samme forbrug kl. 18 og på døgnets billigste starttid? Regnet med {tariffName} ovenfor.
       </p>
       <fieldset className="mt-3">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>

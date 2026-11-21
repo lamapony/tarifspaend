@@ -11,7 +11,8 @@ export function gapCaption(profile: Components[]): string | null {
   if (Math.abs(g.gridShare) < 0.005) return "Nettariffen er den samme i de to timer, så hele forskellen er spotgennemsnittet.";
   if (g.gridShare < 0) return "Nettariffen er lavere kl. 18–19 end kl. 02–03; forskellen kommer fra spotgennemsnittet.";
   if (g.gridShare > 1) return "Hele forskellen er nettarif; spotgennemsnittet er lavere kl. 18–19 end kl. 02–03.";
-  return `Nettariffen står for ${pct(g.gridShare)} af forskellen${rest ? ", resten er spotgennemsnittet" : ""}.`;
+  // "Med moms": the readout lists nettarif ekskl. moms, so the basis is named (the share is the same either way).
+  return `Med moms står nettariffen for ${pct(g.gridShare)} af forskellen${rest ? ", resten er spotgennemsnittet" : ""}.`;
 }
 
 /** The finding the chart proves: "Kl. 18–19 koster en kWh 2,11 kr. mere end kl. 02–03". Falls back to the label. */

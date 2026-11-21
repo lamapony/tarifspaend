@@ -67,13 +67,15 @@ per-run saving ends within 2.0 on a 375 × 812 phone and within 1.25 at 1440; T5
 - The result is headed by a **finding** the reader can repeat ("Kl. 18–19 koster en kWh 2,11 kr. mere end kl. 02–03"),
   built from the two shown figures, so its arithmetic checks out on screen (`priceGap`, `docs/MODEL.md` case E). With no
   positive gap, or a missing price, the title falls back to the label "Pris pr. kWh, time for time".
-- One caption under the two figures names what the gap is made of, nettarif first ("Nettariffen står for 50 % af
-  forskellen, resten er spotgennemsnittet."). Shares are basis-free (moms is 25 % of every part); flat, lower or
+- One caption under the two figures names what the gap is made of, nettarif first ("Med moms står nettariffen for 50 % af
+  forskellen, resten er spotgennemsnittet."). "Med moms" names the basis, because the readout lists nettarif ekskl.
+  moms and a sceptic would otherwise divide 0,849 by 2,11 and get 40 %. Shares are basis-free (moms is 25 % of every part); flat, lower or
   dominant nettarif each get their own plain sentence (`gapCaption`), never a negative or > 100 % figure.
 - The figure labels stay binding: "Hele prisen kl. 18–19, inkl. moms"; nettarif-only figures say "ekskl. moms".
 - Tool headings name the action ("Flyt forbruget væk fra kl. 18"); its big figure is the finding ("Du sparer 37,16 kr.
   pr. gang").
-- The y-axis caption carries the unit ("kr./kWh inkl. moms"); no second title above the chart.
+- The y-axis caption carries the unit and the words of the old label ("kr./kWh inkl. moms, time for time"); no second
+  title above the chart.
 
 ## 4. Data honesty (hard rules)
 
@@ -114,6 +116,12 @@ The critic fails a page that shows any of these. Named so they can be recognised
   fixed lines; errors appear below the inputs).
 - **Narrow table in a wide panel / wide table crushed:** readout and period tables max 32 rem; the 24-hour table 12 px
   so it fits 320 px.
+- **Share without its basis:** a percentage a reader cannot rebuild from the figures on screen (v2-r1: "50 %" next to an
+  ekskl.-moms readout read as 40 %). Name the basis ("med moms") or show the parts.
+- **Verbless fragment as an intro:** an intro sentence with no verb ("Det samme forbrug startet kl. 18 …"). Ask the
+  question the block answers instead.
+- **Two compositions merged by duplication:** rendering a block twice (one hidden per breakpoint) to get a different wide
+  layout. Dissolve the wrapper into the grid (`lg:contents`) or reorder with grid placement.
 - **Generic dark mode, Inter, purple, identical cards, centred hero + card grid.** Plex Sans, grid-grey paper, petrol.
 
 ## 6. Tokens (summary; full tables in the root `DESIGN.md`)
@@ -133,7 +141,7 @@ The critic fails a page that shows any of these. Named so they can be recognised
 
 ## 7. Verification (every UI change)
 
-- `node .orchestra/measure.mjs <url>` style check (script in the PR notes of v2-r1): T1 figures end above 1.0 viewport at
+- `node scripts/measure-tasks.mjs <url>` (against `npm start` or the e2e server): T1 figures end above 1.0 viewport at
   375, 768 and 1440; T3 caption above 1.0; T2 per-run saving within the limits in section 2.
 - No horizontal overflow at 320 and 375; no control under 44 px; typing in "kWh pr. gang" moves nothing above it.
 - Lighthouse on `/` ≥ 0.9 in every category; axe clean light and dark; lint, typecheck, unit and e2e green.

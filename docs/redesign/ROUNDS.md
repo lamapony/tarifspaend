@@ -244,3 +244,124 @@ Accessibility:
 - `/netselskaber` CLS 0.043 from the visitor-date notice mounting after hydration (would need a pre-paint script).
 - "Aal El-Net A M B A" sorts last (correct Danish "Aa" collation) and is the pipeline's name; a display rule needs a
   decision.
+
+## Redesign v2, round 1 (2026-11-21): task-first structure
+
+Protocol: `~/code/orchestra-1117/design/REDESIGN_ROUND_TEMPLATE.md` (approved by Dima on 21.11.2026 after the visual
+rounds stalled). No abstract beauty score: every critic walked `TASKS.md` on Playwright shots and a live build.
+Shots (not committed): `.orchestra/shots/v2-r1/before/`, `variant-a/`, `variant-b/`, `after/` at 375, 768 and 1440, each
+with `measure.json` from `scripts/measure-tasks.mjs`. Critic reports: `.orchestra/critic-before.md`,
+`critic-variants.md`, `critic-after.md`.
+
+### Inputs
+- `TASKS.md`: seven reader tasks with time boxes (T1 two prices in 10 s, first viewport; T2 the saving within 30 s and
+  one scroll; T3 how much of the evening price is nettarif in 20 s; T4 kommune; T5 rank and published table; T6 next
+  change; T7 audit).
+- `REFERENCE.md`: five same-job references (Strømligning's hourly page, Elprisen lige nu, elpris.dk, OWID, Octopus
+  Agile) instead of one.
+- `DESIGN.md` (in `docs/redesign/`): reader job, composition, headings, data honesty, a named "reject" list, tokens,
+  verification.
+
+### Baseline (fresh critic, before any change)
+T1 passed everywhere. **T3 failed everywhere**: no line stated the evening–night gap or the nettarif part of it, so
+the reader had to step through hours and subtract. **T2 failed** at 375 (saving at 2.86 viewports) and 1440 (2.16).
+At 1440 the chart ended below the fold in a 704 px column. The company page's published table sat at 2.65 on phones and
+2.01 at 1440. Other findings: after "Vælg" in the kommune helper the result stayed out of view; the January 2027 tariff
+change was hidden behind a toggle saying "Sommer (fra apr. 2027)".
+
+### Two compositions (composition and headings, not palette)
+- **A, "understand first":** one column. The result is headed by a finding ("Kl. 18–19 koster en kWh 2,11 kr. mere end
+  kl. 02–03") with the nettarif share as its caption. One panel in reader order: answer, chart and readout, calculator
+  (result before inputs), notes under "Om tallene", one Kilde.
+- **B, "act first":** label headings kept. From 1024 px the answer and the calculator form a rail beside a taller chart.
+  On phones the calculator comes before the chart. The company page puts the published tariff beside the chart.
+
+Variant critic (fresh, phone weighted), 1–5:
+
+| Page, width | First screen B4 / A / B | Executive | Language | Composition | T2 (vh) | T3 (vh) |
+|---|---|---|---|---|---|---|
+| Home 375 | 2 / **4** / 3 | 2 / **4** / 3 | 2 / **4** / 2 | 3 / **4** / 2 | 2.86 / 2.09 / **1.21** | 1.35 F / **0.88** / 2.37 F |
+| Home 768 | 2 / **4** / 3 | 3 / **4** / 3 | 2 / **4** / 2 | 3 / **4** / 2 | 1.90 / 1.52 / **0.84** | 1.06 / **0.61** / 1.69 F |
+| Home 1440 | 2 / **4** / **4** | 3 / **4** / **4** | 2 / **4** / 2 | 2 / 3 / **5** | 2.16 / 1.74 / **1.06** | 1.21 / **0.69** / 1.01 |
+| Company 375 | 2 / **4** / 2 | 3 / **4** / 3 | 3 / **4** / 3 | 3 / **4** / 3 | – | 1.10 F / **0.66** / 1.10 F |
+| Company 1440 | 2 / **4** / 3 | 3 / 4 / 4 | 3 / **4** / 3 | 2 / 3 / **5** | T5 2.01 / 2.05 / **0.87** | 0.99 / **0.50** / 0.99 |
+
+**Chosen: A on both pages.** It is the only state that answers T1 and T3 in the first phone screen, in words a
+reader can repeat. B buried the chart at 2.16 viewports on phones, failed T3 and made the chart jump on preset taps.
+**Adopted from B:** the wide grid from 1024 px, applied to A. On home the answer and calculator sit beside the chart,
+which spans two of three columns, with readout and notes side by side under it. On the company page the published
+tariff sits beside the chart. Phones keep A's order: the chart component dissolves into the wide grid (`lg:contents`)
+instead of being rendered twice.
+
+### After (paired blind critic: before and after side by side, not told which is newer)
+
+| Rubric (after / before) | Home 375 | Home 768 | Home 1440 | Co. 375 | Co. 768 | Co. 1440 |
+|---|---|---|---|---|---|---|
+| First-screen decision | **4** / 2 | **4** / 2 | **4** / 2 | **4** / 3 | **4** / 3 | **4** / 3 |
+| Executive path | **4** / 3 | **4** / 3 | **4** / 2 | **4** / 3 | **4** / 3 | **5** / 3 |
+| Audit path | 3 / **4** | 3 / **4** | 3 / **4** | 4 / 4 | 4 / 4 | **5** / 4 |
+| Language | **4** / 3 | **4** / 3 | **4** / 3 | **4** / 3 | **4** / 3 | **4** / 3 |
+| Composition | **4** / 3 | **4** / 3 | **4** / 2 | **4** / 3 | **4** / 3 | **4** / 2 |
+| Mobile and trust | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 | 4 / 4 |
+
+Measured task positions (bottom of the answer, in viewport heights; before → after):
+
+| Task | 375 × 812 | 768 × 1024 | 1440 × 900 |
+|---|---|---|---|
+| Home T1 two prices | 0.81 → 0.78 | 0.60 → 0.53 | 0.68 → 0.70 |
+| Home T1 chart baseline | 1.15 → 1.19 | 0.90 → 0.86 | 1.02 → **0.82** |
+| Home T2 per-run saving | 2.86 → **2.00** | 1.90 → **1.45** | 2.16 → **1.19** |
+| Home T3 gap and nettarif share | (readout 1.35, must subtract) → **0.85** | (1.06) → **0.56** | (1.21) → **0.76** |
+| Company T3 | (1.10) → **0.66** | (0.87) → **0.46** | (0.99) → **0.50** |
+| Company T5 published table | 2.65 → 2.74, plus an in-page link in the head | 1.77 → 1.82 | 2.01 → **0.87** |
+| Home page length | 3.78 → 3.70 | 2.49 → 2.54 | 2.83 → **2.14** |
+
+Fixed after the paired critic (not re-scored): the share caption now names its basis ("Med moms står nettariffen for
+50 %"); a sceptic dividing the ekskl.-moms readout figure by 2,11 got 40 %. The Flyt intro is a question again (it had no
+verb). The y-axis caption carries "time for time", the words of the old title.
+
+Audit path dropped one point on home. The notes and the one Kilde now close the panel after the calculator, so the
+chart's source is further from 4,01 kr. on a phone. That trade was made deliberately: the critic's top baseline
+complaint was the audit wall between the answer and the decision.
+
+### Also in this round
+- Kommune "Vælg" closes the helper, scrolls to the result and focuses its heading (no smooth scroll with reduced motion).
+- The Tarif note names the next published tariff ("Næste offentliggjorte tarif gælder fra 1. januar 2027").
+- Calculator: the result comes right after the presets and keeps its height while typing. Only the amount is 28 px, so
+  even 2.000,00 kr. holds one line. Errors sit under the inputs. A new e2e test checks that typing an invalid kWh does
+  not move the input. That test caught a 24 px jump in variant A before release.
+- `priceGap` (`src/lib/cost.ts`, `docs/MODEL.md` case E) with unit tests.
+
+### Encoded back into the guidance
+- `docs/redesign/DESIGN.md`: the composition with its task limits, finding headings, the data-honesty rules, and a
+  "reject" list of 17 named reflexes. Three of them come from this round: share without its basis, verbless intro,
+  merging compositions by duplication.
+- `CLAUDE.md` `## taste`: a v2-r1 block (finding title, one panel in reader order, wide pages from 1024 px, the
+  calculator's fixed-height result), with the superseded round 2 lines marked.
+- The root `DESIGN.md` points to the rulebook.
+- `REFERENCE.md` rule 4 records what the side-rail test taught.
+
+### Checks
+- Lint and typecheck clean. Unit tests: 96 passed (2 new). e2e: 43 passed, 1 skipped (as before). Static build covers
+  35 company pages.
+- Lighthouse, indexable build (`NEXT_PUBLIC_SITE_URL` on a non-pages.dev host, as in round 3), mobile preset:
+  - `/` 0.98 / 1 / 1 / 1, CLS 0; desktop preset 1 / 1 / 1 / 1.
+  - `/netselskab/radius-elnet` 0.99 / 1 / 1 / 1; `/netselskab/kimbrer-elnet` 0.99 / 1 / 1 / 1.
+  - `/netselskaber` 0.99 / 1 / 1 / 1 with CLS 0.043, unchanged since round 2; `/metode` 0.99 / 1 / 1 / 1.
+- No horizontal overflow at 320 (e2e) or 375. Every control is at least 44 px. The critic typed 0, 750, 30, empty, -5
+  and 1,5 in "kWh pr. gang" on the live build: nothing moved.
+- Inventory re-checked: every test id still renders, and the moves are listed in the v2-r1 table in `INVENTORY.md`.
+  Nothing was dropped. The lead's job sentence was reworded; the five parts are named by the readout.
+
+### Open after v2-r1 (for the review round)
+1. On a phone, T2 has no margin. The saving ends at 2.00 viewports, and any notice above the figures pushes it past one
+   scroll. The phone chart baseline sits at 1.19, just below the first screen.
+2. Flyt mixes seasons. This predates the round. With "Sommer" selected, the per-run saving uses the summer row, but the
+   period figure and the "Fra 1. januar 2027 …" note count from today.
+3. The preset assumption text goes stale after an edit. This also predates the round: "18 kWh rækker til ca. 100 km"
+   stays after typing 40.
+4. At 1440, row 2 reads Flyt (left) before the readout, but focus order goes readout, then Flyt (phone DOM order). The
+   figure labels wrap in the 24 rem column.
+5. From 640 to 1023 px the home readout keeps its 22 rem width, with empty space to its right.
+6. Leaderboard: the critic asked for a picture of the spread (all companies on one scale). That needs a structure
+   round of its own.

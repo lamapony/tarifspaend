@@ -80,7 +80,7 @@ No third-party requests, no cookies, no analytics.
 - Redesign v2 round 1 (2026-11-21, task-first structure; `docs/redesign/DESIGN.md` is the rulebook, `TASKS.md` the
   reader tasks, `ROUNDS.md` the scores):
   - The chart block is headed by the finding the reader can repeat, built from the two shown figures: "Kl. 18–19 koster
-    en kWh 2,11 kr. mere end kl. 02–03"; one caption under the figures names the nettarif share ("Nettariffen står for
+    en kWh 2,11 kr. mere end kl. 02–03"; one caption under the figures names the nettarif share ("Med moms står nettariffen for
     50 % af forskellen, resten er spotgennemsnittet"). No gap or a missing price: the label "Pris pr. kWh, time for time".
   - Home is one result panel in reader order: answer, chart, readout, "Flyt forbruget", "Om tallene" (notes), one Kilde
     for the whole panel. The audit path never sits between the answer and the decision.
