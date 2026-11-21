@@ -40,6 +40,7 @@ export function TariffChart({
   onHour,
   notesApart = false,
   tall = false,
+  layout,
 }: {
   profile: Components[];
   spot: HourStat[];
@@ -58,6 +59,9 @@ export function TariffChart({
   notesApart?: boolean;
   /** A taller plot where the chart has a column of its own (wide screens). */
   tall?: boolean;
+  /** Wide-screen placement: the root can dissolve (`lg:contents`) so the plot and the readout become cells of the page's
+      grid. Phones keep the plain block order. */
+  layout?: { root?: string; plot?: string; readout?: string };
 }) {
   const [ownHour, setOwnHour] = useState(initialHour);
   const hour = hourProp ?? ownHour;
@@ -77,8 +81,8 @@ export function TariffChart({
   const gridFrac = Math.max(0, ...profile.map((p) => fracLen(published(p.grid))));
 
   return (
-    <div>
-      <div className="relative mt-12 pl-9" aria-hidden="true">
+    <div className={layout?.root ?? ""}>
+      <div className={`relative mt-12 pl-9 ${layout?.plot ?? ""}`} aria-hidden="true">
         <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
         <div className={`relative h-56 sm:h-64 ${tall ? "lg:h-80" : ""}`}>
           {/* spidslast band 17–21 */}
@@ -136,7 +140,7 @@ export function TariffChart({
 
       {/* Readout and notes side by side from 640 px (one width each, no empty third); on phones the table toggle comes
           right after the readout's total, then the notes. */}
-      <div className={`mt-6 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[22rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"}`}>
+      <div className={`mt-6 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[22rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"} ${layout?.readout ?? ""}`}>
       <div className="sm:col-start-1 sm:row-start-1" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -147,9 +151,9 @@ export function TariffChart({
           >
             ‹
           </button>
+          {/* Hour and band on one line, between the two 44 px buttons. */}
           <p className="text-center text-[16px]">
-            <span className="text-[20px] font-semibold">Kl. {hourRange(hour)}</span>
-            <br />
+            <span className="whitespace-nowrap text-[20px] font-semibold">Kl. {hourRange(hour)}</span>{" "}
             <span className="text-[14px] text-muted">{BAND_LABEL[band(hour)]}</span>
           </p>
           <button

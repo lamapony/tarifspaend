@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerFigures } from "@/components/AnswerFigures";
-import { VARIANT } from "@/lib/ui";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
@@ -64,7 +63,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
 
   return (
-    <Page current="netselskaber" wide={VARIANT === "b"}>
+    <Page current="netselskaber" wide>
       <p className="text-[14px]">
         <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
           Alle netselskaber
@@ -93,15 +92,20 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       )}
       <p className="mt-2 text-[14px] text-muted">
         Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}. <Link href="/netselskaber">Se ranglisten</Link>
+        {/* On phones the published table is three screens down; from 1024 px it sits beside the chart. */}
+        <span className="lg:hidden">
+          {" "}eller <a href="#perioder">tariffen som offentliggjort</a>
+        </span>
       </p>
       <CompanyFlags company={c} />
 
-      <div className={VARIANT === "b" ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-x-6" : ""}>
+      {/* From 1024 px the published tariff sits beside the chart (adopted from variant B in v2-r1). */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-x-6">
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-          {/* Variant A heads the block with the finding (the gap) and names the nettarif share; B keeps the label title. */}
+          {/* The block is headed by the finding (the evening–night gap), with the nettarif share as its caption. */}
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
-          <AnswerFigures profile={profile} finding={VARIANT === "a"} as="h2" id="nu" />
+          <AnswerFigures profile={profile} finding as="h2" id="nu" />
           <TariffChart
             profile={profile}
             spot={data.spot.zones[c.zone]}

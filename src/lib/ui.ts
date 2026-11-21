@@ -6,5 +6,3 @@
 export const NOTICE = "border-l-[3px] border-warn pl-3 text-[14px] text-foreground";
 
 
-/** Redesign v2 round 1 compares two compositions (docs/redesign/ROUNDS.md); the build flag picks one. */
-export const VARIANT: "a" | "b" = process.env.NEXT_PUBLIC_V2_VARIANT === "b" ? "b" : "a";

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Explorer } from "@/components/Explorer";
-import { VARIANT } from "@/lib/ui";
 import { Page } from "@/components/Site";
 import { data } from "@/lib/data";
 import { dateDa } from "@/lib/format";
@@ -18,9 +17,9 @@ const HASH_PENDING =
 
 export default function Home() {
   return (
-    <Page wide={VARIANT === "b"}>
-      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Hvad koster en kWh hos dit netselskab, time for time?</h1>
-      <p className="mt-2 max-w-[38rem] text-[16px] text-muted">Tariffer fra Energinets DataHub, hentet {dateDa(data.asOf)}.</p>
+    <Page wide>
+      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Hvad koster en kWh hos dit netselskab?</h1>
+      <p className="mt-2 max-w-[38rem] text-[16px] text-muted">Tal fra Energinet, hentet {dateDa(data.asOf)}.</p>
       {/* A shared link (#selskab=…) would first paint the default company until the bundle runs; hide the explorer until
           it has read the hash (Explorer removes the attribute; the timeout keeps it visible if the bundle never loads). */}
       <script dangerouslySetInnerHTML={{ __html: HASH_PENDING }} />

@@ -16,7 +16,7 @@ import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
 import type { Company } from "@/lib/types";
-import { NOTICE, VARIANT } from "@/lib/ui";
+import { NOTICE } from "@/lib/ui";
 
 type Season = "vinter" | "sommer";
 const PANEL = "-mx-4 mt-4 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6";
@@ -261,7 +261,7 @@ export function Explorer() {
           const months = monthsLabel(shown.row, shownSeason);
           return months ? `tariffen for ${months}` : `${shownSeason}tariffen`;
         })();
-        const chart = (notesApart: boolean, tall = false) => (
+        const chart = (notesApart: boolean, tall = false, layout?: { root?: string; plot?: string; readout?: string }) => (
           <TariffChart
             profile={profile}
             spot={spot}
@@ -272,6 +272,7 @@ export function Explorer() {
             onHour={setHour}
             notesApart={notesApart}
             tall={tall}
+            layout={layout}
             notes={tariffNote}
           />
         );
@@ -282,38 +283,40 @@ export function Explorer() {
         );
         const source = <SourceLine kinds={["pricelist", "spot"]} note={`${CHART_NOTE} ${MOVE_SOURCE_NOTE}`} />;
 
-        if (VARIANT === "b")
-          // Variant B, "act first": the answer and the calculator form a rail; the chart is the evidence beside it (from
-          // 1024 px) or after it (phones).
-          return (
-            <section aria-labelledby="result" className={`${PANEL} lg:grid lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-x-10`}>
-              <div>
-                {headEl}
-                <div className="mt-5">
-                  <AnswerFigures profile={profile} />
-                </div>
-                <MoveBlock company={company} profile={profile} tariffName={tariffName} date={date} embedded className="mt-8 border-t border-border pt-6" />
-              </div>
-              <div className="mt-8 border-t border-border pt-2 lg:mt-0 lg:border-0 lg:pt-0">{chart(false, true)}</div>
-              <div className="lg:col-span-2">{source}</div>
-            </section>
-          );
-
-        // Variant A, "understand first": one column; the finding (the gap and the nettarif share) heads the chart, the
-        // calculator follows the readout, and the notes and Kilde close the panel.
+        // Reader order (redesign v2-r1, variant A): the finding and the two figures, the chart and its readout, the
+        // calculator, then the notes and one Kilde. From 1024 px three columns (the two-column idea adopted from variant
+        // B): row 1 holds the answer and the plot; row 2 the calculator, the readout and the notes side by side, their
+        // hairlines level; row 3 the Kilde. The chart's root dissolves into this grid (`lg:contents`), so phones keep the
+        // block order and no element is rendered twice.
         return (
-          <section aria-labelledby="result" className={PANEL}>
-            {headEl}
-            <div className="mt-5">
-              <AnswerFigures profile={profile} finding />
+          <section
+            aria-labelledby="result"
+            className={`${PANEL} lg:grid lg:grid-cols-[minmax(0,24rem)_minmax(0,21rem)_minmax(0,1fr)] lg:items-start lg:gap-x-10`}
+          >
+            <div className="lg:col-start-1 lg:row-start-1">
+              {headEl}
+              <div className="mt-5">
+                <AnswerFigures profile={profile} finding />
+              </div>
             </div>
-            {chart(true)}
-            <MoveBlock company={company} profile={profile} tariffName={tariffName} date={date} embedded className="mt-8 border-t border-border pt-6" />
-            <div className="mt-8 border-t border-border pt-6">
+            {chart(true, true, {
+              root: "lg:contents",
+              plot: "lg:col-span-2 lg:col-start-2 lg:row-start-1",
+              readout: "lg:col-start-2 lg:row-start-2 lg:max-w-none",
+            })}
+            <MoveBlock
+              company={company}
+              profile={profile}
+              tariffName={tariffName}
+              date={date}
+              embedded
+              className="mt-6 border-t border-border pt-6 lg:col-start-1 lg:row-start-2"
+            />
+            <div className="mt-8 border-t border-border pt-6 lg:col-start-3 lg:row-start-2 lg:mt-6 lg:pt-4">
               <h3 className="text-[16px] font-semibold">Om tallene</h3>
               {notesEl("mt-2")}
             </div>
-            {source}
+            <div className="lg:col-span-3 lg:row-start-3">{source}</div>
           </section>
         );
       })()}

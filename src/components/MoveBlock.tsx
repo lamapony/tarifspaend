@@ -72,9 +72,9 @@ export function MoveBlock({
     <>
       <H id="flyt" className="text-[20px] font-semibold">Flyt forbruget væk fra kl. 18</H>
       <p className="mt-1 text-[14px] text-muted">
-        Hvad koster det samme forbrug, startet kl. 18 eller på døgnets billigste starttid? Regnet med {tariffName} hos {company.name} ovenfor.
+        Det samme forbrug startet kl. 18 eller på døgnets billigste starttid, regnet med {tariffName} ovenfor.
       </p>
-      <fieldset className="mt-4">
+      <fieldset className="mt-3">
         <legend className="text-[16px] font-semibold">Hvad vil du flytte?</legend>
         <div className="mt-2 grid grid-cols-2 gap-2 @lg:grid-cols-4">
           {PRESETS.map((p) => (
@@ -102,9 +102,11 @@ export function MoveBlock({
 
       {/* The answer comes right after the choice. Its two lines keep their height while the visitor types below, so the
           input under the finger never moves. */}
-      <div className="mt-5" data-testid="move-result" aria-live="polite">
-        <p className="text-[28px] font-semibold leading-tight" data-testid="move-saving">
-          Du sparer {move ? kr(move.saving) : "–"} <span className="text-[16px] font-normal">pr. gang</span>
+      <div className="mt-3" data-testid="move-result" aria-live="polite">
+        {/* Only the amount is big: the words around it are body size, so the line holds even 2.000,00 kr. on a phone and
+            never wraps while the visitor types. */}
+        <p className="text-[16px] leading-tight" data-testid="move-saving">
+          Du sparer <span className="text-[28px] font-semibold">{move ? kr(move.saving) : "–"}</span> pr. gang
         </p>
         {/* The two costs explain the per-run figure: one line, breaking only between the two costs on a phone. */}
         <p className="mt-2 min-h-12 text-[16px] @lg:min-h-6" data-testid="move-costs">
