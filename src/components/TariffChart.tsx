@@ -99,15 +99,6 @@ export function TariffChart({
               <span className="absolute -left-9 w-8 -translate-y-1/2 text-right text-[0.75rem] text-muted">{fixed(t, t % 1 ? 1 : 0)}</span>
             </div>
           ))}
-          {/* The finding's geometry: the night price (kl. 02–03) carried across to the evening bar as a dashed level, so the
-              gap in the heading reads as a height. Drawn behind the bars; the two hours are labelled on the x axis. */}
-          {totals[NIGHT] !== null && totals[PEAK] !== null && (totals[PEAK] as number) > (totals[NIGHT] as number) && (
-            <div
-              className="absolute border-t border-dashed border-foreground/60"
-              style={{ bottom: `${zeroPct + pct(totals[NIGHT] as number)}%`, left: `${(NIGHT / 24) * 100}%`, width: `${((PEAK + 1 - NIGHT) / 24) * 100}%` }}
-              data-night-level
-            />
-          )}
           {/* Forced colours (Windows contrast themes) would erase every bar background; the bars keep their series colours. */}
           <div className="absolute inset-0 flex items-stretch gap-[2px] forced-color-adjust-none">
             {profile.map((p, h) => {
@@ -116,7 +107,7 @@ export function TariffChart({
               return (
                 <div
                   key={h}
-                  className={`relative flex-1 cursor-pointer ${h === hour ? "rounded-sm outline outline-2 outline-offset-1 outline-accent" : h === NIGHT ? "rounded-sm outline outline-1 outline-offset-1 outline-dashed outline-foreground/60" : ""}`}
+                  className={`relative flex-1 cursor-pointer ${h === hour ? "rounded-sm outline outline-2 outline-offset-1 outline-accent" : ""}`}
                   onClick={() => setHour(h)}
                   data-hour={h}
                   data-selected={h === hour || undefined}
@@ -139,6 +130,15 @@ export function TariffChart({
               );
             })}
           </div>
+          {/* The finding's geometry: the night price (kl. 02–03) carried across to the evening bar as a dashed level, so the
+              gap in the heading reads as a height. Drawn over the bars, so the level crosses them; the two hours are labelled on the x axis. */}
+          {totals[NIGHT] !== null && totals[PEAK] !== null && (totals[PEAK] as number) > (totals[NIGHT] as number) && (
+            <div
+              className="pointer-events-none absolute border-t-2 border-dashed border-foreground/70 forced-color-adjust-none"
+              style={{ bottom: `${zeroPct + pct(totals[NIGHT] as number)}%`, left: `${(NIGHT / 24) * 100}%`, width: `${((PEAK + 1 - NIGHT) / 24) * 100}%` }}
+              data-night-level
+            />
+          )}
         </div>
         <div className="mt-1 text-[0.75rem] text-muted">
           <div className="relative h-4 w-full">
@@ -153,7 +153,7 @@ export function TariffChart({
 
       {/* Readout and notes side by side from 640 px (one width each, no empty third); on phones the table toggle comes
           right after the readout's total, then the notes. */}
-      <div className={`mt-8 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[32rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"} ${layout?.readout ?? ""}`}>
+      <div className={`mt-6 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[32rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"} ${layout?.readout ?? ""}`}>
       <div className="sm:col-start-1 sm:row-start-1">
         {/* One short line is announced on every hour step, not the whole readout with its buttons. */}
         <p className="sr-only" aria-live="polite" data-testid="hour-announce">

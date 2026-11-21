@@ -41,16 +41,13 @@ export default function Leaderboard() {
         )}
       </h1>
       <p className="mt-2 text-[1rem] text-muted">
-        Husholdningstariffen hos alle {data.companies.length} netselskaber pr. {dateDa(data.asOf)}, ekskl. moms, som offentliggjort.
+        Husholdningstariffen pr. {dateDa(data.asOf)}, ekskl. moms, som offentliggjort. Nr.{"\u00a0"}1 er billigst.
       </p>
       <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
       <section aria-labelledby="liste" className={`mt-6 ${PANEL}`}>
         <h2 id="liste" className="sr-only">Rangliste</h2>
         {/* One labelled line per term, so the labels in the rows are explained once. */}
         <div className="space-y-1 text-[0.875rem] leading-relaxed text-muted" data-testid="leaderboard-notes">
-          <p>
-            <strong className="font-semibold">Nr.:</strong> nr. 1 har den laveste nettarif kl.{"\u00a0"}18–19 (spidslast hos de fleste). Tal i kr./kWh.
-          </p>
           <p>
             <strong className="font-semibold">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
             billige ud kl. 18, men er dyre om natten.
@@ -59,8 +56,7 @@ export default function Leaderboard() {
             <strong className="font-semibold">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
           </p>
           <p>
-            <strong className="font-semibold">Søjlen:</strong> nettariffen kl. 18–19 på samme skala for alle selskaber; den lodrette streg er kl.
-            02–03. Jo længere søjle, jo dyrere kl. 18.
+            <strong className="font-semibold">Søjlen:</strong> nettariffen kl.{"\u00a0"}18–19 på én skala for alle; stregen er kl.{"\u00a0"}02–03.
           </p>
           <p>
             <strong className="font-semibold">Ikke med:</strong> spot, Energinet, elafgift og moms. De er ens i samme område.

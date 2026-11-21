@@ -100,7 +100,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       {me?.status === "ranked" && hi > 0 && (
         // How much dearer or cheaper, as a picture: one tick per ranked company on a shared 0–max scale, this company as
         // the orange bar. The figures are in the sentence and caption; the picture is decorative for screen readers.
-        <figure className="mt-3 max-w-[32rem]" data-testid="rank-spread">
+        <figure className="mt-2 max-w-[32rem]" data-testid="rank-spread">
           <div className="relative h-6 forced-color-adjust-none" aria-hidden="true">
             <div className="absolute inset-x-0 top-1/2 border-t border-border" />
             {rankedPeaks.map((v, i) => (
@@ -108,27 +108,26 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             ))}
             <span className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-[2px]" style={{ left: at(me.peak as number), background: "var(--s-grid)" }} />
           </div>
-          <figcaption className="mt-1 text-[0.875rem] text-muted">
-            Nettariffen kl.{"\u00a0"}18–19 hos de {ranked} selskaber, ekskl. moms: fra{" "}
-            <span className="whitespace-nowrap">{published(lo)} kr./kWh</span> til <span className="whitespace-nowrap">{published(hi)} kr./kWh</span>. Den
-            orange streg er {c.name}.
+          <figcaption className="text-[0.875rem] text-muted">
+            Alle {ranked} kl.{"\u00a0"}18–19, fra <span className="whitespace-nowrap">{published(lo)}</span> til{" "}
+            <span className="whitespace-nowrap">{published(hi)} kr./kWh</span> ekskl. moms; den orange streg er {c.name}.
           </figcaption>
         </figure>
       )}
-      <p className="mt-2 text-[0.875rem] text-muted">
-        Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}.
-      </p>
-      {/* Two ways on, as 44 px rows: to this company's row in the ranking, and (on phones, where it is three screens down)
-          to the published table; from 1024 px that table sits beside the chart. */}
-      <p className="flex flex-wrap gap-x-6 text-[1rem]">
+      {/* Zone and date, then two ways on as 44 px targets: this company's row in the ranking and (on phones, where it is three
+          screens down) the published table; from 1024 px that table sits beside the chart. */}
+      <div className="mt-1 flex flex-wrap items-center gap-x-6">
+        <p className="text-[0.875rem] text-muted">
+          Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}.
+        </p>
         {/* A plain link (a full page load), so the ranking row is the :target and gets its mark. */}
-        <a href={`/netselskaber#${c.slug}`} className="inline-flex min-h-11 items-center">
+        <a href={`/netselskaber#${c.slug}`} className="inline-flex min-h-11 items-center text-[1rem]">
           Se {c.name} i ranglisten
         </a>
-        <a href="#perioder" className="inline-flex min-h-11 items-center lg:hidden">
+        <a href="#perioder" className="inline-flex min-h-11 items-center text-[1rem] lg:hidden">
           Tariffen som offentliggjort
         </a>
-      </p>
+      </div>
       <CompanyFlags company={c} />
 
       {/* From 1024 px the published tariff sits beside the chart (adopted from variant B in v2-r1). */}

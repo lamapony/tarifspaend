@@ -70,7 +70,8 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
       <label htmlFor={`${id}-input`} className="block text-[1rem] font-semibold">
         Dit netselskab
       </label>
-      <p id={`${id}-hint`} className="text-[0.875rem] text-muted">
+      {/* Read to screen readers with the box; on screen the chevron and the open list say it (v2-r2: one phone line won). */}
+      <p id={`${id}-hint`} className="sr-only">
         Skriv navnet eller nummeret for at søge blandt alle {companies.length}.
       </p>
       <input
