@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens: see DESIGN.md. Contrast (light): foreground 16:1, muted 6.1:1, accent 7.3:1 on background. */
+/* Tokens: see DESIGN.md. Contrast (light): muted 6.0:1 on background, 6.8:1 on surface; accent 6.4:1 and 7.3:1. */
 :root {
   --background: #eef1f3;
   --surface: #ffffff;

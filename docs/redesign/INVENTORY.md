@@ -169,12 +169,12 @@ New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.
 | Header nav | no current-page state | `aria-current="page"`, semibold with a petrol underline on its own page |
 | Leaderboard labelled note | one paragraph ("Flad tarif:", "Krydstjekket:") + "Spot, Energinet, elafgift og moms er ens i samme område og er ikke med." in the lead | one line per label: "Flad tarif:", "Krydstjekket:", "Ikke med: spot, Energinet, elafgift og moms. De er ens i samme område." (the sentence moved from the lead into the note) |
 | Leaderboard rank column | left-aligned | right-aligned (tabular) |
-| Leaderboard name link | 44 px link box | the link covers its whole name cell (`::after`), so the row is the tap target; labels end with a full stop |
+| Leaderboard name link | 44 px link box | the link covers its whole name cell (`::after`), so the row is the tap target; the zone is a muted suffix tied to the name with a no-break space; the other labels end with a full stop |
 | Dates everywhere | "18. november 2026" could break after "18." | no-break space after the day (`dateDa`) |
 | `/metode` formula | inset card inside the prose | full-width panel, full-bleed on phones (same text, `formula`) |
 | `/metode` "Flyt forbruget" method | two paragraphs in the intro | own section "Flyt forbruget" (`#flyt`) with four bullets (same rules and wording) |
 | `/metode` contents | none | "På siden" list: Flyt forbruget, Hvilken tarif, Konstanter, Datakilder |
-| `/metode` cross-checked companies | run-on sentence, data order | sorted list, each a link to the company page (same dates sentence) |
+| `/metode` cross-checked companies | run-on sentence, data order | the same sentence, sorted, each name a link to the company page |
 | `/metode` constants: Moms | "Moms: 0,25" | "Moms: 25 %" (the same constant × 100); Elafgift value gains its unit "kr./kWh" |
 | `/metode` DataHub period | "ValidFrom 2014-01-01 til …" | "Startdato fra 1. januar 2014 til …" (display of the same manifest text) |
 | `/metode` data sources and licence line | bare table; licence line 16 px ink | table on a panel; licence line 14 px muted (same text) |

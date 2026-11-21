@@ -115,16 +115,16 @@ export default function Metode() {
         </p>
         {verified.length > 0 && (
           <>
-            <p>Den gældende periode er krydstjekket mod selskabets eget prisblad ({checkedOn.map(dateDa).join(", ")}) hos:</p>
-            <ul className="list-disc pl-5">
-              {verified.map((c) => (
-                <li key={c.number}>
-                  <Link href={`/netselskab/${c.slug}`} className="inline-flex min-h-11 items-center">
-                    {c.name}
-                  </Link>
-                </li>
+            <p>
+              Den gældende periode er krydstjekket mod selskabets eget prisblad ({checkedOn.map(dateDa).join(", ")}) hos{" "}
+              {verified.map((c, i) => (
+                <span key={c.number}>
+                  {i === 0 ? "" : i === verified.length - 1 ? " og " : ", "}
+                  <Link href={`/netselskab/${c.slug}`}>{c.name}</Link>
+                </span>
               ))}
-            </ul>
+              .
+            </p>
           </>
         )}
         <p>
