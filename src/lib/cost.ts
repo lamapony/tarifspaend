@@ -95,6 +95,33 @@ export function moveSaving(totals: (number | null)[], kwh: number, hours: number
   return { from, fromCost, to: best.start, toCost: best.cost, saving: fromCost - best.cost };
 }
 
+export type PriceGap = {
+  peak: number; // whole price at the peak hour, kr./kWh incl. moms, rounded to 2 decimals as shown
+  night: number; // the same at the night hour
+  gap: number; // peak − night of the two shown (rounded) figures, so the arithmetic on screen checks out
+  gridShare: number | null; // share of the gap that is nettarif (0..1); moms is proportional, so ex or incl. moms is the same
+  spotShare: number | null; // share that is the spot average
+};
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
+/**
+ * The evening–night gap of the whole price and how much of it is nettarif. Missing input → null (never 0). The shares
+ * are only given when the gap is positive and every part is known; Energinet and elafgift are flat by hour, so the two
+ * shares add up to 1 when nothing else moves.
+ */
+export function priceGap(profile: Components[], peakHour = 18, nightHour = 2): PriceGap | null {
+  const a = profile[peakHour];
+  const b = profile[nightHour];
+  if (!a || !b || a.total === null || b.total === null) return null;
+  const peak = r2(a.total);
+  const night = r2(b.total);
+  const gap = r2(peak - night);
+  const net = a.total - b.total; // incl. moms
+  const part = (x: number | null, y: number | null) => (x === null || y === null || net <= 0 ? null : ((x - y) * (1 + MOMS)) / net);
+  return { peak, night, gap, gridShare: part(a.grid, b.grid), spotShare: part(a.spot, b.spot) };
+}
+
 /** Tarifmodel 3.0 time band for a C customer, by clock hour. */
 export function band(hour: number): "lavlast" | "højlast" | "spidslast" {
   if (hour < 6) return "lavlast";

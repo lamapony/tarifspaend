@@ -87,6 +87,14 @@ checks the rendered nettarif equals the price list):
 | 18:00 | 2.126533 | 0.955573 | 0.115 | 0.008 | 3.205106 | **4.006383** (shown 4,01) |
 | 02:00 | 1.293836 | 0.106175 | 0.115 | 0.008 | 1.523011 | **1.903764** (shown 1,90) |
 
+**Case E, the evening–night gap** (`priceGap`). The gap is taken between the two figures as shown (rounded to 2
+decimals), so the screen's arithmetic checks out: Radius on 2026-11-18, 4,01 − 1,90 = **2,11 kr.** The nettarif share
+is computed unrounded and is the same with or without moms (moms is 25 % of every part): (0.955573 − 0.106175) ÷
+(3.205106 − 1.523011) = 0.849398 ÷ 1.682095 = 0.505 → shown **50 %**. The spot share is 0.832697 ÷ 1.682095 = 0.495;
+Energinet and elafgift are flat by hour, so the two shares add to 1 and the screen says "resten er spotprisen". Unit test:
+a made-up profile with nettarif +0.8 and spot +1.6 between the hours gives 1/3 and 2/3. A missing price gives no gap;
+no positive gap gives no shares.
+
 ## Constants and assumptions
 
 | Constant | Value | Source | Verified |
