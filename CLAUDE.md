@@ -100,4 +100,6 @@ No third-party requests, no cookies, no analytics.
   - /metode carries a worked example from the data (default company, kl. 18–19) under the formula, which uses the
     readout's five labels.
   - Type sizes are rem. One notice slot in priority order (unknown link, no row in force, other season).
-
+- Funnel 2026-11-21: until the visitor or their link names a company, the preset (Radius, about 30 % of E17 meters) is
+  called a preset under the picker ("Forvalgt, fordi det har flest målere. …"); the label "Dit netselskab" alone made a
+  first visit read another company's prices as the visitor's own. The line goes once a company is chosen.

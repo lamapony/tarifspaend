@@ -27,6 +27,14 @@ function seasonTag(r: { row: { validFrom: string }; status: "current" | "upcomin
   return r.status === "upcoming" ? `fra ${SHORT_MONTHS_DA[m - 1]} ${y}` : `udløbet`;
 }
 
+// Whether the preset company really has the most metering points in the kommune data (the reason the note gives).
+function defaultIsLargest(): boolean {
+  const meters = new Map<string, number>();
+  for (const k of data.kommuner.list) for (const x of k.companies) meters.set(x.number, (meters.get(x.number) ?? 0) + x.mps);
+  const own = meters.get(DEFAULT_COMPANY) ?? 0;
+  return own > 0 && [...meters.values()].every((m) => m <= own);
+}
+
 function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string } {
   if (typeof window === "undefined") return { ours: false };
   const p = new URLSearchParams(window.location.hash.slice(1));
@@ -48,6 +56,10 @@ export function Explorer() {
   const [kommune, setKommune] = useState("");
   // A shared link naming a company we do not know: said once, instead of silently showing another company.
   const [badSlug, setBadSlug] = useState<string | null>(null);
+  // False until the visitor (or their link) names a company: until then the panel shows a preset, not "their" company,
+  // and says so under the picker (about 7 in 10 metering points belong to another company than the preset).
+  const [picked, setPicked] = useState(false);
+  const largest = useMemo(defaultIsLargest, []);
   const helper = useRef<HTMLDetailsElement>(null);
   const panel = useRef<HTMLElement>(null);
   // The last state hash we read or wrote, put back when a foreign hash (#indhold) replaces it.
@@ -72,7 +84,10 @@ export function Explorer() {
         return;
       }
       const c = data.companies.find((x) => x.slug === h.slug);
-      if (c) setCompany(c);
+      if (c) {
+        setCompany(c);
+        setPicked(true);
+      }
       setBadSlug(h.slug && !c ? h.slug : null);
       if (h.slug && !c) history.replaceState(null, "", window.location.pathname + window.location.search);
       else ownHash.current = window.location.hash;
@@ -99,6 +114,7 @@ export function Explorer() {
     setCompany(c);
     setSeason(s);
     setBadSlug(null);
+    setPicked(true);
   };
 
   const winter = rowForSeason(company, "vinter", date);
@@ -136,7 +152,19 @@ export function Explorer() {
         // setup pushed the chart below the first phone screen). The heading stays for screen readers and focus.
         const headEl = (
           <>
-            <CompanyPicker companies={data.companies} value={company} onChange={(c) => choose(c)} />
+            <CompanyPicker
+              companies={data.companies}
+              value={company}
+              onChange={(c) => choose(c)}
+              describedBy={!picked && !badSlug ? "preset-note" : undefined}
+            />
+            {/* First visit: the figures below belong to a preset company, not yet to the visitor's own. The unknown-link
+                notice says the same in its own words, so this line steps aside for it. */}
+            {!picked && !badSlug && (
+              <p id="preset-note" className="mt-1 text-[0.875rem] text-muted" data-testid="preset-note">
+                Forvalgt{largest ? ", fordi det har flest målere" : ""}. Har du et andet netselskab, så vælg det i feltet.
+              </p>
+            )}
             <details ref={helper} className="group mt-1 text-[1rem]">
               {/* Same disclosure marker as "Se alle 24 timer som tabel". */}
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-accent [&::-webkit-details-marker]:hidden">
@@ -323,7 +351,14 @@ export function Explorer() {
             {tariffNote}
           </ChartNotes>
         );
-        const source = <SourceLine kinds={["pricelist", "spot"]} note={`${CHART_NOTE} ${MOVE_SOURCE_NOTE}`} />;
+        // While the preset note says "flest målere", the panel's Kilde names the metering-point data it is read from.
+        const presetSourced = !picked && !badSlug && largest;
+        const source = (
+          <SourceLine
+            kinds={presetSourced ? ["pricelist", "spot", "kommuner"] : ["pricelist", "spot"]}
+            note={`${CHART_NOTE} ${MOVE_SOURCE_NOTE}${presetSourced ? " Forvalget er netselskabet med flest forbrugsmålere (E17) i alt." : ""}`}
+          />
+        );
 
         // Reader order (redesign v2-r1, variant A): the finding and the two figures, the chart and its readout, the
         // calculator, then the notes and one Kilde. From 1024 px three columns (the two-column idea adopted from variant

@@ -17,7 +17,18 @@ const norm = (s: string) =>
     .replace(/\s+/g, " ");
 
 /** Accessible combobox (ARIA 1.2 pattern): type to filter, arrows to move, Enter to pick. */
-export function CompanyPicker({ companies, value, onChange }: { companies: Company[]; value: Company; onChange: (c: Company) => void }) {
+export function CompanyPicker({
+  companies,
+  value,
+  onChange,
+  describedBy,
+}: {
+  companies: Company[];
+  value: Company;
+  onChange: (c: Company) => void;
+  /** Id of a visible line about the box (the preset note), read with the search hint. */
+  describedBy?: string;
+}) {
   const id = useId();
   // What the user is typing; null = not editing, so the box shows the selected company (also after a hash link or a
   // choice made elsewhere, e.g. the kommune helper).
@@ -81,7 +92,7 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
         aria-expanded={open}
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
-        aria-describedby={`${id}-hint`}
+        aria-describedby={describedBy ? `${id}-hint ${describedBy}` : `${id}-hint`}
         aria-activedescendant={open && matches[active] ? `${id}-opt-${matches[active].number}` : undefined}
         autoComplete="off"
         className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface pl-3 pr-10 text-[1rem] text-foreground"
