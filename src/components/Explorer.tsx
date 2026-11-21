@@ -181,7 +181,7 @@ export function Explorer() {
                               {c.name}{" "}
                               <span className="text-[0.875rem] text-muted">
                                 <span data-figure="mps">{x.mps.toLocaleString("da-DK")}</span> {x.mps === 1 ? "måler" : "målere"}{" "}
-                                <span className="whitespace-nowrap">({share < 1 ? "under 1" : fixed(share, 0)} %)</span>
+                                <span className="whitespace-nowrap">({share < 1 ? "under 1" : share > 99 && share < 100 ? "over 99" : fixed(share, 0)} %)</span>
                               </span>
                             </span>
                             <button

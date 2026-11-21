@@ -34,7 +34,7 @@ export default function Leaderboard() {
         {ranked > 1 ? (
           <>
             Kl.{"\u00a0"}18–19 spænder nettariffen fra <span className="whitespace-nowrap">{published(lo)}</span> til{" "}
-            <span className="whitespace-nowrap">{published(hi)} kr./kWh</span>
+            <span className="whitespace-nowrap">{published(hi)} kr./kWh</span> blandt de {ranked} rangerede
           </>
         ) : (
           "Nettarif kl. 18–19 hos alle netselskaber"

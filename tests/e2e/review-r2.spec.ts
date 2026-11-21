@@ -95,7 +95,7 @@ test("404 guesses the company page from a mistyped address", async ({ page }) =>
 
 test("the company page links to its own row in the ranking, which is marked", async ({ page }) => {
   await page.goto(`/netselskab/${defaultCompany.slug}`);
-  await page.getByRole("link", { name: `Se ${defaultCompany.name} i ranglisten` }).click();
+  await page.getByRole("link", { name: "Se ranglisten", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/netselskaber#${defaultCompany.slug}$`));
   const row = page.locator(`tr#${defaultCompany.slug}`);
   await expect(row).toBeInViewport();

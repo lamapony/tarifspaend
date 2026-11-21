@@ -67,7 +67,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const rankedPeaks = lb.filter((x) => x.status === "ranked").map((x) => x.peak as number);
   const lo = Math.min(...rankedPeaks);
   const hi = Math.max(...rankedPeaks);
-  const at = (v: number) => `${hi > 0 ? (v / hi) * 100 : 0}%`;
+  // The strip runs from the cheapest to the dearest, labelled at its ends.
+  const at = (v: number) => `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`;
 
   return (
     <Page current="netselskaber" wide>
@@ -88,7 +89,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <span data-figure="peak-now" className="whitespace-nowrap">
             {published(me.peak)} kr./kWh
           </span>{" "}
-          ekskl. moms.
+          ekskl. moms{hi > 0 ? " (orange nedenfor)" : ""}.
         </p>
       ) : (
         <p className="mt-3 text-[1rem]">
@@ -98,8 +99,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </p>
       )}
       {me?.status === "ranked" && hi > 0 && (
-        // How much dearer or cheaper, as a picture: one tick per ranked company on a shared 0–max scale, this company as
-        // the orange bar. The figures are in the sentence and caption; the picture is decorative for screen readers.
+        // How much dearer or cheaper, as a picture: one tick per ranked company on one cheapest-to-dearest scale, this company as
+        // the orange bar (named "orange nedenfor" in the sentence). The end labels are the lowest and highest published values.
         <figure className="mt-2 max-w-[32rem]" data-testid="rank-spread">
           <div className="relative h-6 forced-color-adjust-none" aria-hidden="true">
             <div className="absolute inset-x-0 top-1/2 border-t border-border" />
@@ -108,9 +109,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             ))}
             <span className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-[2px]" style={{ left: at(me.peak as number), background: "var(--s-grid)" }} />
           </div>
-          <figcaption className="text-[0.875rem] text-muted">
-            Alle {ranked} kl.{"\u00a0"}18–19, fra <span className="whitespace-nowrap">{published(lo)}</span> til{" "}
-            <span className="whitespace-nowrap">{published(hi)} kr./kWh</span> ekskl. moms; den orange streg er {c.name}.
+          <figcaption className="flex justify-between gap-3 text-[0.875rem] text-muted">
+            <span>
+              <span className="sr-only">Nettariffen kl. 18–19 hos de {ranked} rangerede, ekskl. moms: laveste </span>
+              {published(lo)}
+            </span>
+            <span className="sr-only">, højeste </span>
+            <span className="whitespace-nowrap">{published(hi)} kr./kWh</span>
           </figcaption>
         </figure>
       )}
@@ -122,7 +127,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </p>
         {/* A plain link (a full page load), so the ranking row is the :target and gets its mark. */}
         <a href={`/netselskaber#${c.slug}`} className="inline-flex min-h-11 items-center text-[1rem]">
-          Se {c.name} i ranglisten
+          Se ranglisten
         </a>
         <a href="#perioder" className="inline-flex min-h-11 items-center text-[1rem] lg:hidden">
           Tariffen som offentliggjort
