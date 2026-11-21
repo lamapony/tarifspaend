@@ -182,7 +182,7 @@ export default function Metode() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 max-w-[36rem] text-[14px] leading-relaxed text-muted">
+      <p className="mt-4 text-[14px] leading-relaxed text-muted">
         Licensens foreslåede kildeangivelse: «{data.licence.attribution}» Tarifspænd er et uafhængigt værktøj og er ikke godkendt af eller tilknyttet Energinet eller netselskaberne. Data vises, som de er
         offentliggjort, uden garanti.
       </p>
