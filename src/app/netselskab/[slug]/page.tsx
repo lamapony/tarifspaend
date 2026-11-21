@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerFigures } from "@/components/AnswerFigures";
+import { VARIANT } from "@/lib/ui";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
@@ -63,7 +64,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const evidenceShown = evidence !== null && [cur, ...upcoming, ...past].some((r) => r && isChecked(c, r));
 
   return (
-    <Page current="netselskaber">
+    <Page current="netselskaber" wide={VARIANT === "b"}>
       <p className="text-[14px]">
         <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
           Alle netselskaber
@@ -95,13 +96,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       </p>
       <CompanyFlags company={c} />
 
+      <div className={VARIANT === "b" ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-x-6" : ""}>
       {cur && profile ? (
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
-          <h2 id="nu" className="text-[20px] font-semibold">
-            Pris pr. kWh, time for time
-          </h2>
+          {/* Variant A heads the block with the finding (the gap) and names the nettarif share; B keeps the label title. */}
           <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
-          <AnswerFigures profile={profile} />
+          <AnswerFigures profile={profile} finding={VARIANT === "a"} as="h2" id="nu" />
           <TariffChart
             profile={profile}
             spot={data.spot.zones[c.zone]}
@@ -185,6 +185,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         {evidence && !evidenceShown && <p className="mt-4 text-[14px] text-muted">Krydstjek: {evidence}</p>}
         <SourceLine className="sm:max-w-[32rem]" kinds={["pricelist"]} note={`Netselskab nr. ${c.number}, ${c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, ChargeType D03.`} />
       </section>
+      </div>
     </Page>
   );
 }

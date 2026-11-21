@@ -36,6 +36,10 @@ export function TariffChart({
   initialHour = 18,
   notes,
   zone,
+  hour: hourProp,
+  onHour,
+  notesApart = false,
+  tall = false,
 }: {
   profile: Components[];
   spot: HourStat[];
@@ -47,8 +51,17 @@ export function TariffChart({
   notes?: React.ReactNode;
   /** Elspot zone of the spot average (named in the Spot note). */
   zone: string;
+  /** Controlled selected hour (the page renders <ChartNotes> elsewhere and needs the same hour). */
+  hour?: number;
+  onHour?: (h: number) => void;
+  /** The page shows the note list itself (<ChartNotes>), so the readout takes the block alone. */
+  notesApart?: boolean;
+  /** A taller plot where the chart has a column of its own (wide screens). */
+  tall?: boolean;
 }) {
-  const [hour, setHour] = useState(initialHour);
+  const [ownHour, setOwnHour] = useState(initialHour);
+  const hour = hourProp ?? ownHour;
+  const setHour = (h: number) => (onHour ? onHour(h) : setOwnHour(h));
   const totals = profile.map((p) => p.total);
   const known = totals.filter((t): t is number => t !== null);
   const minNeg = Math.min(0, ...profile.map((p) => Math.min(0, p.spot ?? 0)));
@@ -58,9 +71,6 @@ export function TariffChart({
   const pct = (v: number) => (v / range) * 100;
   const zeroPct = pct(-minNeg);
   const sel = profile[hour];
-  // The elafgift line is read from the same EA-001 row the profile uses, never typed into the text.
-  const ea = currentRow(data.energinet.elafgift, chargeDate);
-  const eaValue = ea ? hourlyPrices(ea.prices)[0] : null;
   const negativeSpot = profile.some((p) => p.spot !== null && p.spot < 0);
   // One fraction width for every hour, so stepping through the hours never shifts the column.
   const readoutFrac = Math.max(3, ...profile.map((p) => fracLen(published(p.grid))));
@@ -70,7 +80,7 @@ export function TariffChart({
     <div>
       <div className="relative mt-12 pl-9" aria-hidden="true">
         <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
-        <div className="relative h-56 sm:h-64">
+        <div className={`relative h-56 sm:h-64 ${tall ? "lg:h-80" : ""}`}>
           {/* spidslast band 17–21 */}
           <div className="absolute inset-y-0 rounded-sm bg-peak forced-color-adjust-none" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
           <div className="absolute -top-5 whitespace-nowrap text-[12px] text-muted" style={{ left: `${(19 / 24) * 100}%`, transform: "translateX(-50%)" }}>
@@ -126,7 +136,7 @@ export function TariffChart({
 
       {/* Readout and notes side by side from 640 px (one width each, no empty third); on phones the table toggle comes
           right after the readout's total, then the notes. */}
-      <div className="mt-6 grid gap-x-8 border-t border-border pt-4 sm:grid-cols-2 sm:grid-rows-[auto_1fr]">
+      <div className={`mt-6 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[22rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"}`}>
       <div className="sm:col-start-1 sm:row-start-1" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <button
@@ -230,22 +240,56 @@ export function TariffChart({
         </div>
       </details>
 
-      <div className="mt-3 space-y-2 text-[14px] text-muted sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-[4.25rem] sm:self-start" data-testid="chart-notes">
-        {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
-          <p>
-            <span className="font-semibold">Spot:</span> gennemsnit for {zone} kl. {hourRange(hour)} over {spot[hour].days} dage, {dateDa(data.spot.from)} til{" "}
-            {dateDa(data.spot.to)}; laveste dag{" "}
-            {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste {fixed((spot[hour].max as number) / 1000, 3)} kr. ekskl. moms. Det er ikke dagens pris.
-          </p>
-        )}
-        {notes}
-        {ea && eaValue !== null && (
-          <p data-testid="elafgift-note">
-            <span className="font-semibold">Elafgift:</span> <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms i alle timer, {periodDa(ea.validFrom, ea.validTo)}.
-          </p>
-        )}
+      {!notesApart && (
+        <ChartNotes
+          className="mt-3 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-[4.25rem] sm:self-start"
+          hour={hour}
+          spot={spot}
+          zone={zone}
+          chargeDate={chargeDate}
+        >
+          {notes}
+        </ChartNotes>
+      )}
       </div>
-      </div>
+    </div>
+  );
+}
+
+/** The note list for the selected hour: Spot, the page's own lines (Tarif, Krydstjek, data age), Elafgift. */
+export function ChartNotes({
+  hour,
+  spot,
+  zone,
+  chargeDate,
+  children,
+  className = "",
+}: {
+  hour: number;
+  spot: HourStat[];
+  zone: string;
+  chargeDate: string;
+  children?: React.ReactNode;
+  className?: string;
+}) {
+  // The elafgift line is read from the same EA-001 row the profile uses, never typed into the text.
+  const ea = currentRow(data.energinet.elafgift, chargeDate);
+  const eaValue = ea ? hourlyPrices(ea.prices)[0] : null;
+  return (
+    <div className={`space-y-2 text-[14px] text-muted ${className}`} data-testid="chart-notes">
+      {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
+        <p>
+          <span className="font-semibold">Spot:</span> gennemsnit for {zone} kl. {hourRange(hour)} over {spot[hour].days} dage, {dateDa(data.spot.from)} til{" "}
+          {dateDa(data.spot.to)}; laveste dag{" "}
+          {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste {fixed((spot[hour].max as number) / 1000, 3)} kr. ekskl. moms. Det er ikke dagens pris.
+        </p>
+      )}
+      {children}
+      {ea && eaValue !== null && (
+        <p data-testid="elafgift-note">
+          <span className="font-semibold">Elafgift:</span> <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms i alle timer, {periodDa(ea.validFrom, ea.validTo)}.
+        </p>
+      )}
     </div>
   );
 }
