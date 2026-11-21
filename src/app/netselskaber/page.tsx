@@ -8,10 +8,11 @@ import { isChecked, leaderboard } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, lastDayDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
+import { PANEL } from "@/lib/ui";
 
 export const metadata: Metadata = pageMeta({
-  title: "Nettarif for alle netselskaber: billigst og dyrest kl. 18 | Tarifspænd",
-  description: `Alle ${data.companies.length} danske netselskaber rangeret efter nettariffen for husholdninger kl. 18 og kl. 02, gældende ${dateDa(data.asOf)}. Fra Energinets DataHub-prisliste.`,
+  title: "Nettarif kl. 18–19 hos alle netselskaber | Tarifspænd",
+  description: `Alle ${data.companies.length} netselskaber rangeret efter nettariffen kl. 18–19, med kl. 02–03 ved siden af, pr. ${dateDa(data.asOf)}. Fra Energinets DataHub-prisliste.`,
   path: "/netselskaber",
 });
 
@@ -20,40 +21,59 @@ export default function Leaderboard() {
   const ranked = lb.filter((x) => x.status === "ranked").length;
   const peakFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.peak))));
   const nightFrac = Math.max(0, ...lb.map((x) => fracLen(published(x.night))));
+  // One scale for every row (the spread at a glance): 0 to the highest published value at 18 or 02.
+  const scaleMax = Math.max(0, ...lb.filter((x) => x.status === "ranked").flatMap((x) => [x.peak ?? 0, x.night ?? 0]));
+  const at = (v: number) => `${Math.max(0, Math.min(1, v / scaleMax)) * 100}%`;
+  const rankedPeaks = lb.filter((x) => x.status === "ranked").map((x) => x.peak as number);
+  const lo = Math.min(...rankedPeaks);
+  const hi = Math.max(...rankedPeaks);
   return (
     <Page current="netselskaber">
-      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Nettarif kl. 18–19 hos alle netselskaber</h1>
-      <p className="mt-3 text-[16px] leading-relaxed text-muted">
-        Husholdningstariffen (C-kunder) gældende {dateDa(data.asOf)}, i kr. pr. kWh ekskl. moms, som offentliggjort. Nr. 1 har den laveste nettarif kl. 18–19
-        (spidslast hos de fleste).
+      {/* The finding, built from the ranked rows below (v2-r2: the label H1 left "by how much" to mental arithmetic). */}
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">
+        {ranked > 1 ? (
+          <>
+            Kl.{"\u00a0"}18–19 spænder nettariffen fra <span className="whitespace-nowrap">{published(lo)}</span> til{" "}
+            <span className="whitespace-nowrap">{published(hi)} kr./kWh</span> blandt de {ranked} rangerede
+          </>
+        ) : (
+          "Nettarif kl. 18–19 hos alle netselskaber"
+        )}
+      </h1>
+      <p className="mt-2 text-[1rem] text-muted">
+        Husholdningstariffen pr. {dateDa(data.asOf)}, ekskl. moms, som offentliggjort. Nr.{"\u00a0"}1 er billigst.
       </p>
       <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
-      <section aria-labelledby="liste" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-4 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
+      <section aria-labelledby="liste" className={`mt-6 ${PANEL}`}>
         <h2 id="liste" className="sr-only">Rangliste</h2>
         {/* One labelled line per term, so the labels in the rows are explained once. */}
-        <div className="space-y-1 text-[14px] leading-relaxed text-muted" data-testid="leaderboard-notes">
+        <div className="space-y-1 text-[0.875rem] leading-relaxed text-muted" data-testid="leaderboard-notes">
           <p>
-            <strong className="font-semibold text-foreground">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
+            <strong className="font-semibold">Flad tarif:</strong> samme nettarif hele døgnet, så flytning sparer kun på spotprisen. Flade tariffer ser
             billige ud kl. 18, men er dyre om natten.
           </p>
           <p>
-            <strong className="font-semibold text-foreground">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
+            <strong className="font-semibold">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
           </p>
           <p>
-            <strong className="font-semibold text-foreground">Ikke med:</strong> spot, Energinet, elafgift og moms. De er ens i samme område.
+            <strong className="font-semibold">Søjlen:</strong> nettariffen kl.{"\u00a0"}18–19 på én skala for alle; stregen er kl.{"\u00a0"}02–03.
+          </p>
+          <p>
+            <strong className="font-semibold">Ikke med:</strong> spot, Energinet, elafgift og moms. De er ens i samme område.
           </p>
         </div>
-        <table className="mt-3 w-full text-[14px] sm:text-[16px]" data-testid="leaderboard">
+        <table className="mt-3 w-full text-[0.875rem] sm:text-[1rem]" data-testid="leaderboard">
           <caption className="sr-only">Netselskaber efter nettarif kl. 18–19, laveste først, kr. pr. kWh ekskl. moms</caption>
           <thead>
-            <tr className="border-b border-border text-left align-bottom text-[14px] text-muted">
+            {/* The column labels stay in view while a phone scrolls through 35 rows. */}
+            <tr className="border-b border-border text-left align-bottom text-[0.875rem] text-muted [&>th]:sticky [&>th]:top-0 [&>th]:z-10 [&>th]:bg-surface">
               <th scope="col" className="py-2 pr-2 text-right font-normal">Nr.</th>
               <th scope="col" className="py-2 font-normal">Netselskab</th>
               <th scope="col" className="whitespace-nowrap py-2 text-right font-normal">
-                Kl. 18–19<span className="block text-[12px]">kr./kWh</span>
+                Kl. 18–19<span className="block text-[0.75rem]">kr./kWh</span>
               </th>
               <th scope="col" className="whitespace-nowrap py-2 pl-5 text-right font-normal">
-                Kl. 02–03<span className="block text-[12px]">kr./kWh</span>
+                Kl. 02–03<span className="block text-[0.75rem]">kr./kWh</span>
               </th>
             </tr>
           </thead>
@@ -68,7 +88,13 @@ export default function Leaderboard() {
                 isChecked(x.company, x.row) && "Krydstjekket",
               ].filter(Boolean);
               return (
-                <tr key={x.company.number} className="border-b border-border align-top last:border-0" data-company={x.company.number}>
+                // id = the company's slug: "Se … i ranglisten" and the home page's "Sammenlign" land on this row, marked.
+                <tr
+                  key={x.company.number}
+                  id={x.company.slug}
+                  className="scroll-mt-20 border-b border-border align-top last:border-0 target:bg-accent-soft"
+                  data-company={x.company.number}
+                >
                   <td className="pr-2 text-right">
                     <span className="block py-3 sm:py-2.5">{x.status === "ranked" ? x.rank : "–"}</span>
                   </td>
@@ -77,15 +103,25 @@ export default function Leaderboard() {
                   <td className="relative py-3 pr-3 [overflow-wrap:anywhere] sm:py-2.5">
                     <span className="sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-3">
                       <span>
-                        <Link href={`/netselskab/${x.company.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                        <Link href={`/netselskab/${x.company.slug}`} prefetch={false} className="after:absolute after:inset-0 after:content-['']">
                           {x.company.name}
                         </Link>
                         {/* A no-break space ties the zone to the name's last word, so it never takes a line of its own. */}
                         {"\u00a0"}
-                        <span className="whitespace-nowrap text-[12px] text-muted sm:text-[14px]">{x.company.zone}</span>
+                        <span className="whitespace-nowrap text-[0.75rem] text-muted sm:text-[0.875rem]">{x.company.zone}</span>
                       </span>
-                      {notes.length > 0 && <span className="mt-1 block text-[12px] text-muted sm:mt-0 sm:inline sm:text-[14px]">{notes.join(". ")}.</span>}
+                      {notes.length > 0 && <span className="mt-1 block text-[0.75rem] text-muted sm:mt-0 sm:inline sm:text-[0.875rem]">{notes.join(". ")}.</span>}
                     </span>
+                    {/* The spread on one scale: the bar is the 18–19 nettarif, the tick the 02–03 one. The figures are in the
+                        row's own cells, so the picture is decorative for screen readers. */}
+                    {x.status === "ranked" && x.peak !== null && scaleMax > 0 && (
+                      <span className="relative mt-1.5 block h-2 forced-color-adjust-none" aria-hidden="true" data-spread>
+                        <span className="absolute inset-y-0 left-0 rounded-r-[3px]" style={{ width: at(x.peak), background: "var(--s-grid)" }} />
+                        {x.night !== null && (
+                          <span className="absolute -inset-y-0.5 w-[2px] -translate-x-1/2 bg-foreground" style={{ left: at(x.night) }} />
+                        )}
+                      </span>
+                    )}
                   </td>
                   <td className="text-right">
                     <span className="block py-3 sm:py-2.5">
@@ -106,11 +142,16 @@ export default function Leaderboard() {
             })}
           </tbody>
         </table>
-        <p className="mt-3 text-[14px] text-muted">
+        <p className="mt-3 text-[0.875rem] text-muted">
           {ranked} selskaber er rangeret. Nogle selskaber har ekstra takster (fx regional nettarif eller rabat), som ikke er med her; de står på selskabets side.
         </p>
         <SourceLine kinds={["pricelist", "companies"]} />
       </section>
+      <p className="mt-6 text-[1rem]">
+        <Link href="/" className="inline-flex min-h-11 items-center">
+          Se hele prisen time for time hos dit netselskab
+        </Link>
+      </p>
     </Page>
   );
 }

@@ -1,0 +1,103 @@
+// Redesign v2-r2 review fixes: one season per calculator, the charger's hours, honest links and keyboard paths.
+import { expect, test } from "./fixtures";
+import { companies, defaultCompany, hasBothSeasons, pick } from "./live-data";
+
+test.use({ viewport: { width: 375, height: 812 } });
+
+const twoSeasons = pick(defaultCompany.number, (c) => hasBothSeasons(c.number));
+
+test("the other season's calculator counts only that tariff's days", async ({ page }) => {
+  test.skip(!twoSeasons, "no company with both seasons in this snapshot");
+  await page.goto(`/#selskab=${twoSeasons!.slug}`);
+  await expect(page.getByTestId("year")).toBeVisible();
+  await page.locator('[role="radiogroup"] [role="radio"][aria-checked="false"]').click();
+  await expect(page.getByTestId("season-note")).toBeVisible();
+  // Either the shown row's own days ("på N dage med …tariffen, … til og med …"), or, for an ended row, no period at all.
+  const year = page.getByTestId("year");
+  if (await year.count()) {
+    await expect(year).toContainText(/på \d+ dage? med /);
+    await expect(year).not.toContainText(/de næste|om året/);
+    await expect(page.getByTestId("year-note")).not.toContainText("gælder en anden tarif");
+  } else {
+    await expect(page.getByTestId("year-none")).toBeVisible();
+  }
+});
+
+test("a bigger EV charge takes more hours on the stated charger, and the text says what it assumes", async ({ page }) => {
+  await page.goto("/");
+  const costs = page.getByTestId("move-costs");
+  await expect(costs).toContainText("Kl. 18–20");
+  await page.getByLabel("kWh pr. gang").fill("40");
+  await expect(costs).toContainText("Kl. 18–22"); // ceil(40 / 11) = 4 hours
+  await expect(page.getByTestId("move-assumptions")).toContainText("Du regner med 40 kWh 3 gange om ugen, ladet over 4 timer");
+  await expect(page.getByTestId("move-assumptions")).toContainText("Forvalget:");
+  // A fixed preset keeps the kWh field focusable and says why it is fixed.
+  await page.getByText("Opvask", { exact: true }).click();
+  await expect(page.getByLabel("kWh pr. gang")).toHaveAttribute("readonly", "");
+  await expect(page.getByLabel("kWh pr. gang")).toHaveAccessibleDescription(/Fast tal for opvask/);
+});
+
+test("an unknown company in a shared link is named, not silently replaced", async ({ page }) => {
+  await page.goto("/#selskab=findesikke");
+  await expect(page.getByTestId("bad-slug")).toContainText("«findesikke»");
+  await expect(page).not.toHaveURL(/findesikke/);
+});
+
+test("Back steps through companies; the skip link keeps the shared state", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${defaultCompany.slug}`);
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill(other.name.slice(0, 5));
+  await page.getByRole("option", { name: other.name, exact: false }).first().click();
+  await expect(page).toHaveURL(new RegExp(`#selskab=${other.slug}$`));
+  await page.goBack();
+  await expect(box).toHaveValue(defaultCompany.name);
+  // Skip link: focus moves to the content, the company stays.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page).toHaveURL(new RegExp(`#selskab=${defaultCompany.slug}$`));
+});
+
+test("keyboard: Enter without typing keeps the company; the highlighted option stays in view", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(box).toHaveValue(defaultCompany.name);
+  await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowDown");
+  const active = page.locator('[role="option"][data-active]');
+  const list = page.getByRole("listbox");
+  const [a, l] = await Promise.all([active.boundingBox(), list.boundingBox()]);
+  expect(a!.y).toBeGreaterThanOrEqual(l!.y - 1);
+  expect(a!.y + a!.height).toBeLessThanOrEqual(l!.y + l!.height + 1);
+});
+
+test("search matches words in any order and ø written as oe", async ({ page }) => {
+  const oest = companies.find((c) => /øst/i.test(c.name));
+  test.skip(!oest, "no company with 'øst' in its name");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  const first = oest!.name.split(/\s+/)[0];
+  await box.fill(`oest ${first.toLowerCase()}`);
+  await expect(page.getByRole("option", { name: oest!.name, exact: false })).toBeVisible();
+});
+
+test("404 guesses the company page from a mistyped address", async ({ page }) => {
+  const resp = await page.goto(`/netselskab/${defaultCompany.slug.slice(0, -2)}`);
+  expect(resp?.status()).toBe(404);
+  await expect(page.getByTestId("guess")).toContainText(defaultCompany.name);
+});
+
+test("the company page links to its own row in the ranking, which is marked", async ({ page }) => {
+  await page.goto(`/netselskab/${defaultCompany.slug}`);
+  await page.getByRole("link", { name: "Se ranglisten", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/netselskaber#${defaultCompany.slug}$`));
+  const row = page.locator(`tr#${defaultCompany.slug}`);
+  await expect(row).toBeInViewport();
+  expect(await row.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+});

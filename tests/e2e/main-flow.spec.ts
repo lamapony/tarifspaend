@@ -26,10 +26,12 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   await expect(page).toHaveURL(new RegExp(`#selskab=${slug}$`)); // no season chosen yet: the row in force is shown
 
   // Selected hour readout = legend; prev/next move it.
-  const readout = page.locator('[aria-live="polite"]');
+  const readout = page.locator("main");
   await expect(readout.getByText("Kl. 18–19", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Næste time" }).click();
   await expect(readout.getByText("Kl. 19–20", { exact: true })).toBeVisible();
+  // One short live line per step, not the whole readout.
+  await expect(page.getByTestId("hour-announce")).toHaveText(/^Kl\. 19–20, spidslast, i alt \d+,\d{2} kr\. pr\. kWh inkl\. moms$/);
 
   // Table alternative.
   await page.getByText("Se alle 24 timer som tabel").click();
@@ -58,16 +60,19 @@ test("pick a company, read the chart, switch season, move a load", async ({ page
   const before = await kwhTop();
   await page.getByLabel("kWh pr. gang").fill("0");
   expect(await kwhTop()).toBe(before);
-  await expect(page.getByRole("status")).toContainText("Skriv antal kWh pr. gang");
+  await expect(page.getByRole("status").filter({ hasText: "Skriv antal kWh" })).toContainText("Skriv antal kWh pr. gang");
   await page.getByLabel("kWh pr. gang").fill("1000");
-  await expect(page.getByRole("status")).toContainText("over 0 og under 1.000");
+  await expect(page.getByRole("status").filter({ hasText: "Skriv antal kWh" })).toContainText("over 0 og under 1.000");
+  // A Danish thousands group is one thousand, not 1: it fails the range instead of quietly saving 2 kr.
+  await page.getByLabel("kWh pr. gang").fill("1.000");
+  await expect(page.getByRole("status").filter({ hasText: "Skriv antal kWh" })).toBeVisible();
   await page.getByLabel("kWh pr. gang").fill("30");
   // An invalid "Gange om ugen" says why the period figure is gone instead of hiding it silently.
   await page.getByLabel("Gange om ugen").fill("0");
   await expect(page.getByTestId("move")).toContainText("Skriv antal gange om ugen");
   await expect(page.getByTestId("year")).toHaveCount(0);
   await page.getByLabel("Gange om ugen").fill("3");
-  await expect(page.getByTestId("move")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)|på \d+ dage? med offentliggjort tarif/);
+  await expect(page.getByTestId("move")).toContainText(/om året|over de næste \d+ (uger|dage)|over den næste (uge|dag)|på \d+ dage? med /);
 
   // No horizontal scroll on a phone.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

@@ -120,6 +120,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | 2 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r2/after/`): every test id in the checklist is still rendered by the code (grep of all 31 ids), e2e 40 passed, 1 skipped as before; every figure, note and source line of round 1 is present, moved or merged as listed in "Round 2" below (the only text removed is a repeated sentence: "Spotprisen er et dateret gennemsnit for <zone>, ikke dagens pris" in the chart source note, now said once in the Spot note with the zone). |
 | 3 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/r3/after/`): every test id in the checklist still rendered (grep), e2e all green (1 skipped as before); every figure, note, link and source line present, moved or reworded as listed in "Round 3" below. Nothing removed. |
 | v2-r1 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/v2-r1/after/`): every test id in the checklist still rendered (grep below), e2e 43 passed, 1 skipped as before; every figure, note, link, control and source line of round 3 present; the moves are listed in the v2-r1 table at the end. |
+| v2-r2 | 2026-11-21 | Re-checked on the final build (`.orchestra/shots/v2-r2/after/`): all 35 test ids of the checklist and the rounds below are still in the code (grep), e2e 51 passed, 1 skipped as before; every figure, note, link, control and source line of v2-r1 is present, moved or reworded as listed in the v2-r2 table at the end. The picker hint is now read to screen readers only; nothing removed. |
 
 ## Round 2 (2026-11-21): added, moved, reworded (nothing dropped)
 
@@ -207,3 +208,48 @@ New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.
 
 New test ids: `answer`, `answer-title`, `answer-figures`, `gap`, `move`, `move-saving`. New unit: `priceGap`
 (`docs/MODEL.md` case E). New e2e assertion: typing an invalid kWh does not move the input.
+
+## Redesign v2 round 2 (2026-11-21): added, moved, reworded (nothing dropped)
+
+| Item | Before (v2-r1) | After (v2-r2) |
+|---|---|---|
+| "Dit netselskab" picker and "Ved du ikke" disclosure | own section above the result panel; the panel repeated the name as a visible H2 | first row of the result panel (column 1 from 1024 px); the H2 with the company name stays (`#result`, screen-reader only, still the panel's label) |
+| Picker hint "Skriv navnet eller nummeret …" | 14 px muted line | screen-reader only (`aria-describedby`, same text) |
+| Picker list | opened on focus, `shadow-lg`, no-match line inside the listbox, arrows did not scroll | opens on click, typing or ↓ (starting on the chosen company); no shadow; the active option scrolls into view; the chosen company is semibold; the no-match line and the match count are a `role=status` line outside the listbox; search matches every word, the URL name, and ø/oe/o, æ/ae, å/aa alike |
+| Kommune helper | bordered card, code order, "1 målere" | hairline group inside the panel, kommuner by name, "1 måler"; "Vælg" now focuses the picker (visible ring) instead of the hidden heading |
+| Zone line | "DK2, Østdanmark" | adds the link "Sammenlign med de andre" (`/netselskaber#<slug>`) |
+| Notices on home | `no-current` and `season-note` could show together | one slot in priority order: new `bad-slug` (an unknown company in the link is named), then `no-current`, then `season-note` |
+| `season-note` | "Kommende sommertarif, gyldig fra 1. april 2027, med spotgennemsnittet fra … til …. Den viser forskellen i nettarif, ikke en egentlig sommerpris." | "Kommende: sommertariffen, 1. april 2027 til og med 16. maj 2027. Spotprisen er det seneste gennemsnit, så tallene viser forskellen i nettarif, ikke en egentlig pris for perioden." (closed rows "til og med"; the spot window stays in the Spot note and Kilde) |
+| Tarif note status | "gælder nu" also in the static HTML | "gælder pr. <asOf>" until the visitor's date is known, then "gælder nu"; the note ends with a link "Sådan regner vi" (`/metode`) |
+| Gap caption | "… resten er spotgennemsnittet." | "Med moms står nettariffen, netselskabets egen pris, for N % af forskellen; resten er spotprisen, elprisens gennemsnit på markedet." |
+| Chart | 18–19 outlined | adds a dashed ink level at the 02–03 price from 02 to 19 (`data-night-level`) and an "02" axis label |
+| Readout live region | whole readout incl. buttons announced | one screen-reader line (`hour-announce`: "Kl. 19–20, spidslast, i alt 4,01 kr. pr. kWh inkl. moms") |
+| 24-hour table | could widen the page with enlarged text | own horizontal scroll region ("Alle 24 timer", focusable) |
+| Answer figures | always two columns | two columns from 19 rem, stacked below (narrow phones, enlarged text) |
+| Home wide grid | readout middle, Flyt left (focus went readout first) | readout left, Flyt middle, notes right (DOM order); columns 22 rem / 1fr / 1fr |
+| Flyt: legend "Hvad vil du flytte?" | visible 16 px | screen-reader only (the heading and its question name the chips) |
+| Flyt: hours | always the preset's hours | Elbil: max(preset hours, ceil(kWh / 11)) on the stated 11 kW charger (`CHARGER_KW`, antagelse); the costs line names the real hours |
+| Flyt: `move-assumptions` | preset text even after edits | "Du regner med X kWh N gange om ugen[, ladet over H timer med en 11 kW-lader (antagelse)]. Forvalget: …" once an input differs |
+| Flyt: period figure on the other season | counted today's rows | counts only the shown row's days (`rowSavingLabel`: "på N dage med sommertariffen, X til og med Y"); new `year-none` for an ended row |
+| Flyt: next-tariff note | also when the per-run saving does not change | only when it changes |
+| Flyt: kWh field for fixed presets | disabled, no reason | read-only, focusable, `kwh-fixed` hint "Fast tal for opvask. Vælg Elbil for at skrive dit eget antal kWh." |
+| Flyt: errors | 16 px warm text | the notice style (warm rule, ink text); invalid fields get a 2 px warn border; "1.000" and "1e2" are rejected |
+| Flyt: "1 gange om ugen" | plural | "1 gang" |
+| Shared link while the bundle loads | after 3 s the default company was revealed | stays hidden; `data-hash-slow-note` offers the company's own page |
+| Hash handling | the skip link's `#indhold` reset the season; picking added no history entry; "CERIUS" unknown | foreign hashes are ignored and the state hash restored; a new company is a history entry (Back works); slugs case-insensitive; `vis=flyt` scrolls to the calculator |
+| Company head | rank sentence, zone line with "Se ranglisten" and "tariffen som offentliggjort" inline | rank sentence; new `rank-spread` strip (all ranked companies' 18–19 nettarif on one scale, this one orange, caption with min and max); zone line; 44 px links "Se <navn> i ranglisten" (`/netselskaber#<slug>`) and, below 1024 px, "Tariffen som offentliggjort" |
+| Company Tarif note | validity only | adds "Næste offentliggjorte tarif gælder fra <dato>: se den under tariffen som offentliggjort." |
+| Company "Beregn besparelsen" | `/#selskab=<slug>` (top of home) | `/#selskab=<slug>&vis=flyt` (the calculator, focused) |
+| Company "Flere perioder" marker | did not turn | turns like the other disclosures |
+| Leaderboard H1 | "Nettarif kl. 18–19 hos alle netselskaber" | the finding "Kl. 18–19 spænder nettariffen fra <min> til <max> kr./kWh" (falls back to the label) |
+| Leaderboard lead | three lines | one line: "Husholdningstariffen pr. <asOf>, ekskl. moms, som offentliggjort. Nr. 1 er billigst." |
+| Leaderboard rows | figures only | a shared-scale bar under each name (18–19 nettarif) with a tick at 02–03 (`data-spread`), explained by a new "Søjlen:" note; each row has `id=<slug>` and is marked when targeted; column labels stick while scrolling; a closing link back to home |
+| Leaderboard notes | labels in ink | labels semibold muted, like every other note |
+| Metode | formula "(spotpris + nettarif + transmissionsnettarif + systemtarif + elafgift) × 1,25"; Krydstjek inside "Hvilken tarif"; Kilde on bare paper | formula with the readout's labels and a muted line "Energinet er transmissionsnettarif plus systemtarif; × 1,25 lægger 25 % moms til"; new `worked-example` (default company kl. 18–19 from the data, link to the same hour on home); own section "Krydstjek"; sections in audit order; two new Flyt bullets (other season, charger hours); the Kilde line closes the Datakilder panel; a closing link back to home; "Kilde" links named per constant |
+| 404 | H1, sentence with two inline links, list of 35 | H1, muted line, new `guess` ("Mente du <navn>", from the typed address, in the browser), two 44 px links, the list of 35 |
+| Head | theme-color = paper; 404 inherited the home OG card; `interest-cohort` | theme-color = header surface; 404 has its own description and no card; `browsing-topics`; `/favicon.ico`; titles and descriptions shortened, double spaces collapsed |
+| Type sizes | px | rem (12/14/16/20/28/36 px at the default size; the browser's font setting now scales them) |
+
+New test ids: `bad-slug`, `hour-announce`, `year-none`, `kwh-fixed` (id), `rank-spread`, `worked-example`, `guess`;
+attributes `data-night-level`, `data-spread`, `data-hash-slow-note`. New units: `rowSavingLabel`, `yearlySaving(…, only)`,
+`chargeDate` for ended rows, `keepTogether`, stricter `parseNum`. New e2e: `tests/e2e/review-r2.spec.ts` (8 tests).

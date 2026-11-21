@@ -120,6 +120,12 @@ export const PRESETS: Preset[] = [
   },
 ];
 
+/**
+ * Charging power behind the Elbil preset's hours (the preset text names "en 11 kW-lader"; antagelse, not a measured
+ * figure). A typed kWh charges over ceil(kWh / 11) whole hours, never fewer than the preset's own hours.
+ */
+export const CHARGER_KW = 11;
+
 /** Company shown before a choice: Radius Elnet, the largest company by metering points in the kommune data. */
 export const DEFAULT_COMPANY = "791";
 

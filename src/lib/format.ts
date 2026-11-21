@@ -36,6 +36,16 @@ export function isoDatesDa(text: string): string {
     .replace(/\b(\d{4})-(\d{2})\b(?!-)/g, (m, y: string, mo: string) => (Number(mo) >= 1 && Number(mo) <= 12 ? `${MONTHS[Number(mo) - 1]}\u00a0${y}` : m));
 }
 
+/**
+ * Text written by people or the pipeline (cross-check evidence, constant sources), shown as written but with no-break
+ * spaces where a phone must not break a line: after a day number before its month, and between a number and its unit.
+ */
+export function keepTogether(text: string): string {
+  return text
+    .replace(new RegExp(`(\\d{1,2}\\.) (?=(${MONTHS.join("|")})\\b)`, "g"), "$1\u00a0")
+    .replace(/(\d) (?=(kr\.\/kWh|kr\.|øre\/kWh|kWh|%))/g, "$1\u00a0");
+}
+
 /** A manifest period as reader text: the DataHub field name becomes Danish ("ValidFrom 2014-01-01 til …" -> "Startdato fra 1. januar 2014 til …"). */
 export const manifestPeriodDa = (text: string): string => isoDatesDa(text.replace(/^ValidFrom /, "Startdato fra "));
 
@@ -61,6 +71,9 @@ export const hourRange = (h: number) => `${hh(h)}–${hh(h + 1)}`;
 /** A typed amount (kWh per run, runs per week): a number above 0 and below 1,000, Danish or English decimal; else null. */
 export function parseNum(s: string): number | null {
   const t = s.trim();
-  const v = Number(t.replace(",", "."));
-  return t !== "" && Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
+  // Digits with one optional decimal separator only: "1e2" and "0x10" are not amounts, and a Danish thousands group
+  // ("1.000") is read as one thousand, so it fails the range instead of quietly becoming 1.
+  if (!/^\d+([.,]\d+)?$/.test(t)) return null;
+  const v = /^\d{1,3}\.\d{3}$/.test(t) ? Number(t.replace(".", "")) : Number(t.replace(",", "."));
+  return Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
 }

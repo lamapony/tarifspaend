@@ -33,14 +33,14 @@
     --accent: #5cc4d6;
     --accent-fg: #0e1418;
     --accent-soft: #173640;
-    --peak: #2c2219;
+    --peak: #3a2c20; /* v2-r2: was 1.06:1 on surface, now visible as a band */
     --warn: #ffc46b;
     --warn-bg: #2e2210;
     --s-grid: #d95926;
     --s-spot: #3987e5;
     --s-energinet: #199e70;
     --s-elafgift: #c98500;
-    --s-moms: #5d6a73;
+    --s-moms: #6f7d86; /* v2-r2: 3:1 on the dark surface */
     /* Mid petrol bars (4.4:1 on surface) under the approved orange peak, so the peak stays the lightest bar. */
     --mark-bar: #2f8fa3;
     --mark-peak: #eb6834;
@@ -70,6 +70,10 @@ body { font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
      one-word last lines, balanced headings. Flex rows (readout header) are layout, not prose. */
   p:not(.flex) { max-width: 62ch; text-wrap: pretty; }
   h1, h2, h3 { text-wrap: balance; }
+  /* Every label in the product is semibold (600); a bare <strong> would be 700. */
+  strong, b { font-weight: 600; }
+  /* In-page anchors land below the top edge, not flush against it. */
+  [id] { scroll-margin-top: 1rem; }
 }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
@@ -88,12 +92,13 @@ body { font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
 /* Set by the inline script on the home page while a shared #selskab= link has not been applied yet (no flash of the
    default company). */
 html[data-hash-pending] [data-explorer] { visibility: hidden; }
+html[data-hash-slow] [data-hash-slow-note] { display: block; }
 /* /metode data sources: below 640 px each row is a stacked block with labelled cells (one DOM, no sideways scroll). */
 @media (max-width: 639.98px) {
   table.manifest, table.manifest tbody, table.manifest tr, table.manifest td { display: block; }
   table.manifest tr { padding: 12px 0; }
   table.manifest td { padding: 2px 0; text-align: left; }
-  table.manifest td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+  table.manifest td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
   table.manifest td[data-label] > span.block { display: inline; }
   table.manifest td[data-label] > span.block::before { content: ", "; }
 }

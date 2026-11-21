@@ -12,7 +12,8 @@ export function gapCaption(profile: Components[]): string | null {
   if (g.gridShare < 0) return "Nettariffen er lavere kl. 18–19 end kl. 02–03; forskellen kommer fra spotgennemsnittet.";
   if (g.gridShare > 1) return "Hele forskellen er nettarif; spotgennemsnittet er lavere kl. 18–19 end kl. 02–03.";
   // "Med moms": the readout lists nettarif ekskl. moms, so the basis is named (the share is the same either way).
-  return `Med moms står nettariffen for ${pct(g.gridShare)} af forskellen${rest ? ", resten er spotgennemsnittet" : ""}.`;
+  // The two words a first-time reader does not know are said in plain Danish once, here where the answer is stated.
+  return `Med moms står nettariffen, netselskabets egen pris, for ${pct(g.gridShare)} af forskellen${rest ? "; resten er spotprisen, elprisens gennemsnit på markedet" : ""}.`;
 }
 
 /** The finding the chart proves: "Kl. 18–19 koster en kWh 2,11 kr. mere end kl. 02–03". Falls back to the label. */
@@ -40,24 +41,28 @@ export function AnswerFigures({
   const caption = finding ? gapCaption(profile) : null;
   return (
     <div data-testid="answer">
-      <H id={id} className={finding ? "text-[20px] font-semibold leading-snug" : H === "h2" ? "text-[20px] font-semibold" : "text-[16px] font-semibold"} data-testid="answer-title">
+      <H id={id} className={finding ? "text-[1.25rem] font-semibold leading-snug" : H === "h2" ? "text-[1.25rem] font-semibold" : "text-[1rem] font-semibold"} data-testid="answer-title">
         {finding ? gapTitle(profile) : "Pris pr. kWh, time for time"}
       </H>
-      <dl className="mt-3 grid grid-cols-2 divide-x divide-border" data-testid="answer-figures">
+      {/* Side by side when both fit; stacked on a narrow phone or with enlarged text (the container is measured in rem, so
+          a larger browser font stacks them too), so "4,01" never prints over "1,90". */}
+      <div className="@container">
+      <dl className="mt-3 grid grid-cols-1 gap-y-3 @[19rem]:grid-cols-2 @[19rem]:gap-y-0 @[19rem]:divide-x @[19rem]:divide-border" data-testid="answer-figures">
         {([18, 2] as const).map((h, i) => (
-          <div key={h} className={i ? "pl-4" : "pr-4"}>
+          <div key={h} className={i ? "@[19rem]:pl-4" : "@[19rem]:pr-4"}>
             {/* Fixed hours (evening peak and night), not the day's extremes: the label says which hour it is. */}
-            <dt className="text-[14px] text-muted">
+            <dt className="text-[0.875rem] text-muted">
               <span className="whitespace-nowrap">Hele prisen kl. {hourRange(h)},</span> <span className="whitespace-nowrap">inkl. moms</span>
             </dt>
-            <dd className="text-[28px] font-semibold leading-tight">
-              {fixed(profile[h].total)}&nbsp;<span className="text-[16px] font-normal">kr./kWh</span>
+            <dd className="text-[1.75rem] font-semibold leading-tight">
+              {fixed(profile[h].total)}&nbsp;<span className="text-[1rem] font-normal">kr./kWh</span>
             </dd>
           </div>
         ))}
       </dl>
+      </div>
       {caption && (
-        <p className="mt-3 text-[16px]" data-testid="gap">
+        <p className="mt-3 text-[1rem]" data-testid="gap">
           {caption}
         </p>
       )}

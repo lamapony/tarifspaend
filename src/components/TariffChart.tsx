@@ -17,6 +17,10 @@ export const SERIES = [
 ] as const;
 type Key = (typeof SERIES)[number]["key"];
 
+/** The two hours of the answer figures: the evening peak and the night reference. */
+const PEAK = 18;
+const NIGHT = 2;
+
 const BAND_LABEL = { lavlast: "lavlast", højlast: "højlast", spidslast: "spidslast" } as const;
 
 function niceMax(v: number) {
@@ -83,16 +87,20 @@ export function TariffChart({
   return (
     <div className={layout?.root ?? ""}>
       <div className={`relative mt-12 pl-9 ${layout?.plot ?? ""}`} aria-hidden="true">
-        <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms, time for time</span>
+        <span className="absolute -top-9 left-0 whitespace-nowrap text-[0.75rem] text-muted">
+          kr./kWh inkl. moms, time for time
+          {/* The dashed level is named in words (never a mark without a name). */}
+          {totals[NIGHT] !== null && totals[PEAK] !== null && (totals[PEAK] as number) > (totals[NIGHT] as number) ? ". Stiplet: kl. 02–03" : ""}
+        </span>
         <div className={`relative h-56 sm:h-64 ${tall ? "lg:h-80" : ""}`}>
           {/* spidslast band 17–21 */}
           <div className="absolute inset-y-0 rounded-sm bg-peak forced-color-adjust-none" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
-          <div className="absolute -top-5 whitespace-nowrap text-[12px] text-muted" style={{ left: `${(19 / 24) * 100}%`, transform: "translateX(-50%)" }}>
+          <div className="absolute -top-5 whitespace-nowrap text-[0.75rem] text-muted" style={{ left: `${(19 / 24) * 100}%`, transform: "translateX(-50%)" }}>
             17–21 spidslast
           </div>
           {ticks.map((t) => (
             <div key={t} className="absolute left-0 right-0 border-t border-border" style={{ bottom: `${zeroPct + pct(t)}%` }}>
-              <span className="absolute -left-9 w-8 -translate-y-1/2 text-right text-[12px] text-muted">{fixed(t, t % 1 ? 1 : 0)}</span>
+              <span className="absolute -left-9 w-8 -translate-y-1/2 text-right text-[0.75rem] text-muted">{fixed(t, t % 1 ? 1 : 0)}</span>
             </div>
           ))}
           {/* Forced colours (Windows contrast themes) would erase every bar background; the bars keep their series colours. */}
@@ -126,10 +134,19 @@ export function TariffChart({
               );
             })}
           </div>
+          {/* The finding's geometry: the night price (kl. 02–03) carried across to the evening bar as a dashed level, so the
+              gap in the heading reads as a height. Drawn over the bars, so the level crosses them; the two hours are labelled on the x axis. */}
+          {totals[NIGHT] !== null && totals[PEAK] !== null && (totals[PEAK] as number) > (totals[NIGHT] as number) && (
+            <div
+              className="pointer-events-none absolute border-t-2 border-dashed border-foreground/70 forced-color-adjust-none"
+              style={{ bottom: `${zeroPct + pct(totals[NIGHT] as number)}%`, left: `${(NIGHT / 24) * 100}%`, width: `${((PEAK + 1 - NIGHT) / 24) * 100}%` }}
+              data-night-level
+            />
+          )}
         </div>
-        <div className="mt-1 text-[12px] text-muted">
+        <div className="mt-1 text-[0.75rem] text-muted">
           <div className="relative h-4 w-full">
-            {[0, 6, 12, 17, 21].map((h) => (
+            {[0, NIGHT, 6, 12, 17, 21].map((h) => (
               <span key={h} className="absolute -translate-x-0" style={{ left: `${(h / 24) * 100}%` }}>
                 {hh(h)}
               </span>
@@ -140,43 +157,47 @@ export function TariffChart({
 
       {/* Readout and notes side by side from 640 px (one width each, no empty third); on phones the table toggle comes
           right after the readout's total, then the notes. */}
-      <div className={`mt-6 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[22rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"} ${layout?.readout ?? ""}`}>
-      <div className="sm:col-start-1 sm:row-start-1" aria-live="polite">
+      <div className={`mt-6 grid gap-x-8 border-t border-border pt-4 ${notesApart ? "sm:max-w-[32rem]" : "sm:grid-cols-2 sm:grid-rows-[auto_1fr]"} ${layout?.readout ?? ""}`}>
+      <div className="sm:col-start-1 sm:row-start-1">
+        {/* One short line is announced on every hour step, not the whole readout with its buttons. */}
+        <p className="sr-only" aria-live="polite" data-testid="hour-announce">
+          Kl. {hourRange(hour)}, {BAND_LABEL[band(hour)]}, i alt {sel.total === null ? "mangler" : `${fixed(sel.total)} kr. pr. kWh inkl. moms`}
+        </p>
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-[20px] text-foreground hover:bg-accent-soft"
+            className="flex size-11 items-center justify-center rounded-full border border-border text-[1.25rem] text-foreground hover:bg-accent-soft"
             onClick={() => setHour((hour + 23) % 24)}
             aria-label="Forrige time"
           >
             ‹
           </button>
           {/* Hour and band on one line, between the two 44 px buttons. */}
-          <p className="text-center text-[16px]">
-            <span className="whitespace-nowrap text-[20px] font-semibold">Kl. {hourRange(hour)}</span>{" "}
-            <span className="text-[14px] text-muted">{BAND_LABEL[band(hour)]}</span>
+          <p className="text-center text-[1rem]">
+            <span className="whitespace-nowrap text-[1.25rem] font-semibold">Kl. {hourRange(hour)}</span>{" "}
+            <span className="text-[0.875rem] text-muted">{BAND_LABEL[band(hour)]}</span>
           </p>
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-[20px] text-foreground hover:bg-accent-soft"
+            className="flex size-11 items-center justify-center rounded-full border border-border text-[1.25rem] text-foreground hover:bg-accent-soft"
             onClick={() => setHour((hour + 1) % 24)}
             aria-label="Næste time"
           >
             ›
           </button>
         </div>
-        <p className="mt-3 flex justify-between text-[12px] text-muted" aria-hidden="true">
+        <p className="mt-3 flex justify-between text-[0.75rem] text-muted" aria-hidden="true">
           <span>Del af prisen</span>
           <span>kr./kWh</span>
         </p>
-        <ul className="mt-1 space-y-1 text-[14px]" aria-label="Fordeling af prisen, kr. pr. kWh">
+        <ul className="mt-1 space-y-1 text-[0.875rem]" aria-label="Fordeling af prisen, kr. pr. kWh">
           {SERIES.map((s) => {
             const v = sel[s.key as Key];
             const text = s.key === "grid" ? published(v) : fixed(v, 3);
             return (
               <li key={s.key} className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-sm forced-color-adjust-none" style={{ background: s.color }} aria-hidden="true" />
+                  <span className="inline-block size-3 rounded-sm forced-color-adjust-none" style={{ background: s.color }} aria-hidden="true" />
                   {s.label}
                 </span>
                 <span className="tabular-nums">
@@ -191,7 +212,7 @@ export function TariffChart({
               </li>
             );
           })}
-          <li className="flex items-center justify-between gap-3 border-t border-border pt-1 text-[16px] font-semibold">
+          <li className="flex items-center justify-between gap-3 border-t border-border pt-1 text-[1rem] font-semibold">
             <span>I alt inkl. moms</span>
             <span data-testid="hour-total" className="tabular-nums">
               {sel.total === null ? "Mangler" : <Dec v={fixed(sel.total)} frac={((readoutFrac + 0.5) * 14) / 16 - 0.5} />}
@@ -203,9 +224,11 @@ export function TariffChart({
       {/* The toggle stays in the readout's column, right under its total, at every width; the table opens in that column
           (12 px, it fits 320 px) while the notes keep the other column. */}
       <details className="group mt-2 sm:col-start-1 sm:row-start-2">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[16px] text-accent [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>Se alle 24 timer som tabel</summary>
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-[1rem] text-accent [&::-webkit-details-marker]:hidden"><span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">▸</span>Se alle 24 timer som tabel</summary>
         <div className="pb-3">
-          <table className="w-full text-right text-[12px]" id={`${idPrefix}-table`}>
+          {/* Scrolls on its own when enlarged text makes it wider than the column; the page never scrolls sideways. */}
+          <div className="overflow-x-auto" role="region" aria-label="Alle 24 timer" tabIndex={0}>
+          <table className="w-full text-right text-[0.75rem]" id={`${idPrefix}-table`}>
             <caption className="sr-only">Pris pr. kWh time for time, kr. inkl. moms og fordelt på dele</caption>
             <thead>
               <tr className="border-b border-border text-muted">
@@ -232,9 +255,10 @@ export function TariffChart({
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-left text-[12px] text-muted">
+          </div>
+          <p className="mt-2 text-left text-[0.75rem] text-muted">
             Kr. pr. kWh. Nettarif som offentliggjort, ekskl. moms. Spot er gennemsnittet for perioden, ekskl. moms. Energinet og elafgift er
-            de samme i alle timer. «I alt» er inkl. 25 % moms.
+            de samme i alle timer. «I alt» er inkl. 25{"\u00a0"}% moms.
             {negativeSpot && (
               <span data-testid="negative-spot-note">
                 {" "}I timer med negativ spotpris tegnes spotprisen under nullinjen; søjlen over nul er da summen af de øvrige dele og højere end «I alt».
@@ -280,12 +304,13 @@ export function ChartNotes({
   const ea = currentRow(data.energinet.elafgift, chargeDate);
   const eaValue = ea ? hourlyPrices(ea.prices)[0] : null;
   return (
-    <div className={`space-y-2 text-[14px] text-muted ${className}`} data-testid="chart-notes">
+    <div className={`space-y-2 text-[0.875rem] text-muted ${className}`} data-testid="chart-notes">
       {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
         <p>
           <span className="font-semibold">Spot:</span> gennemsnit for {zone} kl. {hourRange(hour)} over {spot[hour].days} dage, {dateDa(data.spot.from)} til{" "}
           {dateDa(data.spot.to)}; laveste dag{" "}
-          {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste {fixed((spot[hour].max as number) / 1000, 3)} kr. ekskl. moms. Det er ikke dagens pris.
+          {fixed(Math.abs(spot[hour].min as number) < 0.5 ? 0 : (spot[hour].min as number) / 1000, 3)}{"\u00a0"}kr., højeste{" "}
+          {fixed((spot[hour].max as number) / 1000, 3)}{"\u00a0"}kr. ekskl. moms. Det er ikke dagens pris.
         </p>
       )}
       {children}

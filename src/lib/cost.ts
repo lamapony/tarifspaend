@@ -49,8 +49,12 @@ export function chargesOn(energinet: AppData["energinet"], date: string): Charge
   return { transmission: flat(energinet.transmission), system: flat(energinet.system), elafgift: flat(energinet.elafgift) };
 }
 
-/** The day Energinet's charges are read for a tariff row shown on `date`: the row's own start date, or `date` if later. */
-export const chargeDate = (row: PriceRow, date: string): string => (row.validFrom > date ? row.validFrom : date);
+/**
+ * The day Energinet's charges are read for a tariff row shown on `date`: the row's own start date if it has not begun,
+ * its last day if it has ended (a 2026 tariff is never priced with 2027 charges), else `date`.
+ */
+export const chargeDate = (row: PriceRow, date: string): string =>
+  row.validFrom > date ? row.validFrom : row.validTo !== null && row.validTo <= date ? addDays(row.validTo, -1) : date;
 
 /** 24 hours of components for one tariff row. Energinet charges are taken on chargeDate(row, date). */
 export function dayProfile(row: PriceRow, spot: HourStat[], energinet: AppData["energinet"], date: string): Components[] {
@@ -216,6 +220,8 @@ export function yearlySaving(
   hours: number,
   perWeek: number,
   from = 18,
+  /** Count only the days this row is in force (the explorer shows a non-current season: its saving, its days). */
+  only: PriceRow | null = null,
 ): YearSaving {
   let total = 0;
   let days = 0;
@@ -227,7 +233,7 @@ export function yearlySaving(
   for (let k = 0; k < YEAR_DAYS; k++) {
     const d = addDays(asOf, k);
     const row = currentRow(company.rows, d);
-    if (!row) continue;
+    if (!row || (only && row !== only)) continue;
     if (!cache.has(row)) {
       const m = moveSaving(dayProfile(row, spot, energinet, asOf).map((p) => p.total), kwh, hours, from);
       cache.set(row, m ? m.saving : null);
@@ -260,6 +266,15 @@ export function savingLabel(y: Pick<YearSaving, "days" | "firstDate" | "lastDate
   if (y.contiguous) return savingPeriod(y.days);
   if (y.days === 1) return `på 1 dag med offentliggjort tarif, ${dateDa(y.firstDate)}`;
   return `på ${y.days} dage med offentliggjort tarif mellem ${dateDa(y.firstDate)} og ${dateDa(y.lastDate)}`;
+}
+
+/**
+ * The words after the saving figure when it counts only the days of one non-current row (the explorer's other season):
+ * "på 46 dage med sommertariffen, 1. april 2027 til og med 16. maj 2027". Never "de næste", the days do not start today.
+ */
+export function rowSavingLabel(y: Pick<YearSaving, "days" | "firstDate" | "lastDate">, tariffName: string): string {
+  if (y.days === 1) return `på 1 dag med ${tariffName}, ${dateDa(y.firstDate)}`;
+  return `på ${y.days} dage med ${tariffName}, ${dateDa(y.firstDate)} til og med ${dateDa(y.lastDate)}`;
 }
 
 export const SHORT_MONTHS_DA = ["jan.", "feb.", "mar.", "apr.", "maj", "jun.", "jul.", "aug.", "sep.", "okt.", "nov.", "dec."];

@@ -24,7 +24,7 @@ describe("parseNum (inputs in 'Flyt forbruget')", () => {
     expect(parseNum("999.9")).toBe(999.9);
   });
   it("rejects empty, zero, negative, 1,000 and above, and text", () => {
-    for (const s of ["", " ", "0", "-1", "1000", "2500", "abc"]) expect(parseNum(s), s).toBeNull();
+    for (const s of ["", " ", "0", "-1", "1000", "2500", "abc", "1.000", "1e2", "0x10", "1,5,5"]) expect(parseNum(s), s).toBeNull();
   });
 });
 
@@ -43,4 +43,12 @@ describe("isoDatesDa (pipeline periods read in Danish)", () => {
 
 it("keeps each date on one line", () => {
   expect(isoDatesDa("2026-10-19")).toBe("19.\u00a0oktober\u00a02026");
+});
+
+describe("keepTogether (pipeline and constant text on a phone)", () => {
+  it("ties a day number to its month and a number to its unit", async () => {
+    const { keepTogether } = await import("@/lib/format");
+    expect(keepTogether("fra 1. januar 2027 er 0,955573 kr./kWh og 25 %")).toBe("fra 1. januar 2027 er 0,955573 kr./kWh og 25 %");
+    expect(keepTogether("Nr. 1 af 34")).toBe("Nr. 1 af 34");
+  });
 });

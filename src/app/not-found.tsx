@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GuessCompany } from "@/components/GuessCompany";
 import { Page } from "@/components/Site";
 import { data } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Siden findes ikke | Tarifspænd", robots: { index: false, follow: true } };
+export const metadata: Metadata = {
+  title: "Siden findes ikke | Tarifspænd",
+  description: "Siden findes ikke. Find dit netselskab på listen eller gå til forsiden.",
+  robots: { index: false, follow: true },
+  openGraph: null,
+  twitter: null,
+};
 
 export default function NotFound() {
   // Most broken links point at a company page with a mistyped name, so the 404 lists every company page (static links,
@@ -11,18 +18,30 @@ export default function NotFound() {
   const companies = [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "da"));
   return (
     <Page>
-      <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Siden findes ikke</h1>
-      <p className="mt-3 text-[16px] leading-relaxed">
-        Adressen er forkert eller siden er flyttet. Gå til <Link href="/">forsiden</Link> eller se <Link href="/netselskaber">listen over alle netselskaber</Link>.
-      </p>
-      <section aria-labelledby="selskaber" className="mt-10">
-        <h2 id="selskaber" className="text-[20px] font-semibold">
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Siden findes ikke</h1>
+      <p className="mt-2 text-[1rem] text-muted">Adressen er forkert, eller siden er flyttet.</p>
+      <GuessCompany companies={companies.map((c) => ({ slug: c.slug, name: c.name }))} />
+      {/* The two ways back as 44 px rows, not inline links in a sentence. */}
+      <ul className="mt-4 text-[1rem]">
+        <li>
+          <Link href="/" className="flex min-h-11 items-center">
+            Forsiden: prisen time for time
+          </Link>
+        </li>
+        <li>
+          <Link href="/netselskaber" className="flex min-h-11 items-center">
+            Alle netselskaber efter nettarif
+          </Link>
+        </li>
+      </ul>
+      <section aria-labelledby="selskaber" className="mt-12">
+        <h2 id="selskaber" className="text-[1.25rem] font-semibold leading-snug">
           Ledte du efter et netselskab?
         </h2>
-        <ul className="mt-3 gap-x-6 text-[16px] sm:columns-2">
+        <ul className="mt-3 gap-x-6 text-[1rem] sm:columns-2">
           {companies.map((c) => (
             <li key={c.number} className="break-inside-avoid">
-              <Link href={`/netselskab/${c.slug}`} className="flex min-h-11 items-center">
+              <Link href={`/netselskab/${c.slug}`} prefetch={false} className="flex min-h-11 items-center">
                 {c.name}
               </Link>
             </li>

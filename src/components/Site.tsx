@@ -7,7 +7,7 @@ import { dateDa } from "@/lib/format";
 export function Wordmark() {
   // Approved mark (four bars: lavlast, højlast, spidslast, højlast) next to live text; the text carries the name.
   return (
-    <span className="inline-flex items-baseline gap-2 text-[20px] font-semibold tracking-tight text-foreground">
+    <span className="inline-flex items-baseline gap-2 text-[1.25rem] font-semibold tracking-tight text-foreground">
       <Mark height={18} />
       Tarifspænd
     </span>
@@ -29,7 +29,7 @@ export function Header({ current, wide = false }: { current?: Section; wide?: bo
         <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="Tarifspænd, forside">
           <Wordmark />
         </Link>
-        <nav aria-label="Hovedmenu" className="flex text-[16px]">
+        <nav aria-label="Hovedmenu" className="flex text-[1rem]">
           {/* The current section: semibold with a petrol underline (aria-current), so the visitor knows where they are. */}
           {NAV.map((n) => (
             <Link
@@ -52,7 +52,7 @@ export function Header({ current, wide = false }: { current?: Section; wide?: bo
 export function Footer({ wide = false }: { wide?: boolean }) {
   return (
     <footer className="mt-12 border-t border-border">
-      <div className={`mx-auto ${wide ? WIDE : NARROW} space-y-2 px-4 py-8 text-[14px] text-muted`}>
+      <div className={`mx-auto ${wide ? WIDE : NARROW} space-y-2 px-4 py-8 text-[0.875rem] text-muted`}>
         <p className="font-semibold text-foreground">{FOOTER_DISCLAIMER}</p>
         <p>
           Tariffer pr. {dateDa(data.asOf)} fra Energinets DataHub-prisliste. Indeholder data fra Energi Data Service (www.energidataservice.dk), brugt efter vilkårene «Conditions for use of Danish public-sector data».
@@ -69,7 +69,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
 export function SampleBanner() {
   if (!data.sample) return null;
   return (
-    <div role="alert" className="bg-warn-bg px-4 py-3 text-center text-[16px] font-semibold text-warn">
+    <div role="alert" className="bg-warn-bg px-4 py-3 text-center text-[1rem] font-semibold text-warn">
       Eksempeldata, ikke rigtige tal
     </div>
   );
