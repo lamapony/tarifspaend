@@ -32,7 +32,7 @@ export default function Metode() {
   const exHour = ex && exRow ? dayProfile(exRow, data.spot.zones[ex.zone], data.energinet, data.asOf)[18] : null;
   return (
     <Page current="metode">
-      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem]">Sådan regner vi</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Sådan regner vi</h1>
       <div className="mt-4 max-w-[36rem] space-y-3 text-[1rem] leading-relaxed">
         <p>
           Prisen for én kWh i en given time er summen af fem dele. Alle tal kommer fra Energinets Energi Data Service, undtagen momssatsen og antagelserne om

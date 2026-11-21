@@ -20,7 +20,7 @@ const HASH_PENDING =
 export default function Home() {
   return (
     <Page wide>
-      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem]">Hvad koster en kWh hos dit netselskab?</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Hvad koster en kWh hos dit netselskab?</h1>
       <p className="mt-2 max-w-[38rem] text-[1rem] text-muted">Tal fra Energinet, hentet {dateDa(data.asOf)}.</p>
       {/* A shared link (#selskab=…) would first paint the default company until the bundle runs; hide the explorer until
           it has read the hash (Explorer removes the attribute; the timeout keeps it visible if the bundle never loads). */}

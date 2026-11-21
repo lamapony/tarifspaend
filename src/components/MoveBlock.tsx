@@ -86,7 +86,7 @@ export function MoveBlock({
   const H = embedded ? "h3" : "h2";
   const body = (
     <>
-      <H id="flyt" tabIndex={-1} className="scroll-mt-4 text-[1.25rem] font-semibold leading-snug outline-none">Flyt forbruget væk fra kl. 18</H>
+      <H id="flyt" tabIndex={-1} className="scroll-mt-4 text-[1.25rem] font-semibold leading-snug">Flyt forbruget væk fra kl. 18</H>
       <p className="mt-1 text-[0.875rem] text-muted">
         Hvad koster samme forbrug kl. 18 og på døgnets billigste starttid? Regnet med {tariffName} ovenfor.
       </p>

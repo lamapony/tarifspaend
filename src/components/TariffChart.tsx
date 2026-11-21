@@ -162,7 +162,7 @@ export function TariffChart({
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-[1.25rem] text-foreground hover:bg-accent-soft"
+            className="flex size-11 items-center justify-center rounded-full border border-border text-[1.25rem] text-foreground hover:bg-accent-soft"
             onClick={() => setHour((hour + 23) % 24)}
             aria-label="Forrige time"
           >
@@ -175,7 +175,7 @@ export function TariffChart({
           </p>
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-[1.25rem] text-foreground hover:bg-accent-soft"
+            className="flex size-11 items-center justify-center rounded-full border border-border text-[1.25rem] text-foreground hover:bg-accent-soft"
             onClick={() => setHour((hour + 1) % 24)}
             aria-label="Næste time"
           >
@@ -193,7 +193,7 @@ export function TariffChart({
             return (
               <li key={s.key} className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-sm forced-color-adjust-none" style={{ background: s.color }} aria-hidden="true" />
+                  <span className="inline-block size-3 rounded-sm forced-color-adjust-none" style={{ background: s.color }} aria-hidden="true" />
                   {s.label}
                 </span>
                 <span className="tabular-nums">

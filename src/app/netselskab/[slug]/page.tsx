@@ -76,7 +76,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Alle netselskaber
         </Link>
       </p>
-      <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem]">{c.name}</h1>
+      <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">{c.name}</h1>
       {me?.status === "ranked" ? (
         // Body size: the rank and the nettarif it ranks by are two plain sentences, so the chart's two full-price figures
         // stay the first figures on the page (paired critic, round 2).

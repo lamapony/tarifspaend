@@ -194,7 +194,9 @@ export function Explorer() {
                                 requestAnimationFrame(() => {
                                   const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                                   panel.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
-                                  document.getElementById("result")?.focus({ preventScroll: true });
+                                  // The picker now shows the chosen company: focus lands there, visibly (the panel's
+                                  // heading is screen-reader only, so a ring on it would be invisible).
+                                  panel.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus({ preventScroll: true });
                                 });
                               }}
                               aria-label={`Vælg ${c.name}`}

@@ -18,7 +18,7 @@ export default function NotFound() {
   const companies = [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "da"));
   return (
     <Page>
-      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem]">Siden findes ikke</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Siden findes ikke</h1>
       <p className="mt-2 text-[1rem] text-muted">Adressen er forkert, eller siden er flyttet.</p>
       <GuessCompany companies={companies.map((c) => ({ slug: c.slug, name: c.name }))} />
       {/* The two ways back as 44 px rows, not inline links in a sentence. */}

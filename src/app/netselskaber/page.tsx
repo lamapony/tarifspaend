@@ -30,7 +30,7 @@ export default function Leaderboard() {
   return (
     <Page current="netselskaber">
       {/* The finding, built from the ranked rows below (v2-r2: the label H1 left "by how much" to mental arithmetic). */}
-      <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.25rem]">
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">
         {ranked > 1 ? (
           <>
             Kl.{"\u00a0"}18–19 spænder nettariffen fra <span className="whitespace-nowrap">{published(lo)}</span> til{" "}
