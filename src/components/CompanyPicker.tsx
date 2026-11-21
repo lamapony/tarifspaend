@@ -110,6 +110,7 @@ export function CompanyPicker({ companies, value, onChange }: { companies: Compa
               id={`${id}-opt-${c.number}`}
               role="option"
               aria-selected={c.number === value.number}
+              data-active={i === active || undefined}
               className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-[16px] ${i === active ? "bg-accent-soft" : ""}`}
               onMouseDown={(e) => {
                 e.preventDefault();

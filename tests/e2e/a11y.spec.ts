@@ -54,3 +54,23 @@ test("the chart has a text alternative: readout and a 24-row table", async ({ pa
   await expect(page.getByRole("list", { name: "Fordeling af prisen" }).getByRole("listitem")).toHaveCount(6);
   await expect(page.locator("#home-table caption")).toHaveText(/time for time/);
 });
+
+test("forced colours: chart bars keep their colours, the selected season takes the system highlight", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const bars = page.locator("[data-hour]").first().locator("..");
+  expect(await bars.evaluate((e) => getComputedStyle(e).forcedColorAdjust)).toBe("none");
+  const checked = page.locator('[role="radio"][aria-checked="true"]');
+  if (await checked.count()) {
+    expect(await checked.first().evaluate((e) => getComputedStyle(e).forcedColorAdjust)).toBe("none");
+  }
+  const chip = page.locator('label:has(> input[type="radio"]:checked)').first();
+  expect(await chip.evaluate((e) => getComputedStyle(e).forcedColorAdjust)).toBe("none");
+});
+
+test("reduced motion: no transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const marker = page.locator("summary span[aria-hidden]").first();
+  expect(await marker.evaluate((e) => getComputedStyle(e).transitionDuration)).toMatch(/^0s/);
+});

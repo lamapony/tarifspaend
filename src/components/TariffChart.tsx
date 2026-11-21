@@ -72,7 +72,7 @@ export function TariffChart({
         <span className="absolute -top-9 left-0 text-[12px] text-muted">kr./kWh inkl. moms</span>
         <div className="relative h-56 sm:h-64">
           {/* spidslast band 17–21 */}
-          <div className="absolute inset-y-0 rounded-sm bg-peak" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
+          <div className="absolute inset-y-0 rounded-sm bg-peak forced-color-adjust-none" style={{ left: `${(17 / 24) * 100}%`, width: `${(4 / 24) * 100}%` }} />
           <div className="absolute -top-5 whitespace-nowrap text-[12px] text-muted" style={{ left: `${(19 / 24) * 100}%`, transform: "translateX(-50%)" }}>
             17–21 spidslast
           </div>
@@ -81,7 +81,8 @@ export function TariffChart({
               <span className="absolute -left-9 w-8 -translate-y-1/2 text-right text-[12px] text-muted">{fixed(t, t % 1 ? 1 : 0)}</span>
             </div>
           ))}
-          <div className="absolute inset-0 flex items-stretch gap-[2px]">
+          {/* Forced colours (Windows contrast themes) would erase every bar background; the bars keep their series colours. */}
+          <div className="absolute inset-0 flex items-stretch gap-[2px] forced-color-adjust-none">
             {profile.map((p, h) => {
               let up = zeroPct;
               let down = zeroPct;
@@ -91,6 +92,7 @@ export function TariffChart({
                   className={`relative flex-1 cursor-pointer ${h === hour ? "rounded-sm outline outline-2 outline-offset-1 outline-accent" : ""}`}
                   onClick={() => setHour(h)}
                   data-hour={h}
+                  data-selected={h === hour || undefined}
                 >
                   {p.grid === 0 && (
                     // A published 0 nettarif still marks its place at the bottom of the stack (the subject never vanishes).
@@ -160,7 +162,7 @@ export function TariffChart({
             return (
               <li key={s.key} className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                  <span className="inline-block h-3 w-3 rounded-sm" style={{ background: s.color }} aria-hidden="true" />
+                  <span className="inline-block h-3 w-3 rounded-sm forced-color-adjust-none" style={{ background: s.color }} aria-hidden="true" />
                   {s.label}
                 </span>
                 <span className="tabular-nums">
