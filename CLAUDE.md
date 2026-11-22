@@ -103,3 +103,7 @@ No third-party requests, no cookies, no analytics.
 - Funnel 2026-11-21: until the visitor or their link names a company, the preset (Radius, about 30 % of E17 meters) is
   called a preset under the picker ("Forvalgt, fordi det har flest målere. …"); the label "Dit netselskab" alone made a
   first visit read another company's prices as the visitor's own. The line goes once a company is chosen.
+- Funnel 2026-11-22: a visitor who does not know the company types the town, and 97 of 98 kommune names matched no
+  company ("Intet netselskab matcher «Aarhus»", a dead end in the first control). From three letters the picker offers
+  "Netselskaber i <kommune>" after the companies; it opens the kommune helper (meter shares, address finder, "Vælg"),
+  never picks a company for the visitor, because the kommune does not decide the company.

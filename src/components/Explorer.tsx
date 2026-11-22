@@ -157,6 +157,20 @@ export function Explorer() {
               value={company}
               onChange={(c) => choose(c)}
               describedBy={!picked && !badSlug ? "preset-note" : undefined}
+              places={kommuner}
+              onPlace={(code) => {
+                // A typed town opens the kommune helper on that kommune: its companies, their meter shares, the address
+                // finder and the "Vælg" buttons, with their own Kilde. No company is chosen for the visitor.
+                setKommune(code);
+                if (helper.current) helper.current.open = true;
+                // From the helper's own line, so the address-finder caveat stays in view above the list; focus on the
+                // kommune select, which now names the kommune.
+                requestAnimationFrame(() => {
+                  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  helper.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+                  document.getElementById("kommune")?.focus({ preventScroll: true });
+                });
+              }}
             />
             {/* First visit: the figures below belong to a preset company, not yet to the visitor's own. The unknown-link
                 notice says the same in its own words, so this line steps aside for it. */}

@@ -16,18 +16,27 @@ const norm = (s: string) =>
     .replace(/aa/g, "a")
     .replace(/\s+/g, " ");
 
+/** A kommune the box can hand over to the kommune helper ("Aarhus" names no company, but people type their town). */
+export type Place = { code: string; name: string };
+const MAX_PLACES = 3;
+
 /** Accessible combobox (ARIA 1.2 pattern): type to filter, arrows to move, Enter to pick. */
 export function CompanyPicker({
   companies,
   value,
   onChange,
   describedBy,
+  places = [],
+  onPlace,
 }: {
   companies: Company[];
   value: Company;
   onChange: (c: Company) => void;
   /** Id of a visible line about the box (the preset note), read with the search hint. */
   describedBy?: string;
+  /** Kommuner offered after the company matches when the search starts a kommune's name. */
+  places?: Place[];
+  onPlace?: (code: string) => void;
 }) {
   const id = useId();
   // What the user is typing; null = not editing, so the box shows the selected company (also after a hash link or a
@@ -55,15 +64,31 @@ export function CompanyPicker({
       return words.every((w) => hay.includes(w));
     });
   }, [query, sorted, value.name]);
+  // A visitor who does not know the company types the town (in the November 2026 data, 97 of 98 kommune names match no
+  // company name). From three letters, kommuner whose name words start with every typed word follow the companies, as a
+  // way into the kommune helper.
+  const placeSearch = !!onPlace && norm((query ?? "").trim()).replace(/ /g, "").length >= 3 && query !== value.name;
+  const placeMatches = useMemo(() => {
+    const q = norm((query ?? "").trim());
+    if (!placeSearch) return [];
+    const words = q.split(" ");
+    return places
+      .filter((k) => {
+        const own = norm(k.name).split(/[\s-]+/);
+        return words.every((w) => own.some((x) => x.startsWith(w)));
+      })
+      .slice(0, MAX_PLACES);
+  }, [query, places, placeSearch]);
+  const total = matches.length + placeMatches.length;
+  const optId = (i: number) => (i < matches.length ? `${id}-opt-${matches[i].number}` : `${id}-kom-${placeMatches[i - matches.length]?.code}`);
+  const activeId = open && active < total ? optId(active) : undefined;
   // Opening without a search starts on the company already chosen, so Enter keeps it.
   const startAt = () => Math.max(0, sorted.findIndex((c) => c.number === value.number));
 
   // The highlighted option stays in sight while the arrows move it.
   useEffect(() => {
-    if (!open) return;
-    const c = matches[active];
-    if (c) document.getElementById(`${id}-opt-${c.number}`)?.scrollIntoView({ block: "nearest" });
-  }, [active, open, matches, id]);
+    if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
+  }, [activeId]);
 
   const pick = (c: Company) => {
     onChange(c);
@@ -73,6 +98,16 @@ export function CompanyPicker({
     requestAnimationFrame(() => {
       if (document.activeElement === inputRef.current) inputRef.current?.select();
     });
+  };
+  const pickPlace = (k: Place) => {
+    setQuery(null);
+    setOpen(false);
+    onPlace?.(k.code);
+  };
+  // Enter or a tap on the option at index i.
+  const choose = (i: number) => {
+    if (i < matches.length) pick(matches[i]);
+    else if (placeMatches[i - matches.length]) pickPlace(placeMatches[i - matches.length]);
   };
   const searching = query !== null && query !== value.name && query.trim() !== "";
 
@@ -93,7 +128,7 @@ export function CompanyPicker({
         aria-controls={`${id}-list`}
         aria-autocomplete="list"
         aria-describedby={describedBy ? `${id}-hint ${describedBy}` : `${id}-hint`}
-        aria-activedescendant={open && matches[active] ? `${id}-opt-${matches[active].number}` : undefined}
+        aria-activedescendant={activeId}
         autoComplete="off"
         className="mt-2 block h-12 w-full rounded-[10px] border border-border bg-surface pl-3 pr-10 text-[1rem] text-foreground"
         value={text}
@@ -130,13 +165,13 @@ export function CompanyPicker({
               setActive(searching ? 0 : startAt());
               return;
             }
-            setActive((a) => Math.min(a + 1, matches.length - 1));
+            setActive((a) => Math.min(a + 1, total - 1));
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
             setActive((a) => Math.max(a - 1, 0));
-          } else if (e.key === "Enter" && open && matches[active]) {
+          } else if (e.key === "Enter" && open && active < total) {
             e.preventDefault();
-            pick(matches[active]);
+            choose(active);
           } else if (e.key === "Escape") {
             setOpen(false);
             setQuery(null);
@@ -174,11 +209,42 @@ export function CompanyPicker({
               <span className="text-[0.875rem] text-muted">{c.zone}</span>
             </li>
           ))}
+          {/* After the companies, with a hairline: a kommune is not a company, it opens the helper with its list. */}
+          {placeMatches.map((k, j) => {
+            const i = matches.length + j;
+            return (
+              <li
+                key={k.code}
+                id={`${id}-kom-${k.code}`}
+                role="option"
+                aria-selected={false}
+                data-active={i === active || undefined}
+                data-place={k.code}
+                className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-[1rem] ${j === 0 && matches.length > 0 ? "border-t border-border" : ""} ${i === active ? "bg-accent-soft" : ""}`}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pickPlace(k);
+                }}
+                onMouseEnter={() => setActive(i)}
+              >
+                <span>Netselskaber i {k.name}</span>
+                <span className="text-[0.875rem] text-muted">Kommune</span>
+              </li>
+            );
+          })}
         </ul>
       )}
       {/* Outside the listbox (only options belong in it), and announced: the no-match line and the number of matches. */}
-      <p role="status" className={open && searching && matches.length === 0 ? "absolute z-20 mt-1 w-full rounded-[10px] border border-border bg-surface px-3 py-3 text-[1rem] text-muted" : "sr-only"}>
-        {open && searching ? (matches.length === 0 ? `Intet netselskab matcher «${text}»` : `${matches.length} ${matches.length === 1 ? "netselskab matcher" : "netselskaber matcher"}`) : ""}
+      <p role="status" className={open && searching && total === 0 ? "absolute z-20 mt-1 w-full rounded-[10px] border border-border bg-surface px-3 py-3 text-[1rem] text-muted" : "sr-only"}>
+        {open && searching
+          ? total === 0
+            ? `Intet netselskab${placeSearch ? " eller kommune" : ""} matcher «${text}»${
+                onPlace ? ". Ved du ikke, hvilket netselskab du har? Se hjælpen under feltet." : ""
+              }`
+            : `${matches.length} ${matches.length === 1 ? "netselskab matcher" : "netselskaber matcher"}${
+                placeMatches.length > 0 ? `, ${placeMatches.length} ${placeMatches.length === 1 ? "kommune" : "kommuner"}` : ""
+              }`
+          : ""}
       </p>
     </div>
   );

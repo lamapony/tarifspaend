@@ -35,6 +35,15 @@ test("axe: home with open picker, kommune helper and table", async ({ page }) =>
   await axe(page);
 });
 
+test("axe: picker list with a company and a kommune option", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("nord"); // matches companies and kommuner in the current data; at least one kommune is checked below
+  await expect(page.getByRole("listbox").locator("[data-place]").first()).toBeVisible();
+  await axe(page);
+});
+
 test("axe: dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto(`/netselskab/${other.slug}`);
