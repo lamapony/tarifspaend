@@ -119,3 +119,7 @@ No third-party requests, no cookies, no analytics.
   browser's own button opened on the preset. The result panel ends with "Del linket" (Web Share, else clipboard), which
   hands over `#selskab=…` and a chosen season; the muted line says why the browser's own button may not do. Above the Kilde,
   never in the first screen; nothing stored.
+- Funnel 2026-11-22 (5): "Sammenlign med de andre" opens the ranking on the visitor's row, but the only in-site way back
+  ("Se hele prisen time for time hos dit netselskab", or the logo) opened the preset, so the comparison cost the choice.
+  The marked row (`:target`) now offers "Hele prisen time for time" for that company, and the closing link names it and
+  carries `#selskab=`. Without a company in the hash both stay as before; nothing stored.

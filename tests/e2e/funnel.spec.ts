@@ -146,3 +146,32 @@ test("Del linket hands over the link with the company", async ({ page, context }
   await expect(row.getByRole("button", { name: "Del linket" })).toBeVisible();
   await expect(row).toContainText(`Send prisen for ${defaultCompany.name} til en anden.`);
 });
+
+test("the ranking opened on a company's row leads back to that company's whole price", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}`);
+  await page.getByRole("link", { name: "Sammenlign med de andre" }).click();
+  await expect(page).toHaveURL(new RegExp(`/netselskaber#${other.slug}$`));
+  // Only the marked row offers the way back, and it is in view with the row.
+  const back = page.getByTestId("row-back");
+  await expect(back.filter({ visible: true })).toHaveCount(1);
+  const rowBack = page.locator(`tr#${other.slug}`).getByTestId("row-back");
+  await expect(rowBack).toBeInViewport();
+  await expect(rowBack).toHaveAccessibleName(`Hele prisen time for time hos ${other.name}`);
+  // The closing link names the company and carries it too, instead of "dit netselskab" and the preset.
+  const closing = page.getByTestId("back-to-price");
+  await expect(closing).toHaveText(`Se hele prisen time for time hos ${other.name}`);
+  await expect(closing).toHaveAttribute("href", `/#selskab=${other.slug}`);
+
+  await rowBack.click();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+});
+
+test("the ranking without a company in the address keeps the plain way home", async ({ page }) => {
+  await page.goto("/netselskaber");
+  await expect(page.getByTestId("row-back").filter({ visible: true })).toHaveCount(0);
+  const closing = page.getByTestId("back-to-price");
+  await expect(closing).toHaveText("Se hele prisen time for time hos dit netselskab");
+  await expect(closing).toHaveAttribute("href", "/");
+});
