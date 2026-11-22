@@ -279,7 +279,10 @@ export function Explorer() {
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <p className="text-[0.875rem] text-muted">
                 {company.zone}, {company.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}.{" "}
-                <a href={`/netselskaber#${company.slug}`}>Sammenlign med de andre</a>
+                {/* The chosen company opens the ranking on its row. The preset opens the plain ranking: its marked row
+                    and the ways back would name the preset as the visitor's own and carry it home as a choice, and the
+                    "Forvalgt" note would be gone after one round trip without the visitor ever choosing. */}
+                <CarryLink to="netselskaber">Sammenlign med de andre</CarryLink>
               </p>
               {winter && summer && (
                 <div role="radiogroup" aria-label="Sæson" className="flex rounded-full border border-border p-1">

@@ -168,6 +168,34 @@ test("the ranking opened on a company's row leads back to that company's whole p
   await expect(page.getByTestId("preset-note")).toHaveCount(0);
 });
 
+test("the preset stays a preset after a trip to the ranking", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  const compare = page.getByRole("link", { name: "Sammenlign med de andre" });
+  await expect(compare).toHaveAttribute("href", "/netselskaber");
+  await compare.click();
+  await expect(page).toHaveURL(/\/netselskaber$/);
+  // No row is marked as the visitor's, and nothing on the page carries the preset.
+  await expect(page.getByTestId("row-back").filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Netselskaber" })).toHaveAttribute("href", "/netselskaber");
+  const closing = page.getByTestId("back-to-price");
+  await expect(closing).toHaveText("Se hele prisen time for time hos dit netselskab");
+  await expect(closing).toHaveAttribute("href", "/");
+
+  await closing.click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  // Once the visitor picks a company, the same link opens the ranking on its row.
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill(other.name.slice(0, 5));
+  await page.getByRole("option", { name: other.name, exact: false }).first().click();
+  await expect(page.getByRole("link", { name: "Sammenlign med de andre" })).toHaveAttribute("href", `/netselskaber#${other.slug}`);
+});
+
 test("the ranking without a company in the address keeps the plain way home", async ({ page }) => {
   await page.goto("/netselskaber");
   await expect(page.getByTestId("row-back").filter({ visible: true })).toHaveCount(0);
