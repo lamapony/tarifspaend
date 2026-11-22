@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useState } from "react";
-import { setCarried, useCarried } from "@/lib/carried";
+import { Fragment } from "react";
+import { useNamedCompany } from "@/lib/carried";
 
 type Named = { slug: string; name: string };
 
@@ -16,22 +16,7 @@ type Named = { slug: string; name: string };
  * the plain link. Nothing stored.
  */
 export function BackToPrice({ companies, className }: { companies: Named[]; className?: string }) {
-  const carried = useCarried();
-  const [named, setNamed] = useState<Named | null>(null);
-  useEffect(() => {
-    const read = () => {
-      // The ranking's row hash first, then the query (an in-page link like #krydstjek leaves it). Slugs are ASCII.
-      const find = (slug?: string | null) => companies.find((x) => x.slug === slug?.toLowerCase());
-      const c = find(window.location.hash.slice(1)) ?? find(new URLSearchParams(window.location.search).get("selskab")) ?? null;
-      setNamed(c);
-      // The header on this page then carries it too (a season chosen on the home page stays with its company).
-      if (c) setCarried((prev) => (prev?.slug === c.slug ? prev : { slug: c.slug, hash: `#selskab=${c.slug}` }));
-    };
-    read();
-    window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
-  }, [companies]);
-  const company = named ?? companies.find((x) => x.slug === carried?.slug) ?? null;
+  const company = useNamedCompany(companies);
   return (
     <Link href={company ? `/#selskab=${company.slug}` : "/"} prefetch={false} className={className} data-testid="back-to-price">
       {/* One text box: the link is an inline-flex tap target, where loose text and spans would become separate items. */}

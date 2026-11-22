@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BackToPrice } from "@/components/BackToPrice";
 import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
+import { WorkedExample, type Example } from "@/components/WorkedExample";
 import { CHARGER_KW, DEFAULT_COMPANY, ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
 import { chargesOn, dayProfile, isChecked } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
@@ -27,10 +28,15 @@ export default function Metode() {
   const ch = chargesOn(data.energinet, data.asOf);
   const verified = data.companies.filter((c) => isChecked(c, currentRow(c.rows, data.asOf))).sort((a, b) => a.name.localeCompare(b.name, "da"));
   const checkedOn = [...new Set(verified.map((c) => c.crosscheck?.checkedOn).filter((d): d is string => !!d))].sort();
-  // A worked example from the same data as the home page's default view, so a sceptic can rebuild a figure they saw.
-  const ex = data.companies.find((c) => c.number === DEFAULT_COMPANY);
-  const exRow = ex ? currentRow(ex.rows, data.asOf) : null;
-  const exHour = ex && exRow ? dayProfile(exRow, data.spot.zones[ex.zone], data.energinet, data.asOf)[18] : null;
+  // The worked example, from the same data as the home page, so a sceptic can rebuild a figure they saw: one per company
+  // with a row in force, formatted here; the page shows the visitor's company, else the preset (WorkedExample).
+  const examples: Example[] = data.companies.flatMap((c) => {
+    const row = currentRow(c.rows, data.asOf);
+    const h = row ? dayProfile(row, data.spot.zones[c.zone], data.energinet, data.asOf)[18] : null;
+    if (!h || h.total === null) return [];
+    return [{ slug: c.slug, name: c.name, spot: fixed(h.spot, 3), grid: published(h.grid), energinet: fixed(h.energinet, 3), elafgift: fixed(h.elafgift, 3), total: fixed(h.total) }];
+  });
+  const presetSlug = data.companies.find((c) => c.number === DEFAULT_COMPANY)?.slug ?? "";
   return (
     <Page current="metode">
       <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Sådan regner vi</h1>
@@ -65,17 +71,7 @@ export default function Metode() {
           Pris pr. kWh = (spotpris + nettarif + Energinet + elafgift)&nbsp;×&nbsp;1,25
         </p>
         <p className="mt-1 text-[0.875rem] text-muted">Energinet er transmissionsnettarif plus systemtarif; × 1,25 lægger 25&nbsp;% moms til.</p>
-        {ex && exHour && exHour.total !== null && (
-          <p className="mt-3 border-t border-border pt-3 text-[1rem]" data-testid="worked-example">
-            <strong>Eksempel:</strong> {ex.name} kl.{"\u00a0"}18–19 pr. {dateDa(data.asOf)}: (
-            <span className="whitespace-nowrap">{fixed(exHour.spot, 3)} spot</span> +{" "}
-            <span className="whitespace-nowrap">{published(exHour.grid)} nettarif</span> +{" "}
-            <span className="whitespace-nowrap">{fixed(exHour.energinet, 3)} Energinet</span> +{" "}
-            <span className="whitespace-nowrap">{fixed(exHour.elafgift, 3)} elafgift</span>)&nbsp;×&nbsp;1,25 ={" "}
-            <span className="whitespace-nowrap font-semibold">{fixed(exHour.total)} kr./kWh</span>. Spot, Energinet og elafgift er afrundet her; summen er regnet med alle
-            decimaler. <Link href={`/#selskab=${ex.slug}`}>Se samme time på forsiden</Link>.
-          </p>
-        )}
+        <WorkedExample examples={examples} preset={presetSlug} date={dateDa(data.asOf)} />
       </div>
       <div className="max-w-[36rem] space-y-3 text-[1rem] leading-relaxed">
         <ul className="list-disc space-y-1 pl-5">

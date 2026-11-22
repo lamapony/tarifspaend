@@ -127,3 +127,6 @@ No third-party requests, no cookies, no analytics.
   vi" still dropped it, and the method page's "Se prisen time for time hos dit netselskab" opened the preset. The site's own links
   now carry the company the visitor or their link named (`CarryLink`, in memory for the tab, never the preset): the ranking opens
   on its row, `/metode?selskab=` names it in the way back, the logo returns to it. Without a company the links stay plain.
+- Funnel 2026-11-22 (7): the method page's worked example was always the preset ("Radius kl. 18–19 = 4,01"), so a visitor who
+  came from "Sådan regner vi" with another company could not rebuild the figure they saw (Dinel 3,40). It now follows
+  the company named by `?selskab=` or carried in the tab, the same lookup as the closing link; without one it is the preset.
