@@ -10,7 +10,7 @@ import { MOVE_SOURCE_NOTE, MoveBlock } from "@/components/MoveBlock";
 import { ShareLink } from "@/components/ShareLink";
 import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
-import { setCarried } from "@/lib/carried";
+import { notePreset, setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
@@ -118,6 +118,8 @@ export function Explorer() {
   // the preset is never carried, so another page never names it as the visitor's own.
   useEffect(() => {
     setCarried(picked && !badSlug ? { slug: company.slug, hash: linkHash(company, season) } : null);
+    // Its company page ("Alle perioder for …") then does not turn the preset into the visitor's choice.
+    notePreset(picked && !badSlug ? null : company.slug);
   }, [picked, badSlug, company, season]);
 
   const choose = (c: Company, s: Season | null = season) => {

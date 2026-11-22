@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCarried } from "@/lib/carried";
+import { useEffect } from "react";
+import { carryPage, useCarried } from "@/lib/carried";
 
 type Target = "home" | "netselskaber" | "metode";
 const PLAIN: Record<Target, string> = { home: "/", netselskaber: "/netselskaber", metode: "/metode" };
@@ -30,4 +31,10 @@ export function CarryLink({
       {children}
     </Link>
   );
+}
+
+/** On a company page: the site's links carry this company unless the visitor chose one in this tab (`carryPage`). */
+export function CarryCompany({ slug }: { slug: string }) {
+  useEffect(() => carryPage(slug), [slug]);
+  return null;
 }
