@@ -116,12 +116,12 @@ export function CompanyPicker({
     setOpen(false);
     onPlace?.(k.code);
   };
-  // Enter or a tap on the option at index i.
   const openHelp = () => {
     setQuery(null);
     setOpen(false);
     onHelp?.();
   };
+  // Enter or a tap on the option at index i.
   const choose = (i: number) => {
     if (i < matches.length) pick(matches[i]);
     else if (help) openHelp();
