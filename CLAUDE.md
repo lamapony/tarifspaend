@@ -114,3 +114,7 @@ No third-party requests, no cookies, no analytics.
   covered the helper, and leaving the box wiped the search. The no-match list now has one option, "Find dit netselskab ud
   fra kommune eller adresse", that opens the helper; a postcode is told it does not decide the company, a name that the
   supplier is not the grid company. It names no company and guesses no supplier-to-company mapping.
+- Funnel 2026-11-22 (4): three N1 entries and two Konstant entries (about 30 % of E17 meters) differed in the picker only
+  by a number, so a visitor who knows "N1" from the bill had to guess. Each option now has a muted line with the kommuner
+  where the company has meters, most first ("Kommuner: Aalborg, Randers og 20 andre"); no preposition, so "Kommune:
+  Bornholm" never reads "i Bornholm". The panel's Kilde always names the metering-point data.

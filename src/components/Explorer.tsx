@@ -12,6 +12,7 @@ import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
+import { companyAreas } from "@/lib/areas";
 import { guessCompanies } from "@/lib/guess";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
@@ -69,6 +70,8 @@ export function Explorer() {
   const ownHash = useRef<string | null>(null);
   // Kommuner by name (the data comes in kommune-code order, which no reader can scan in a phone's picker wheel).
   const kommuner = useMemo(() => [...data.kommuner.list].sort((a, b) => a.name.localeCompare(b.name, "da")), []);
+  // Where each company has its meters, under its name in the picker (three N1 and two Konstant entries differ only by a number).
+  const areas = useMemo(() => companyAreas(data.kommuner.list), []);
   // The selected hour, shared by the chart's readout and the note list; back to 18 whenever the company or row changes.
   const [hourState, setHourState] = useState<{ key: string; hour: number }>({ key: "", hour: 18 });
 
@@ -173,6 +176,7 @@ export function Explorer() {
               onChange={(c) => choose(c)}
               describedBy={!picked && !badSlug ? "preset-note" : undefined}
               places={kommuner}
+              areas={areas}
               // A typed town opens the kommune helper on that kommune: its companies, their meter shares, the address
               // finder and the "Vælg" buttons, with their own Kilde. No company is chosen for the visitor.
               onPlace={(code) => openHelper(code)}
@@ -398,12 +402,13 @@ export function Explorer() {
             {tariffNote}
           </ChartNotes>
         );
-        // While the preset note says "flest målere", the panel's Kilde names the metering-point data it is read from.
+        // The panel's Kilde names the metering-point data: the picker's list shows each company's kommuner, and while the
+        // preset note says "flest målere", that is read from the same data.
         const presetSourced = !picked && !badSlug && largest;
         const source = (
           <SourceLine
-            kinds={presetSourced ? ["pricelist", "spot", "kommuner"] : ["pricelist", "spot"]}
-            note={`${CHART_NOTE} ${MOVE_SOURCE_NOTE}${presetSourced ? " Forvalget er netselskabet med flest forbrugsmålere (E17) i alt." : ""}`}
+            kinds={["pricelist", "spot", "kommuner"]}
+            note={`${CHART_NOTE} ${MOVE_SOURCE_NOTE} Kommunerne under hvert netselskab i feltets liste står efter antal forbrugsmålere (E17); kommunenavne fra Danmarks Statistik.${presetSourced ? " Forvalget er netselskabet med flest forbrugsmålere (E17) i alt." : ""}`}
           />
         );
 
