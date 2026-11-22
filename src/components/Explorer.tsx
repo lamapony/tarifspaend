@@ -120,6 +120,18 @@ export function Explorer() {
     setPicked(true);
   };
 
+  // Opens the "Ved du ikke" helper (on a kommune, when one was named) and scrolls to its own line, so the
+  // address-finder caveat stays in view above the list; focus on the kommune select.
+  const openHelper = (code?: string) => {
+    if (code !== undefined) setKommune(code);
+    if (helper.current) helper.current.open = true;
+    requestAnimationFrame(() => {
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      helper.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+      document.getElementById("kommune")?.focus({ preventScroll: true });
+    });
+  };
+
   const winter = rowForSeason(company, "vinter", date);
   const summer = rowForSeason(company, "sommer", date);
   const shown = shownRow(company, season, date);
@@ -161,19 +173,11 @@ export function Explorer() {
               onChange={(c) => choose(c)}
               describedBy={!picked && !badSlug ? "preset-note" : undefined}
               places={kommuner}
-              onPlace={(code) => {
-                // A typed town opens the kommune helper on that kommune: its companies, their meter shares, the address
-                // finder and the "Vælg" buttons, with their own Kilde. No company is chosen for the visitor.
-                setKommune(code);
-                if (helper.current) helper.current.open = true;
-                // From the helper's own line, so the address-finder caveat stays in view above the list; focus on the
-                // kommune select, which now names the kommune.
-                requestAnimationFrame(() => {
-                  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                  helper.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
-                  document.getElementById("kommune")?.focus({ preventScroll: true });
-                });
-              }}
+              // A typed town opens the kommune helper on that kommune: its companies, their meter shares, the address
+              // finder and the "Vælg" buttons, with their own Kilde. No company is chosen for the visitor.
+              onPlace={(code) => openHelper(code)}
+              // A search that matches nothing (a postcode, the company on the bill) opens the same helper.
+              onHelp={() => openHelper()}
             />
             {/* First visit: the figures below belong to a preset company, not yet to the visitor's own. The unknown-link
                 notice says the same in its own words, so this line steps aside for it. */}

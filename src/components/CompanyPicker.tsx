@@ -28,6 +28,7 @@ export function CompanyPicker({
   describedBy,
   places = [],
   onPlace,
+  onHelp,
 }: {
   companies: Company[];
   value: Company;
@@ -37,6 +38,8 @@ export function CompanyPicker({
   /** Kommuner offered after the company matches when the search starts a kommune's name. */
   places?: Place[];
   onPlace?: (code: string) => void;
+  /** Opens the "Ved du ikke" helper; offered as the one option when a search matches nothing. */
+  onHelp?: () => void;
 }) {
   const id = useId();
   // What the user is typing; null = not editing, so the box shows the selected company (also after a hash link or a
@@ -79,8 +82,17 @@ export function CompanyPicker({
       })
       .slice(0, MAX_PLACES);
   }, [query, places, placeSearch]);
-  const total = matches.length + placeMatches.length;
-  const optId = (i: number) => (i < matches.length ? `${id}-opt-${matches[i].number}` : `${id}-kom-${placeMatches[i - matches.length]?.code}`);
+  const searching = query !== null && query !== value.name && query.trim() !== "";
+  // A search that finds nothing ("Norlys", "8000") gets one option: the helper (kommune list, address finder). The
+  // no-match line used to point to it ("Se hjælpen under feltet") while covering it, and leaving the box wiped the search.
+  const help = !!onHelp && searching && matches.length + placeMatches.length === 0;
+  const total = matches.length + placeMatches.length + (help ? 1 : 0);
+  const optId = (i: number) =>
+    i < matches.length
+      ? `${id}-opt-${matches[i].number}`
+      : help
+        ? `${id}-help`
+        : `${id}-kom-${placeMatches[i - matches.length]?.code}`;
   const activeId = open && active < total ? optId(active) : undefined;
   // Opening without a search starts on the company already chosen, so Enter keeps it.
   const startAt = () => Math.max(0, sorted.findIndex((c) => c.number === value.number));
@@ -105,11 +117,34 @@ export function CompanyPicker({
     onPlace?.(k.code);
   };
   // Enter or a tap on the option at index i.
+  const openHelp = () => {
+    setQuery(null);
+    setOpen(false);
+    onHelp?.();
+  };
   const choose = (i: number) => {
     if (i < matches.length) pick(matches[i]);
+    else if (help) openHelp();
     else if (placeMatches[i - matches.length]) pickPlace(placeMatches[i - matches.length]);
   };
-  const searching = query !== null && query !== value.name && query.trim() !== "";
+  // What a search that matches nothing most likely was: a postcode, or the name of the company that sends the bill.
+  const typed = (query ?? "").trim();
+  const noMatch = `Intet netselskab${placeSearch ? " eller kommune" : ""} matcher «${text}».${
+    !onHelp
+      ? ""
+      : /^\d{4}$/.test(typed)
+        ? " Postnummeret afgør ikke netselskabet."
+        : /\p{L}{3}/u.test(typed)
+          ? " Netselskabet er ikke det selskab, du køber strøm af. Det afhænger af, hvor du bor."
+          : ""
+  }`;
+  const listProps = {
+    id: `${id}-list`,
+    role: "listbox",
+    "aria-label": "Netselskaber",
+    // Scrollable lists are tab stops in Chromium; this one is driven from the input (aria-activedescendant).
+    tabIndex: -1,
+  } as const;
 
   return (
     <div className="relative">
@@ -182,15 +217,31 @@ export function CompanyPicker({
       <svg aria-hidden="true" viewBox="0 0 16 16" className="pointer-events-none absolute right-3 bottom-4 size-4 text-muted" fill="none" stroke="currentColor" strokeWidth="1.6">
         <path d="M4 6l4 4 4-4" />
       </svg>
-      {open && (
-        <ul
-          id={`${id}-list`}
-          role="listbox"
-          aria-label="Netselskaber"
-          // Scrollable lists are tab stops in Chromium; this one is driven from the input (aria-activedescendant).
-          tabIndex={-1}
-          className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[10px] border border-border bg-surface py-1"
-        >
+      {open && help && (
+        // The no-match line (read out by the status line below, so hidden here) and the helper as the one option.
+        <div className="absolute z-20 mt-1 w-full rounded-[10px] border border-border bg-surface" data-testid="no-match">
+          <p aria-hidden="true" className="px-3 pt-3 text-[1rem] text-muted">
+            {noMatch}
+          </p>
+          <ul {...listProps} className="py-1">
+            <li
+              id={`${id}-help`}
+              role="option"
+              aria-selected={false}
+              data-active={active === 0 || undefined}
+              className={`flex min-h-11 cursor-pointer items-center px-3 text-[1rem] text-accent ${active === 0 ? "bg-accent-soft" : ""}`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                openHelp();
+              }}
+            >
+              Find dit netselskab ud fra kommune eller adresse
+            </li>
+          </ul>
+        </div>
+      )}
+      {open && !help && (
+        <ul {...listProps} className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-[10px] border border-border bg-surface py-1">
           {matches.map((c, i) => (
             <li
               key={c.number}
@@ -237,11 +288,11 @@ export function CompanyPicker({
       {/* Outside the listbox (only options belong in it), and announced: the no-match line and the number of matches. */}
       <p role="status" className={open && searching && total === 0 ? "absolute z-20 mt-1 w-full rounded-[10px] border border-border bg-surface px-3 py-3 text-[1rem] text-muted" : "sr-only"}>
         {open && searching
-          ? total === 0
-            ? `Intet netselskab${placeSearch ? " eller kommune" : ""} matcher «${text}»${
-                onPlace ? ". Ved du ikke, hvilket netselskab du har? Se hjælpen under feltet." : ""
-              }`
-            : `${matches.length} ${matches.length === 1 ? "netselskab matcher" : "netselskaber matcher"}${
+          ? help
+            ? `${noMatch} Tryk Enter for at finde dit netselskab ud fra kommune eller adresse.`
+            : total === 0
+              ? noMatch
+              : `${matches.length} ${matches.length === 1 ? "netselskab matcher" : "netselskaber matcher"}${
                 placeMatches.length > 0 ? `, ${placeMatches.length} ${placeMatches.length === 1 ? "kommune" : "kommuner"}` : ""
               }`
           : ""}

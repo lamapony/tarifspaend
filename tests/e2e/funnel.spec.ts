@@ -54,14 +54,40 @@ test("a typed town opens the kommune helper on that kommune and chooses nothing"
   expect(page.url()).not.toContain("#");
 });
 
-test("a search that matches neither a company nor a kommune points to the helper", async ({ page }) => {
+test("a search that matches nothing offers the helper as its one option, and chooses nothing", async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
   await box.click();
+  // A postcode: said plainly that it does not decide the company (no company number has four digits here).
   await box.fill("0000");
-  await expect(page.getByRole("status").filter({ hasText: "Intet netselskab" })).toContainText("Se hjælpen under feltet.");
+  const status = page.getByRole("status").filter({ hasText: "Intet netselskab" });
+  await expect(status).toContainText("«0000». Postnummeret afgør ikke netselskabet.");
+  await expect(page.getByTestId("no-match")).toBeVisible();
+  // The company on the bill: the supplier is not the grid company.
+  await box.fill("Norlys");
+  await expect(status).toContainText("Netselskabet er ikke det selskab, du køber strøm af.");
+  const help = page.getByRole("listbox").getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" });
+  await expect(help).toBeVisible();
+  // The option is active, so Enter opens the helper (as a tap does); the helper line is no longer under the list.
+  await expect(box).toHaveAttribute("aria-activedescendant", (await help.getAttribute("id"))!);
   await box.press("Enter");
-  await expect(box).toHaveValue("0000");
+  await expect(page.getByLabel("Kommune")).toBeFocused();
+  await expect(page.getByRole("link", { name: "Find netselskab ud fra adresse" })).toBeVisible();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  // Still the preset: nothing was chosen for the visitor.
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  expect(page.url()).not.toContain("#");
+});
+
+test("a tap on the helper option opens the helper", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("8000");
+  await page.getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" }).click();
+  await expect(page.getByLabel("Kommune")).toBeFocused();
+  await expect(page.getByLabel("Kommune")).toBeInViewport();
 });
 
 test("a near-miss link offers the companies it most likely meant, and a tap chooses one", async ({ page }) => {
