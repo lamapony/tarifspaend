@@ -110,3 +110,7 @@ No third-party requests, no cookies, no analytics.
 - Funnel 2026-11-22 (2): a shared link with a near-miss name ("#selskab=radius", "trefor", "791") said "som vi ikke kender"
   and showed the preset, while the 404 already guessed. The unknown-link notice now offers "Mente du" with every equally
   close company (one guess function for both, `src/lib/guess.ts`); it never picks one, because "trefor" fits two companies.
+- Funnel 2026-11-22 (3): a search that matched nothing ("Norlys", "8000") said "Se hjælpen under feltet" in a box that
+  covered the helper, and leaving the box wiped the search. The no-match list now has one option, "Find dit netselskab ud
+  fra kommune eller adresse", that opens the helper; a postcode is told it does not decide the company, a name that the
+  supplier is not the grid company. It names no company and guesses no supplier-to-company mapping.

@@ -44,6 +44,15 @@ test("axe: picker list with a company and a kommune option", async ({ page }) =>
   await axe(page);
 });
 
+test("axe: picker with no match and the helper option", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("Norlys");
+  await expect(page.getByTestId("no-match")).toBeVisible();
+  await axe(page);
+});
+
 test("axe: an unknown link with guesses, and the 404 with guesses", async ({ page }) => {
   const first = defaultCompany.slug.split("-")[0];
   await page.goto(`/#selskab=${first}x`);
