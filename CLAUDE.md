@@ -123,3 +123,7 @@ No third-party requests, no cookies, no analytics.
   ("Se hele prisen time for time hos dit netselskab", or the logo) opened the preset, so the comparison cost the choice.
   The marked row (`:target`) now offers "Hele prisen time for time" for that company, and the closing link names it and
   carries `#selskab=`. Without a company in the hash both stay as before; nothing stored.
+- Funnel 2026-11-22 (6): #17 kept the company only on "Sammenlign med de andre"; the header, the footer and the panel's "Sådan regner
+  vi" still dropped it, and the method page's "Se prisen time for time hos dit netselskab" opened the preset. The site's own links
+  now carry the company the visitor or their link named (`CarryLink`, in memory for the tab, never the preset): the ranking opens
+  on its row, `/metode?selskab=` names it in the way back, the logo returns to it. Without a company the links stay plain.

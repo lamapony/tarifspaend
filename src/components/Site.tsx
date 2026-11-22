@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CarryLink } from "@/components/CarryLink";
 import { Mark } from "@/components/Mark";
 import { FOOTER_DISCLAIMER } from "@/lib/constants";
 import { data } from "@/lib/data";
@@ -17,31 +17,32 @@ export function Wordmark() {
 type Section = "netselskaber" | "metode";
 const NARROW = "max-w-[46rem]";
 const WIDE = "max-w-[46rem] lg:max-w-[76rem]";
-const NAV: { id: Section; href: string; label: string }[] = [
-  { id: "netselskaber", href: "/netselskaber", label: "Netselskaber" },
-  { id: "metode", href: "/metode", label: "Metode" },
+// The site's own links carry the company chosen on the home page (CarryLink), so leaving home does not cost the choice.
+const NAV: { id: Section; label: string }[] = [
+  { id: "netselskaber", label: "Netselskaber" },
+  { id: "metode", label: "Metode" },
 ];
 
 export function Header({ current, wide = false }: { current?: Section; wide?: boolean }) {
   return (
     <header className="border-b border-border bg-surface">
       <div className={`mx-auto flex ${wide ? WIDE : NARROW} flex-wrap items-center justify-between gap-x-4 px-4`}>
-        <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="Tarifspænd, forside">
+        <CarryLink to="home" className="flex min-h-11 items-center no-underline" aria-label="Tarifspænd, forside">
           <Wordmark />
-        </Link>
+        </CarryLink>
         <nav aria-label="Hovedmenu" className="flex text-[1rem]">
           {/* The current section: semibold with a petrol underline (aria-current), so the visitor knows where they are. */}
           {NAV.map((n) => (
-            <Link
+            <CarryLink
               key={n.id}
-              href={n.href}
+              to={n.id}
               aria-current={current === n.id ? "page" : undefined}
               className={`flex min-h-11 items-center px-2 text-foreground hover:underline ${
                 current === n.id ? "font-semibold underline decoration-accent decoration-2 underline-offset-[6px]" : "no-underline"
               }`}
             >
               {n.label}
-            </Link>
+            </CarryLink>
           ))}
         </nav>
       </div>
@@ -59,7 +60,7 @@ export function Footer({ wide = false }: { wide?: boolean }) {
         </p>
         <p>
           Ingen cookies, ingen sporing. Det du vælger og skriver, bliver i din browser.{" "}
-          <Link href="/metode" className="whitespace-nowrap">Sådan regner vi</Link>
+          <CarryLink to="metode" className="whitespace-nowrap">Sådan regner vi</CarryLink>
         </p>
       </div>
     </footer>
