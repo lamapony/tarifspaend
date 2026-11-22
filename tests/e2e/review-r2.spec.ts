@@ -93,6 +93,17 @@ test("404 guesses the company page from a mistyped address", async ({ page }) =>
   await expect(page.getByTestId("guess")).toContainText(defaultCompany.name);
 });
 
+test("404 offers every equally close company page, not one of them", async ({ page }) => {
+  const first = (c: { slug: string }) => c.slug.split("-")[0];
+  const shared = companies.filter((c) => first(c).length >= 3 && companies.filter((x) => first(x) === first(c)).length === 2);
+  test.skip(shared.length === 0, "no two companies share a first word in this snapshot");
+  const resp = await page.goto(`/netselskab/${first(shared[0])}`);
+  expect(resp?.status()).toBe(404);
+  const guess = page.getByTestId("guess");
+  for (const c of shared.filter((x) => first(x) === first(shared[0])))
+    await expect(guess.getByRole("link", { name: c.name, exact: true })).toHaveAttribute("href", `/netselskab/${c.slug}`);
+});
+
 test("the company page links to its own row in the ranking, which is marked", async ({ page }) => {
   await page.goto(`/netselskab/${defaultCompany.slug}`);
   await page.getByRole("link", { name: "Se ranglisten", exact: true }).click();
