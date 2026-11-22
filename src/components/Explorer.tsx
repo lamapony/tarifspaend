@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { CarryLink } from "@/components/CarryLink";
 import { CompanyPicker } from "@/components/CompanyPicker";
 import { AnswerFigures } from "@/components/AnswerFigures";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
@@ -9,6 +10,7 @@ import { MOVE_SOURCE_NOTE, MoveBlock } from "@/components/MoveBlock";
 import { ShareLink } from "@/components/ShareLink";
 import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
+import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
@@ -111,6 +113,12 @@ export function Explorer() {
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, []);
+
+  // The site's links (header, footer, "Sådan regner vi") carry the company once the visitor or their link named one;
+  // the preset is never carried, so another page never names it as the visitor's own.
+  useEffect(() => {
+    setCarried(picked && !badSlug ? { slug: company.slug, hash: linkHash(company, season) } : null);
+  }, [picked, badSlug, company, season]);
 
   const choose = (c: Company, s: Season | null = season) => {
     const hash = linkHash(c, s);
@@ -372,7 +380,7 @@ export function Explorer() {
               {today === null && shown.status === "current" ? `gælder pr. ${dateDa(data.asOf)}` : STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.
               {nextRow && <> Næste offentliggjorte tarif gælder fra {dateDa(nextRow.validFrom)}.</>}{" "}
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>.{" "}
-              <Link href="/metode">Sådan regner vi</Link>
+              <CarryLink to="metode">Sådan regner vi</CarryLink>
             </p>
             <CheckLine company={company} row={shown.row} />
             {inForce && isStale(data.asOf, today) && (

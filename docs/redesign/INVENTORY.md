@@ -88,6 +88,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 - "Konstanter og antagelser" (`constants`): Moms, Elafgift 2026, Tidsperioder, Sæsoner, four presets, each with source link and "kontrolleret <dato>".
 - "Datakilder" table (`manifest`): dataset (link), licence, publisher, period, fetched, rows/used.
 - Licence attribution, independence line, sample warning; source line (all four kinds).
+- Carried company (funnel, 2026-11-22): once the visitor or their link named a company on the home page (never the preset), the site's own links keep it in memory for the tab (`src/lib/carried.ts`, `CarryLink`): header logo → `/#selskab=<slug>[&saeson=…]`, header "Netselskaber" → `/netselskaber#<slug>` (plain link, so the row is the `:target`), header "Metode", footer and panel "Sådan regner vi" → `/metode?selskab=<slug>` (a query, because the page's contents links use the hash). The closing link is `back-to-price`: "Se hele prisen time for time hos <navn>" → `/#selskab=<slug>` (was "Se prisen time for time hos dit netselskab" → `/`, which opened the preset); a hyphenated name never breaks at its hyphen. Without a company, or without JavaScript, every link is the plain one. Nothing stored.
 
 ## 404 (`not-found.tsx`)
 - H1 "Siden findes ikke", links to `/` and `/netselskaber`. `noindex`.

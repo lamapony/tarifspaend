@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackToPrice } from "@/components/BackToPrice";
 import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
 import { CHARGER_KW, DEFAULT_COMPANY, ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
@@ -251,9 +252,8 @@ export default function Metode() {
       </div>
       {data.sample && <p className="mt-2 font-semibold text-warn">Siden viser eksempeldata, ikke rigtige tal.</p>}
       <p className="mt-6 text-[1rem]">
-        <Link href="/" className="inline-flex min-h-11 items-center">
-          Se prisen time for time hos dit netselskab
-        </Link>
+        {/* Names and carries the company the visitor came from ("Sådan regner vi" on the home page), as on the ranking. */}
+        <BackToPrice companies={data.companies.map((c) => ({ slug: c.slug, name: c.name }))} className="inline-flex min-h-11 items-center" />
       </p>
     </Page>
   );

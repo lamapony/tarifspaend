@@ -175,3 +175,45 @@ test("the ranking without a company in the address keeps the plain way home", as
   await expect(closing).toHaveText("Se hele prisen time for time hos dit netselskab");
   await expect(closing).toHaveAttribute("href", "/");
 });
+
+test("the site's own links keep the chosen company: method page, header and back home", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}&saeson=sommer`);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Netselskaber" })).toHaveAttribute("href", `/netselskaber#${other.slug}`);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Sådan regner vi" })).toHaveAttribute("href", `/metode?selskab=${other.slug}`);
+
+  await page.getByTestId("move").locator("..").getByRole("link", { name: "Sådan regner vi" }).click();
+  await expect(page).toHaveURL(new RegExp(`/metode\\?selskab=${other.slug}$`));
+  const closing = page.getByTestId("back-to-price");
+  await expect(closing).toHaveText(`Se hele prisen time for time hos ${other.name}`);
+  // An in-page contents link replaces the hash, never the company.
+  await page.getByRole("navigation", { name: "På siden" }).getByRole("link", { name: "Krydstjek" }).click();
+  await expect(closing).toHaveAttribute("href", `/#selskab=${other.slug}`);
+  // The logo goes home on the same company and season.
+  await expect(header.getByRole("link", { name: "Tarifspænd, forside" })).toHaveAttribute("href", `/#selskab=${other.slug}&saeson=sommer`);
+
+  await closing.click();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+
+  // The header's ranking link opens on the company's row, with its way back.
+  await header.getByRole("link", { name: "Netselskaber" }).click();
+  await expect(page).toHaveURL(new RegExp(`/netselskaber#${other.slug}$`));
+  await expect(page.locator(`tr#${other.slug}`).getByTestId("row-back")).toBeInViewport();
+});
+
+test("a method page link from outside names the company; the preset is never carried", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/metode?selskab=${other.slug}`);
+  await expect(page.getByTestId("back-to-price")).toHaveText(`Se hele prisen time for time hos ${other.name}`);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Netselskaber" })).toHaveAttribute("href", `/netselskaber#${other.slug}`);
+
+  await page.goto("/");
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Netselskaber" })).toHaveAttribute("href", "/netselskaber");
+  await page.getByRole("banner").getByRole("link", { name: "Metode" }).click();
+  await expect(page).toHaveURL(/\/metode$/);
+  await expect(page.getByTestId("back-to-price")).toHaveText("Se hele prisen time for time hos dit netselskab");
+  await expect(page.getByTestId("back-to-price")).toHaveAttribute("href", "/");
+});
