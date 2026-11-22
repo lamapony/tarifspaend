@@ -63,3 +63,32 @@ test("a search that matches neither a company nor a kommune points to the helper
   await box.press("Enter");
   await expect(box).toHaveValue("0000");
 });
+
+test("a near-miss link offers the companies it most likely meant, and a tap chooses one", async ({ page }) => {
+  // Two companies share the first word of their link name (TREFOR, KONSTANT, N1): both are offered, neither is chosen.
+  const byFirst = new Map<string, typeof companies>();
+  for (const c of companies) byFirst.set(c.slug.split("-")[0], [...(byFirst.get(c.slug.split("-")[0]) ?? []), c]);
+  const pair = [...byFirst.entries()].find(([w, cs]) => w.length >= 3 && cs.length === 2);
+  test.skip(!pair, "no two companies share a first word in this snapshot");
+  const [word, cs] = pair!;
+  await page.goto(`/#selskab=${word}`);
+  const notice = page.getByTestId("bad-slug");
+  await expect(notice).toContainText(`«${word}»`);
+  const guess = page.getByTestId("bad-slug-guess");
+  for (const c of cs) await expect(guess.getByRole("button", { name: c.name, exact: true })).toBeVisible();
+  await expect(page).not.toHaveURL(new RegExp(`selskab=${word}`));
+
+  await guess.getByRole("button", { name: cs[1].name, exact: true }).click();
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await expect(box).toHaveValue(cs[1].name);
+  await expect(box).toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`#selskab=${cs[1].slug}$`));
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+});
+
+test("an unknown link with no near miss offers no guess", async ({ page }) => {
+  await page.goto("/#selskab=findesikke");
+  await expect(page.getByTestId("bad-slug")).toContainText("vælg dit netselskab ovenfor");
+  await expect(page.getByTestId("bad-slug-guess")).toHaveCount(0);
+});

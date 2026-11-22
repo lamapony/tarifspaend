@@ -107,3 +107,6 @@ No third-party requests, no cookies, no analytics.
   company ("Intet netselskab matcher «Aarhus»", a dead end in the first control). From three letters the picker offers
   "Netselskaber i <kommune>" after the companies; it opens the kommune helper (meter shares, address finder, "Vælg"),
   never picks a company for the visitor, because the kommune does not decide the company.
+- Funnel 2026-11-22 (2): a shared link with a near-miss name ("#selskab=radius", "trefor", "791") said "som vi ikke kender"
+  and showed the preset, while the 404 already guessed. The unknown-link notice now offers "Mente du" with every equally
+  close company (one guess function for both, `src/lib/guess.ts`); it never picks one, because "trefor" fits two companies.

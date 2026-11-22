@@ -32,7 +32,7 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 | Kommune options in the picker (funnel, 2026-11-22) | from 3 typed letters, up to 3 kommuner whose name words start with every typed word follow the company matches, after a hairline: "Netselskaber i <kommune>", right column "Kommune" (`data-place`). Picking one chooses no company: it opens the "Ved du ikke" helper on that kommune (select set, list and Kilde shown), scrolls to the helper line (caveat in view) and focuses the select. Nothing goes into the URL | no match: "Intet netselskab eller kommune matcher «…». Ved du ikke, hvilket netselskab du har? Se hjælpen under feltet." ("eller kommune" only from 3 letters, when kommuner were searched) · status line also counts kommuner ("2 netselskaber matcher, 2 kommuner") |
 | Preset note `preset-note` (funnel, 2026-11-21) | muted 14 px line under the box, read with it (`aria-describedby`): "Forvalgt, fordi det har flest målere. Har du et andet netselskab, så vælg det i feltet." The reason is shown only while the kommune data confirms the preset has the most E17 meters; the panel's Kilde then adds `kommuner` | shown until a company is picked or a link names one · hidden while the unknown-link notice shows |
 | "Ved du ikke, hvilket netselskab du har?" disclosure | text: postcode does not decide the company; link "Find netselskab ud fra adresse" (elnet.dk, new tab); "Kommune" select (98 kommuner, "Vælg kommune") | empty · result list `kommune-result`: per company name, "<n> målere (<share> %)" (or "under 1 %"), button "Vælg" (44 px) → picks company · **[fig]** source line `kommuner` + note (E17 meters, names from Danmarks Statistik) |
-| URL hash | `#selskab=<slug>[&saeson=vinter|sommer]`, written with `replaceState` on every choice, read on load and on `hashchange` | unknown slug → default company (`DEFAULT_COMPANY` 791) |
+| URL hash | `#selskab=<slug>[&saeson=vinter|sommer]`, written with `replaceState` on every choice, read on load and on `hashchange` | unknown slug → default company (`DEFAULT_COMPANY` 791) and the `bad-slug` notice · near miss (funnel, 2026-11-22, `src/lib/guess.ts`): the notice adds `bad-slug-guess`, "Mente du" with one outlined button per equally close company ("trefor" → both TREFORs, "radius" → Radius Elnet, "791" → Radius Elnet; none when more than three tie); a tap is a choice (hash, history, focus on the picker), nothing is chosen for the visitor |
 
 ### Result panel (full-bleed below 640 px) **[fig]**
 - H2 company name; "<zone>, Vestdanmark/Østdanmark" (round 2: a muted suffix on the name line).
@@ -89,6 +89,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 
 ## 404 (`not-found.tsx`)
 - H1 "Siden findes ikke", links to `/` and `/netselskaber`. `noindex`.
+- `guess` (funnel, 2026-11-22): every equally close company page from the typed address, one outlined link each ("/netselskab/trefor" → both TREFORs); the first word is compared on its own, so "cerius-elnet" offers Cerius, not Radius.
 
 ## States checklist (data-testid; plus the ids `kwh-error`, `perweek-error`)
 `source`, `verified`, `unverified`, `zero`, `short-validity`, `no-current`, `season-note`, `validity`, `data-age`,

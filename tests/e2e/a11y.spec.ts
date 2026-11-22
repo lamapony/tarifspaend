@@ -44,6 +44,16 @@ test("axe: picker list with a company and a kommune option", async ({ page }) =>
   await axe(page);
 });
 
+test("axe: an unknown link with guesses, and the 404 with guesses", async ({ page }) => {
+  const first = defaultCompany.slug.split("-")[0];
+  await page.goto(`/#selskab=${first}x`);
+  await expect(page.getByTestId("bad-slug-guess")).toBeVisible();
+  await axe(page);
+  await page.goto(`/netselskab/${first}x`);
+  await expect(page.getByTestId("guess")).toBeVisible();
+  await axe(page);
+});
+
 test("axe: dark mode", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto(`/netselskab/${other.slug}`);

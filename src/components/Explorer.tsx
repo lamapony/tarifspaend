@@ -12,6 +12,7 @@ import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
+import { guessCompanies } from "@/lib/guess";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
@@ -56,6 +57,8 @@ export function Explorer() {
   const [kommune, setKommune] = useState("");
   // A shared link naming a company we do not know: said once, instead of silently showing another company.
   const [badSlug, setBadSlug] = useState<string | null>(null);
+  // The companies that link most likely meant, as on the 404 ("radius" for Radius Elnet, "trefor" for both TREFORs).
+  const guesses = useMemo(() => (badSlug ? guessCompanies(badSlug, data.companies) : []), [badSlug]);
   // False until the visitor (or their link) names a company: until then the panel shows a preset, not "their" company,
   // and says so under the picker (about 7 in 10 metering points belong to another company than the preset).
   const [picked, setPicked] = useState(false);
@@ -302,9 +305,35 @@ export function Explorer() {
 
             {/* One notice slot, in priority order: an unknown link, no row in force, then a non-current season. */}
             {badSlug ? (
-              <p className={`mt-3 ${NOTICE}`} data-testid="bad-slug" role="status">
-                Linket nævner netselskabet «{badSlug}», som vi ikke kender. Siden viser {company.name}; vælg dit netselskab ovenfor.
-              </p>
+              <div className={`mt-3 ${NOTICE}`} data-testid="bad-slug" role="status">
+                <p>
+                  Linket nævner netselskabet «{badSlug}», som vi ikke kender. Siden viser {company.name}
+                  {guesses.length > 0 ? "." : "; vælg dit netselskab ovenfor."}
+                </p>
+                {/* A near miss ("radius", "trefor", "791") is offered, never chosen for the visitor: equally close
+                    companies are all named, and a tap is a choice like any other (it sets the link). */}
+                {guesses.length > 0 && (
+                  <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2" data-testid="bad-slug-guess">
+                    Mente du{" "}
+                    {guesses.map((c) => (
+                      <button
+                        key={c.number}
+                        type="button"
+                        className={OUTLINE_BUTTON}
+                        onClick={() => {
+                          choose(c);
+                          // The notice (and this button) goes; focus lands on the picker, which now names the company.
+                          requestAnimationFrame(() =>
+                            panel.current?.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus({ preventScroll: true }),
+                          );
+                        }}
+                      >
+                        {c.name}
+                      </button>
+                    ))}
+                  </p>
+                )}
+              </div>
             ) : !inForce && company.rows.length > 0 ? (
               <p className={`mt-3 ${NOTICE}`} data-testid="no-current" role="status">
                 Prislisten hentet {dateDa(data.asOf)} har ingen C-tarif for {company.name}, der gælder {dateDa(date)}. Tjek selskabets eget prisblad.
