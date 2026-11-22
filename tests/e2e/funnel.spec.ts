@@ -118,3 +118,27 @@ test("an unknown link with no near miss offers no guess", async ({ page }) => {
   await expect(page.getByTestId("bad-slug")).toContainText("vælg dit netselskab ovenfor");
   await expect(page.getByTestId("bad-slug-guess")).toHaveCount(0);
 });
+
+test("companies whose names differ only by a number are told apart by their kommuner", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  // Names that are equal once the trailing " - NNN" is dropped (N1 A/S - 016, - 131, - 344 in November 2026).
+  const stem = (n: string) => n.replace(/\s*-\s*\d+$/, "");
+  const family = companies.filter((c) => companies.some((o) => o.number !== c.number && stem(o.name) === stem(c.name)));
+  test.skip(family.length === 0, "no two company names differ only by a number");
+  const first = family[0];
+  const siblings = family.filter((c) => stem(c.name) === stem(first.name));
+  await box.click();
+  await box.fill(stem(first.name));
+  const lines: string[] = [];
+  for (const c of siblings) {
+    const opt = page.getByRole("listbox").locator(`[id$="-opt-${c.number}"]`);
+    await expect(opt).toContainText(/Kommuner?: /);
+    lines.push((await opt.innerText()).trim());
+  }
+  // Each sibling reads differently (its kommuner), not just by its number.
+  expect(new Set(lines.map((l) => l.replace(/^.*\n/, ""))).size).toBe(siblings.length);
+  // The Kilde of the panel names the metering-point data the line is read from, also after a choice.
+  await page.getByRole("listbox").locator(`[id$="-opt-${first.number}"]`).click();
+  await expect(page.locator("[data-explorer]").getByTestId("source").last()).toContainText("DatahubMeasuringPointStatistics");
+});

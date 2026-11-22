@@ -29,6 +29,7 @@ export function CompanyPicker({
   places = [],
   onPlace,
   onHelp,
+  areas,
 }: {
   companies: Company[];
   value: Company;
@@ -40,6 +41,8 @@ export function CompanyPicker({
   onPlace?: (code: string) => void;
   /** Opens the "Ved du ikke" helper; offered as the one option when a search matches nothing. */
   onHelp?: () => void;
+  /** Company number → where it has its meters ("Kommuner: Aalborg, Randers og 20 andre"), shown under each name. */
+  areas?: Map<string, string>;
 }) {
   const id = useId();
   // What the user is typing; null = not editing, so the box shows the selected company (also after a hash link or a
@@ -256,8 +259,12 @@ export function CompanyPicker({
               }}
               onMouseEnter={() => setActive(i)}
             >
-              <span>{c.name}</span>
-              <span className="text-[0.875rem] text-muted">{c.zone}</span>
+              {/* The kommune line tells apart names that differ only by a number ("N1 A/S - 131", "N1 A/S - 344"). */}
+              <span className="py-1">
+                <span className="block">{c.name}</span>
+                {areas?.get(c.number) && <span className="block text-[0.875rem] font-normal text-muted">{areas.get(c.number)}</span>}
+              </span>
+              <span className="shrink-0 text-[0.875rem] font-normal text-muted">{c.zone}</span>
             </li>
           ))}
           {/* After the companies, with a hairline: a kommune is not a company, it opens the helper with its list. */}
