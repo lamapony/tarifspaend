@@ -8,11 +8,12 @@ type Named = { slug: string; name: string };
 
 /**
  * The closing link back to the home page on the ranking and the method page. The home page's "Sammenlign med de andre"
- * and the company page's "Se ranglisten" open the ranking on the company's row (`/netselskaber#<slug>`); "Sådan regner
- * vi" and the header's "Metode" open `/metode?selskab=<slug>` (a query, because the method page's own contents links use
- * the hash). A plain "/" then opened the preset company under the words "hos dit netselskab". With a company in the
- * address, or carried from the home page in this tab, the link names it and carries it (`/#selskab=<slug>`); without one
- * (or without JavaScript) it stays the plain link. Nothing stored.
+ * (once a company is chosen; the preset opens the plain ranking) and the company page's "Se ranglisten" open the ranking
+ * on the company's row (`/netselskaber#<slug>`); "Sådan regner vi" and the header's "Metode" open
+ * `/metode?selskab=<slug>` (a query, because the method page's own contents links use the hash). A plain "/" then
+ * opened the preset company under the words "hos dit netselskab". With a company in the address, or carried from the home
+ * page in this tab, the link names it and carries it (`/#selskab=<slug>`); without one (or without JavaScript) it stays
+ * the plain link. Nothing stored.
  */
 export function BackToPrice({ companies, className }: { companies: Named[]; className?: string }) {
   const carried = useCarried();
