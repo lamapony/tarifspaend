@@ -114,3 +114,8 @@ No third-party requests, no cookies, no analytics.
   covered the helper, and leaving the box wiped the search. The no-match list now has one option, "Find dit netselskab ud
   fra kommune eller adresse", that opens the helper; a postcode is told it does not decide the company, a name that the
   supplier is not the grid company. It names no company and guesses no supplier-to-company mapping.
+- Funnel 2026-11-22 (4): the reader's first task starts from a friend's link, but the home page's canonical URL has no hash
+  and Safari on iPhone shares the canonical URL without the fragment (WebKit bug 250317), so a page shared with the
+  browser's own button opened on the preset. The result panel ends with "Del linket" (Web Share, else clipboard), which
+  hands over `#selskab=…` and a chosen season; the muted line says why the browser's own button may not do. Above the Kilde,
+  never in the first screen; nothing stored.

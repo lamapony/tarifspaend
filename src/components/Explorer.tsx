@@ -6,6 +6,7 @@ import { CompanyPicker } from "@/components/CompanyPicker";
 import { AnswerFigures } from "@/components/AnswerFigures";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { MOVE_SOURCE_NOTE, MoveBlock } from "@/components/MoveBlock";
+import { ShareLink } from "@/components/ShareLink";
 import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
@@ -35,6 +36,9 @@ function defaultIsLargest(): boolean {
   const own = meters.get(DEFAULT_COMPANY) ?? 0;
   return own > 0 && [...meters.values()].every((m) => m <= own);
 }
+
+/** The state link: the company, and the season only when the visitor chose one (else the row in force on opening). */
+const linkHash = (c: Company, s: Season | null) => `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`;
 
 function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string } {
   if (typeof window === "undefined") return { ours: false };
@@ -109,7 +113,7 @@ export function Explorer() {
   }, []);
 
   const choose = (c: Company, s: Season | null = season) => {
-    const hash = `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`;
+    const hash = linkHash(c, s);
     // A new company is a step Back can undo; a season flip on the same company replaces the entry.
     if (c.number !== company.number) history.pushState(null, "", hash);
     else history.replaceState(null, "", hash);
@@ -444,7 +448,10 @@ export function Explorer() {
               <h3 className="text-[1.25rem] font-semibold leading-snug">Om tallene</h3>
               {notesEl("mt-2")}
             </div>
-            <div className="lg:col-span-3 lg:row-start-3">{source}</div>
+            <div className="lg:col-span-3 lg:row-start-3">
+              <ShareLink key={linkHash(company, season)} hash={linkHash(company, season)} company={company.name} what={season ? tariffName : undefined} />
+              {source}
+            </div>
           </section>
         );
       })()}

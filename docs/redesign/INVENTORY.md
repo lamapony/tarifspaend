@@ -47,6 +47,7 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 - Disclosure "Se alle 24 timer som tabel": 24 rows × (Kl., Nettarif, Spot, Energinet, Elafgift, Moms, I alt), peak rows shaded, note; `negative-spot-note` only if an hour has negative spot.
 - `validity`: "Nettarif «note» (code), gælder nu/kommende/udløbet, gyldig <period>." + link "Alle perioder for <navn>".
 - `data-age` (explorer, > 10 days after asOf): "Prislisten er N dage gammel (hentet …). Nyere tariffer er ikke med."
+- Share row `share` (funnel, 2026-11-22, `src/components/ShareLink.tsx`), right above the Kilde: "Send prisen for <navn> til en anden." and a muted line "Linket åbner siden med <navn>[ og <tariffens navn>, when a season was chosen]. Browserens egen del-knap sender i nogle browsere kun forsiden."; outlined 44 px button "Del linket" (fixed 13 rem width) → Web Share API with `<origin>/#selskab=<slug>[&saeson=…]`, else the clipboard ("Linket er kopieret", sr-only status), else a prompt with the link. Reason: the home page's canonical URL has no hash, and Safari on iPhone shares the canonical URL without the fragment (WebKit bug 250317), so a shared page opened on the preset. Nothing stored, no third party.
 - Source line: DatahubPricelist (gældende asOf, hentet …); DayAheadPrices (gennemsnit from–to) + note (40000/41000/EA-001, spot is a dated average for the zone, supplier markup and subscriptions excluded).
 - No published row at all: "Der findes ingen offentliggjort C-tarif for … i prislisten."
 

@@ -118,3 +118,31 @@ test("an unknown link with no near miss offers no guess", async ({ page }) => {
   await expect(page.getByTestId("bad-slug")).toContainText("vælg dit netselskab ovenfor");
   await expect(page.getByTestId("bad-slug-guess")).toHaveCount(0);
 });
+
+// Safari on iPhone shares the canonical URL without the hash (WebKit bug 250317), so a shared home page lost the
+// company. The panel's own button hands over the link with the company (and a chosen season).
+test("Del linket hands over the link with the company", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}`);
+  // Desktop Chromium has no navigator.share in some builds and the phone emulation may: force the copy path.
+  await page.evaluate(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+  });
+  const row = page.getByTestId("share");
+  await expect(row).toContainText(`Send prisen for ${other.name} til en anden.`);
+  const button = row.getByRole("button", { name: "Del linket" });
+  await button.scrollIntoViewIfNeeded();
+  const before = await button.boundingBox();
+  await button.click();
+  await expect(row.getByRole("button", { name: "Linket er kopieret" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/#selskab=${other.slug}`, page.url()).href);
+  // The label change does not move or resize the button (fixed width).
+  expect(await row.getByRole("button").boundingBox()).toEqual(before);
+  await expect(row.getByRole("status")).toHaveText(`Linket til ${other.name} er kopieret.`);
+
+  // Another company: the old "kopieret" goes with the old link.
+  await page.goto(`/#selskab=${defaultCompany.slug}`);
+  await expect(row.getByRole("button", { name: "Del linket" })).toBeVisible();
+  await expect(row).toContainText(`Send prisen for ${defaultCompany.name} til en anden.`);
+});

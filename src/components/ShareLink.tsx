@@ -1,0 +1,53 @@
+"use client";
+
+import { useState } from "react";
+import { OUTLINE_BUTTON } from "@/lib/ui";
+
+/**
+ * "Del linket": hands over the link that opens the home page on this company (and season, when one was chosen).
+ *
+ * The browser's own share button is not enough: the home page's canonical URL has no hash, and Safari on iPhone shares
+ * the canonical URL without the fragment (WebKit bug 250317, open), so a friend got the preset company instead. The Web
+ * Share API and the clipboard take the URL we give them, hash included. No third party, nothing stored.
+ */
+export function ShareLink({ hash, company, what }: { hash: string; company: string; what?: string }) {
+  // Keyed on the hash by the caller, so "kopieret" never outlives the link it was said about.
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = `${window.location.origin}/${hash}`;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: `${company}: nettarif time for time`, url });
+        return;
+      } catch (e) {
+        // The visitor closed the share sheet: nothing to do. Any other failure falls through to copying.
+        if (e instanceof DOMException && e.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      // No clipboard (an old browser, a blocked permission): the link in a box the visitor can copy from.
+      window.prompt("Kopiér linket", url);
+    }
+  };
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="share">
+      <div className="min-w-0 max-w-[40rem]">
+        <p className="text-[1rem]">Send prisen for {company} til en anden.</p>
+        <p className="text-[0.875rem] text-muted">
+          Linket åbner siden med {company}
+          {what ? ` og ${what}` : ""}. Browserens egen del-knap sender i nogle browsere kun forsiden.
+        </p>
+      </div>
+      {/* Fixed width, so the label change never moves the row. */}
+      <button type="button" onClick={share} className={`${OUTLINE_BUTTON} min-w-[13rem]`}>
+        {copied ? "Linket er kopieret" : "Del linket"}
+      </button>
+      <p className="sr-only" role="status">
+        {copied ? `Linket til ${company} er kopieret.` : ""}
+      </p>
+    </div>
+  );
+}
