@@ -1,6 +1,6 @@
 // First visit: the preset company is named as a preset until the visitor (or their link) picks one.
 import { expect, test } from "./fixtures";
-import { companies, defaultCompany, kommuner } from "./live-data";
+import { companies, current, defaultCompany, kommuner } from "./live-data";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -244,4 +244,35 @@ test("a method page link from outside names the company; the preset is never car
   await expect(page).toHaveURL(/\/metode$/);
   await expect(page.getByTestId("back-to-price")).toHaveText("Se hele prisen time for time hos dit netselskab");
   await expect(page.getByTestId("back-to-price")).toHaveAttribute("href", "/");
+});
+
+test("the method page's worked example is worked for the visitor's company, so its total is the figure they saw", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number && current(c.number))!;
+  const peak = () => page.getByTestId("answer-figures").locator("dd").first();
+
+  // Without a company: the preset, the same figure the home page shows before a choice.
+  await page.goto("/");
+  const presetFigure = (await peak().innerText()).replace(/\s+/g, " ");
+  await page.goto("/metode");
+  await expect(page.getByTestId("worked-example")).toContainText(`Eksempel: ${defaultCompany.name} kl.`);
+  await expect(page.getByTestId("worked-total")).toHaveText(presetFigure);
+
+  // With a company chosen on the home page: "Sådan regner vi" opens an example for that company.
+  await page.goto(`/#selskab=${other.slug}`);
+  const figure = (await peak().innerText()).replace(/\s+/g, " ");
+  await page.getByTestId("move").locator("..").getByRole("link", { name: "Sådan regner vi" }).click();
+  await expect(page).toHaveURL(new RegExp(`/metode\\?selskab=${other.slug}$`));
+  const example = page.getByTestId("worked-example");
+  await expect(example).toContainText(`Eksempel: ${other.name} kl.`);
+  await expect(page.getByTestId("worked-total")).toHaveText(figure);
+  await expect(example.getByRole("link", { name: "Se samme time på forsiden" })).toHaveAttribute("href", `/#selskab=${other.slug}`);
+  // An in-page contents link keeps it.
+  await page.getByRole("navigation", { name: "På siden" }).getByRole("link", { name: "Krydstjek" }).click();
+  await expect(example).toContainText(`Eksempel: ${other.name} kl.`);
+
+  // A link from outside names the company too; an unknown one falls back to the preset.
+  await page.goto(`/metode?selskab=${other.slug}`);
+  await expect(example).toContainText(`Eksempel: ${other.name} kl.`);
+  await page.goto("/metode?selskab=findes-ikke");
+  await expect(example).toContainText(`Eksempel: ${defaultCompany.name} kl.`);
 });
