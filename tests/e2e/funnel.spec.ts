@@ -217,3 +217,35 @@ test("a method page link from outside names the company; the preset is never car
   await expect(page.getByTestId("back-to-price")).toHaveText("Se hele prisen time for time hos dit netselskab");
   await expect(page.getByTestId("back-to-price")).toHaveAttribute("href", "/");
 });
+
+test("a company page landed on from a search keeps its company on the site's own links", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/netselskab/${other.slug}`);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Tarifspænd, forside" })).toHaveAttribute("href", `/#selskab=${other.slug}`);
+  await expect(header.getByRole("link", { name: "Netselskaber" })).toHaveAttribute("href", `/netselskaber#${other.slug}`);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Sådan regner vi" })).toHaveAttribute("href", `/metode?selskab=${other.slug}`);
+
+  await header.getByRole("link", { name: "Tarifspænd, forside" }).click();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+});
+
+test("a company page never replaces a company chosen on the home page, nor turns the preset into a choice", async ({ page }) => {
+  const [a, b] = companies.filter((c) => c.number !== defaultCompany.number);
+  // Chosen on home, then another company's page reached through the ranking: the links keep the choice.
+  await page.goto(`/#selskab=${a.slug}`);
+  await page.getByRole("banner").getByRole("link", { name: "Netselskaber" }).click();
+  await expect(page).toHaveURL(new RegExp(`/netselskaber#${a.slug}$`));
+  await page.locator(`tr#${b.slug}`).getByRole("link", { name: b.name, exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(b.name);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Tarifspænd, forside" })).toHaveAttribute("href", `/#selskab=${a.slug}`);
+
+  // The preset's own page, opened from the preset panel, leaves the links plain.
+  await page.goto("/");
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  await page.getByRole("link", { name: `Alle perioder for ${defaultCompany.name}` }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(defaultCompany.name);
+  await expect(page.getByRole("banner").getByRole("link", { name: "Tarifspænd, forside" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Metode" })).toHaveAttribute("href", "/metode");
+});

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerFigures } from "@/components/AnswerFigures";
+import { CarryCompany } from "@/components/CarryLink";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
@@ -72,6 +73,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Page current="netselskaber" wide>
+      {/* A visitor who landed here from a search keeps this company on the logo, "Netselskaber" and "Metode". */}
+      <CarryCompany slug={c.slug} />
       <p className="text-[0.875rem]">
         <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
           Alle netselskaber

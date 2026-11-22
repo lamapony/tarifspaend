@@ -127,3 +127,7 @@ No third-party requests, no cookies, no analytics.
   vi" still dropped it, and the method page's "Se prisen time for time hos dit netselskab" opened the preset. The site's own links
   now carry the company the visitor or their link named (`CarryLink`, in memory for the tab, never the preset): the ranking opens
   on its row, `/metode?selskab=` names it in the way back, the logo returns to it. Without a company the links stay plain.
+- Funnel 2026-11-22 (7): a visitor who searched "<company> nettarif" lands on the company page (T5), and its header and footer
+  still dropped the company: the logo opened the preset, "Netselskaber" the top of the ranking, "Metode" said "dit netselskab".
+  The company page now names its company for those links (`carryPage`), but never over a company the visitor chose on the home
+  page or a link named, and never the preset the home page showed ("Alle perioder for Radius Elnet" is not a choice).

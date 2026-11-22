@@ -74,6 +74,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 - "Andre takster i selskabets prisliste, som ikke er lagt til" (extras, with periods and runs) when present.
 - "Krydstjek: <result>" when recorded; source line (pricelist, GLN, ChargeType D03).
 - Metadata: title "<navn>: nettarif time for time | Tarifspænd" (no season), description with the 18-hour price ekskl. moms and the seasons present.
+- Carried company (funnel, 2026-11-22): the page names its company for the site's own links (`CarryCompany`, `carryPage` in `src/lib/carried.ts`), so a visitor who landed from a search keeps it on the logo (`/#selskab=<slug>`), "Netselskaber" (`/netselskaber#<slug>`), "Metode" and the footer (`/metode?selskab=<slug>`). Never over a company chosen on the home page or named by a link in this tab, and never the preset the home page showed; a later company page replaces an earlier page's company. In memory for the tab; without JavaScript the links stay plain.
 
 ## `/netselskaber` Leaderboard
 - H1 "Nettarif kl. 18 hos alle netselskaber"; lead (C-kunder, gældende asOf, ekskl. moms, nr. 1 lowest, other parts equal per zone).
