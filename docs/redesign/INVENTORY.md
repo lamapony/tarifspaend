@@ -80,6 +80,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 - `SnapshotNotice` with `expiries` (`rows-ended`: "For N selskaber er tariffen i listen ikke længere gældende …"; or `data-age`).
 - Table `leaderboard` **[fig]**: Nr., Netselskab (link, 44 px), Kl. 18, Kl. 02 (published decimals); under each name: zone, "Flad tarif …", "Gyldig til og med …" (≤ 14 days), "Prislisten viser 0,00 … Ikke rangeret", "Ingen gældende tarif. Ikke rangeret", "Ikke krydstjekket mod selskabets prisblad". Unranked rows show "–".
 - Footnote: "N selskaber er rangeret …" flat-tariff caveat, extras caveat; source line (pricelist, companies).
+- Way back to the whole price (funnel, 2026-11-22): the home page's "Sammenlign med de andre" and the company page's "Se ranglisten" open `/netselskaber#<slug>`, which marks that row (`:target`). Only the marked row shows `row-back`, "Hele prisen time for time" (sr-only "hos <navn>", 44 px, above the cell's stretched link, CSS only, so it works without JavaScript) → `/#selskab=<slug>`. The closing link `back-to-price` (`src/components/BackToPrice.tsx`) reads "Se hele prisen time for time hos <navn>" → `/#selskab=<slug>` while the hash names a company, else "… hos dit netselskab" → `/`. Before, both ways back opened the preset company under the words "hos dit netselskab". Nothing stored.
 
 ## `/metode` Method
 - H1 "Sådan regner vi"; intro; formula box (`formula`); five-part list with live Energinet/elafgift values (`c-40000`, `c-41000`, `c-ea001`); "Ikke med"; "Flyt forbruget" method.

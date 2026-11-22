@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackToPrice } from "@/components/BackToPrice";
 import { Dec, fracLen } from "@/components/Dec";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
@@ -92,7 +93,7 @@ export default function Leaderboard() {
                 <tr
                   key={x.company.number}
                   id={x.company.slug}
-                  className="scroll-mt-20 border-b border-border align-top last:border-0 target:bg-accent-soft"
+                  className="group scroll-mt-20 border-b border-border align-top last:border-0 target:bg-accent-soft"
                   data-company={x.company.number}
                 >
                   <td className="pr-2 text-right">
@@ -122,6 +123,17 @@ export default function Leaderboard() {
                         )}
                       </span>
                     )}
+                    {/* Only on the marked row (:target: the visitor came from this company's home panel or page): the way
+                        back to its whole price, where the eye is, above the cell's stretched link. CSS only, so it also
+                        works without JavaScript and follows the hash. */}
+                    <Link
+                      href={`/#selskab=${x.company.slug}`}
+                      prefetch={false}
+                      className="relative z-[1] hidden min-h-11 items-center text-[0.875rem] group-target:inline-flex sm:text-[1rem]"
+                      data-testid="row-back"
+                    >
+                      Hele prisen time for time<span className="sr-only"> hos {x.company.name}</span>
+                    </Link>
                   </td>
                   <td className="text-right">
                     <span className="block py-3 sm:py-2.5">
@@ -148,9 +160,7 @@ export default function Leaderboard() {
         <SourceLine kinds={["pricelist", "companies"]} />
       </section>
       <p className="mt-6 text-[1rem]">
-        <Link href="/" className="inline-flex min-h-11 items-center">
-          Se hele prisen time for time hos dit netselskab
-        </Link>
+        <BackToPrice companies={data.companies.map((c) => ({ slug: c.slug, name: c.name }))} className="inline-flex min-h-11 items-center" />
       </p>
     </Page>
   );
