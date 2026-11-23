@@ -408,6 +408,36 @@ test("a company page landed on from a search says where the company has meters, 
   await expect(page.getByTestId("company-kommuner").locator("summary")).toHaveText(new RegExp(`Har målere i ${one.names[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
 });
 
+// A visitor from a search lands on a company page; the calculator's only way in was the button after the chart, 2.3
+// screens down on a phone.
+test("a company page offers the saving calculator in its first screen, and the link opens it for that company", async ({ page }) => {
+  const c = companies.find((x) => x.number !== defaultCompany.number && current(x.number))!;
+  await page.goto(`/netselskab/${c.slug}`);
+  const head = page.getByTestId("head-flyt");
+  await expect(head).toHaveText("Beregn, hvad du sparer");
+  await expect(head).toBeInViewport();
+  // The button after the chart stays, with the same destination.
+  await expect(page.getByRole("link", { name: "Beregn besparelsen" })).toHaveAttribute("href", `/#selskab=${c.slug}&vis=flyt`);
+  // The answer figures still end in the first screen.
+  const box = await page.getByTestId("answer-figures").boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(812);
+
+  await head.click();
+  await expect(page).toHaveURL(new RegExp(`/#selskab=${c.slug}&vis=flyt$`));
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(c.name);
+  const flyt = page.locator("#flyt");
+  await expect(flyt).toBeFocused();
+  await expect(flyt).toBeInViewport();
+  await expect(page.getByTestId("move-saving")).toBeVisible();
+});
+
+test("a company page with no tariff in force offers no calculator link in its head", async ({ page }) => {
+  const none = companies.find((x) => !current(x.number));
+  test.skip(!none, "every company has a tariff in force in this snapshot");
+  await page.goto(`/netselskab/${none!.slug}`);
+  await expect(page.getByTestId("head-flyt")).toHaveCount(0);
+});
+
 // A company typed the way people write it: "Elnet" for "El-net" found nothing and was told it was the supplier.
 test('"trefor elnet" finds both TREFOR companies instead of the no-match helper', async ({ page }) => {
   const trefor = companies.filter((c) => c.name.startsWith("TREFOR El-net"));
