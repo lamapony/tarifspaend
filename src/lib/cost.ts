@@ -97,6 +97,12 @@ export type Move = { from: number; fromCost: number; to: number; toCost: number;
  */
 export const MAX_MOVE_HOURS = 23;
 
+/**
+ * The most runs a week that can each be moved away from kl. 18: one a day. A second run the same day cannot also start
+ * at 18:00, so counting it would multiply a saving that does not exist (999 a week read as ca. 874.796 kr.).
+ */
+export const MAX_PER_WEEK = 7;
+
 /** What starting the load at the cheapest hour instead of `from` saves, per run. Null for a load that fills the day. */
 export function moveSaving(totals: (number | null)[], kwh: number, hours: number, from: number): Move | null {
   if (Math.max(1, Math.round(hours)) > MAX_MOVE_HOURS) return null;

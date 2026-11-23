@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
-import { dayProfile, MAX_MOVE_HOURS, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { dayProfile, MAX_MOVE_HOURS, MAX_PER_WEEK, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -54,7 +54,11 @@ export function MoveBlock({
   // input error, not a saving computed from hours counted twice.
   const tooLong = preset.editableKwh && typedKwh !== null && typedKwh > MAX_KWH;
   const kwh = tooLong ? null : typedKwh;
-  const perWeek = parseNum(weekText);
+  const typedWeek = parseNum(weekText);
+  // Each counted run moves one start away from kl. 18, and a day has one 18:00: more than 7 a week is an input error,
+  // not a period figure multiplied past what the week holds.
+  const tooOften = typedWeek !== null && typedWeek > MAX_PER_WEEK;
+  const perWeek = tooOften ? null : typedWeek;
   // A bigger charge takes longer on the same charger: the load is spread over the hours it really needs.
   const hours = preset.editableKwh && kwh !== null ? Math.max(preset.hours, Math.ceil(kwh / CHARGER_KW)) : preset.hours;
   const edited = (preset.editableKwh && kwh !== preset.kwh) || perWeek !== preset.perWeek;
@@ -197,7 +201,14 @@ export function MoveBlock({
       )}
       {perWeek === null && (
         <p id="perweek-error" className={`mt-2 ${NOTICE}`} role="status">
-          Skriv antal gange om ugen som {RANGE_HINT} for at se besparelsen over flere uger.
+          {tooOften ? (
+            <>
+              Beregningen flytter én start kl. {hh(FROM)} om dagen, så skriv højst {MAX_PER_WEEK} gange om ugen
+              {preset.editableKwh ? ". Skriv to opladninger samme dag som én med de samlede kWh" : ""}.
+            </>
+          ) : (
+            <>Skriv antal gange om ugen som et tal over 0 og højst {MAX_PER_WEEK} for at se besparelsen over flere uger.</>
+          )}
         </p>
       )}
       {!preset.editableKwh && (

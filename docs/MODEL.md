@@ -58,7 +58,9 @@ it covers every clock hour, and past 24 the wrap-around counts some hours twice.
 EV charge at 23 × 11 = 253 kWh; above it the calculator asks for one charge instead of showing a figure.
 
 Longer-term figure (`yearlySaving`): counted day by day over the next 364 days (52 weeks). Runs per week are spread
-evenly over the 7 days, so each day earns per-run saving × runs per week ÷ 7 at the row in force on that day. Days with no
+evenly over the 7 days, so each day earns per-run saving × runs per week ÷ 7 at the row in force on that day. Runs per
+week are at most 7 (`MAX_PER_WEEK`): each counted run moves one start away from 18:00, and a day has one 18:00, so
+above 7 the calculator asks for at most 7 instead of showing a period figure. Days with no
 published tariff are left out, never estimated, so a row that covers 3 days earns 3/7 of a week (Aal's few-day slices).
 The screen says "om året" only when all 364 days are covered, otherwise "over de næste N uger" (or "N dage" when the
 count is not whole weeks) and the last covered day, which is the tariff's real last day. "De næste" is used only when the

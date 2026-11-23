@@ -5,7 +5,7 @@ import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
 import { WorkedExample, type Example } from "@/components/WorkedExample";
 import { CHARGER_KW, DEFAULT_COMPANY, ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
-import { chargesOn, dayProfile, isChecked } from "@/lib/cost";
+import { chargesOn, dayProfile, isChecked, MAX_PER_WEEK } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, fixed, isoDatesDa, keepTogether, manifestPeriodDa, published } from "@/lib/format";
@@ -143,7 +143,7 @@ export default function Metode() {
             Vi sammenligner start kl. 18 med den starttid, der giver den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn).
           </li>
           <li>
-            Besparelsen over de næste 52 uger regnes dag for dag: gangene om ugen fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif,
+            Besparelsen over de næste 52 uger regnes dag for dag: gangene om ugen (højst {MAX_PER_WEEK}, for en dag har kun ét kl. 18) fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif,
             der er offentliggjort for netop den dag. Spotgennemsnittet er det samme for alle dage.
           </li>
           <li>

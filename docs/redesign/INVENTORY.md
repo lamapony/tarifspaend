@@ -55,7 +55,7 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 - H2 "Flyt forbruget væk fra kl. 18", sub "Samme forbrug kl. 18 og i den billigste time hos …, med <sæson>tariffen ovenfor."
 - Preset radio chips (fieldset "Hvad vil du flytte?"): Elbil, Opvask, Vask + tørring, Varmepumpe (44 px, 2×2).
 - Inputs: "kWh pr. gang" (disabled unless the preset allows editing), "Gange om ugen"; `inputMode=decimal`.
-- Errors: `kwh-error` "Skriv antal kWh pr. gang som et tal over 0 og under 1.000." · `perweek-error` "Skriv antal gange om ugen som … for at se besparelsen over flere uger." (`aria-invalid`, `aria-describedby`).
+- Errors: `kwh-error` "Skriv antal kWh pr. gang som et tal over 0 og under 1.000." · `perweek-error` "Skriv antal gange om ugen som et tal over 0 og højst 7 for at se besparelsen over flere uger.", or above 7 "Beregningen flytter én start kl. 18 om dagen, så skriv højst 7 gange om ugen." (+ "Skriv to opladninger samme dag som én med de samlede kWh." for Elbil) (`aria-invalid`, `aria-describedby`).
 - Result `move-result`: big "Du sparer X kr. pr. gang"; `year` "ca. N kr. <savingLabel>" (+ "(tarifferne er offentliggjort til og med …)" when covered days are shorter than 364) "ved N gange om ugen"; costs line "Kl. 18–20: X kr. Kl. 03–05 (billigst): Y kr."; method/assumption small print with kWh source link (FDM etc.); source line.
 - `savingLabel` wording rules: "om året" only for 364 covered days; "over de næste N uger/dage"; "på N dage med offentliggjort tarif mellem … og …" with a gap.
 
@@ -239,6 +239,7 @@ New test ids: `answer`, `answer-title`, `answer-figures`, `gap`, `move`, `move-s
 | Flyt: legend "Hvad vil du flytte?" | visible 16 px | screen-reader only (the heading and its question name the chips) |
 | Flyt: hours | always the preset's hours | Elbil: max(preset hours, ceil(kWh / 11)) on the stated 11 kW charger (`CHARGER_KW`, antagelse); the costs line names the real hours |
 | Flyt: Elbil kWh above 253 | a saving from hours counted twice (300 kWh: 28 h, "Kl. 18–22", 69,74 kr. pr. gang, ca. 4.914 kr.) | `kwh-error`: "Med en 11 kW-lader fylder X kWh hele døgnet … højst 253 kWh", no per-run or period figure (`MAX_MOVE_HOURS` × `CHARGER_KW`) |
+| Flyt: "Gange om ugen" above 7 | a period figure multiplied past one run a day (999: ca. 874.796 kr. over de næste 25 uger) | `perweek-error` names the cap of one start kl. 18 a day (`MAX_PER_WEEK` = 7), no period figure; the per-run figure stays |
 | Flyt: `move-assumptions` | preset text even after edits | "Du regner med X kWh N gange om ugen[, ladet over H timer med en 11 kW-lader (antagelse)]. Forvalget: …" once an input differs |
 | Flyt: period figure on the other season | counted today's rows | counts only the shown row's days (`rowSavingLabel`: "på N dage med sommertariffen, X til og med Y"); new `year-none` for an ended row |
 | Flyt: next-tariff note | also when the per-run saving does not change | only when it changes |
