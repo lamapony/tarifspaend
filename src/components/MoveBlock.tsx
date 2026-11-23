@@ -2,9 +2,9 @@
 
 import { SourceLine } from "@/components/SourceLine";
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
-import { dayProfile, MAX_PER_WEEK, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { dayProfile, MAX_PER_WEEK, moveSaving, rowSavingLabel, savingLabel, wholeParts, yearlySaving, YEAR_DAYS, type Components, type SavingPart } from "@/lib/cost";
 import { data } from "@/lib/data";
-import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
+import { dateDa, fixed, hh, kr, parseNum, rangeDa, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { Company, PriceRow } from "@/lib/types";
 import { DEFAULT_FROM, MAX_KWH, presetInputs, startHour, type MoveInputs } from "@/lib/moveLink";
@@ -13,6 +13,13 @@ import { NOTICE } from "@/lib/ui";
 /** The calculator's caveats; in the embedded form the result panel's Kilde line carries them. */
 export const MOVE_SOURCE_NOTE =
   "Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er ikke med.";
+
+/** Where a part's days fall: its one or two unbroken runs by date, else the count between its first and last day. */
+function partDays(p: SavingPart): string {
+  const n = p.days === 1 ? "1\u00a0dag" : `${p.days}\u00a0dage`; // a number never parts from its unit
+  if (p.stretches.length <= 2) return `${p.stretches.map(([a, b]) => rangeDa(a, b)).join(" og ")} (${n})`;
+  return `${n} mellem ${dateDa(p.firstDate)} og ${dateDa(p.lastDate)}`;
+}
 
 const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
 const INPUT =
@@ -99,6 +106,11 @@ export function MoveBlock({
   // A flat-to-flat change can move every hour alike and leave the per-run saving where it was: then the period figure
   // is per run times runs, and the note would contradict itself.
   const nextDiffers = !!nextRow && (!nextMove || !move || kr(nextMove.saving) !== kr(move.saving));
+  // Across more than one per-run saving the period figure cannot be checked from the figures on screen: one line per
+  // saving (its days and kr. per run) whose whole kroner add up to the figure. Not for one row's days (`only`), which
+  // is one saving times its runs.
+  const parts = year && !only && year.parts.length > 1 ? year.parts : null;
+  const partKr = parts ? wholeParts(parts) : [];
 
   const H = embedded ? "h3" : "h2";
   const body = (
@@ -289,6 +301,19 @@ export function MoveBlock({
               </>
             )}
           </p>
+          {parts && (
+            <div className="mt-3 max-w-[30rem] text-[0.875rem]" data-testid="year-parts">
+              <p id="year-parts" className="font-semibold">Beløbet, tarif for tarif</p>
+              <ul aria-labelledby="year-parts" className="mt-1 space-y-1 text-muted">
+                {parts.map((p, i) => (
+                  <li key={p.firstDate}>
+                    {partDays(p)}: <span className="whitespace-nowrap">{kr(p.perRun)}</span> pr. gang,{" "}
+                    <span className="whitespace-nowrap font-semibold text-foreground" data-figure="part-total">{wholeKr(partKr[i])}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
       {year && year.days === 0 && only && move && (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateDa, isoDatesDa, lastDayDa, parseNum, periodDa, untilDa } from "@/lib/format";
+import { dateDa, isoDatesDa, lastDayDa, parseNum, periodDa, rangeDa, untilDa } from "@/lib/format";
 
 describe("validity wording never produces broken Danish", () => {
   it("closed periods name the last day (ValidTo is exclusive)", () => {
@@ -50,5 +50,13 @@ describe("keepTogether (pipeline and constant text on a phone)", () => {
     const { keepTogether } = await import("@/lib/format");
     expect(keepTogether("fra 1. januar 2027 er 0,955573 kr./kWh og 25 %")).toBe("fra 1. januar 2027 er 0,955573 kr./kWh og 25 %");
     expect(keepTogether("Nr. 1 af 34")).toBe("Nr. 1 af 34");
+  });
+});
+
+describe("rangeDa (the days of one line in the period saving)", () => {
+  it("names the year once when both days share it, both years across a new year, one date for one day", () => {
+    expect(rangeDa("2027-01-01", "2027-03-31")).toBe("1.\u00a0januar til og med 31.\u00a0marts 2027");
+    expect(rangeDa("2026-11-23", "2027-01-31")).toBe("23.\u00a0november 2026 til og med 31.\u00a0januar 2027");
+    expect(rangeDa("2027-04-01", "2027-04-01")).toBe("1.\u00a0april 2027");
   });
 });

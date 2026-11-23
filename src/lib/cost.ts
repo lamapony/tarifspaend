@@ -214,6 +214,23 @@ export type YearSaving = {
   /** Last day (inclusive) with a published tariff inside the 364-day window, i.e. the real expiry, not a sampled week start. */
   lastDate: string | null;
   rows: string[];
+  /**
+   * The total split by per-run saving, in date order: one part per figure a reader sees as "X kr. pr. gang" (days whose
+   * saving rounds to the same øre are one part, so Aal's alternating weekday slices do not make a line each). The parts'
+   * totals add up to `total`.
+   */
+  parts: SavingPart[];
+};
+
+export type SavingPart = {
+  /** Per-run saving on these days (kr.), as moveSaving computes it for the row in force. */
+  perRun: number;
+  days: number;
+  firstDate: string;
+  lastDate: string;
+  /** The unbroken runs of days, [first, last] inclusive, in date order (one for a single tariff period). */
+  stretches: [string, string][];
+  total: number;
 };
 
 export const YEAR_DAYS = 364; // 52 weeks
@@ -243,6 +260,8 @@ export function yearlySaving(
   let lastK = -1;
   const rows = new Set<string>();
   const cache = new Map<PriceRow, number | null>();
+  // Keyed by the per-run saving in øre, in order of first day (a Map keeps insertion order).
+  const parts = new Map<number, SavingPart & { lastK: number }>();
   for (let k = 0; k < YEAR_DAYS; k++) {
     const d = addDays(asOf, k);
     const row = currentRow(company.rows, d);
@@ -254,13 +273,31 @@ export function yearlySaving(
     const s = cache.get(row);
     if (s === null || s === undefined) continue;
     total += (s * perWeek) / 7;
+    const key = Math.round(s * 100);
+    const part = parts.get(key);
+    if (part) {
+      part.total += (s * perWeek) / 7;
+      part.days++;
+      if (part.lastK === k - 1) part.stretches[part.stretches.length - 1][1] = d;
+      else part.stretches.push([d, d]);
+      part.lastDate = d;
+      part.lastK = k;
+    } else parts.set(key, { perRun: s, days: 1, firstDate: d, lastDate: d, stretches: [[d, d]], total: (s * perWeek) / 7, lastK: k });
     days++;
     firstDate ??= d;
     lastDate = d;
     lastK = k;
     rows.add(row.validFrom);
   }
-  return { total, days, firstDate, lastDate, contiguous: days > 0 && firstDate === asOf && days === lastK + 1, rows: [...rows] };
+  return {
+    total,
+    days,
+    firstDate,
+    lastDate,
+    contiguous: days > 0 && firstDate === asOf && days === lastK + 1,
+    rows: [...rows],
+    parts: [...parts.values()].map((p) => ({ perRun: p.perRun, days: p.days, firstDate: p.firstDate, lastDate: p.lastDate, stretches: p.stretches, total: p.total })),
+  };
 }
 
 /** How an unbroken saving period from today is named: "om året" only when all 364 days have a published tariff. */
@@ -309,4 +346,21 @@ export function monthsLabel(row: { validFrom: string; validTo: string | null }, 
   const fits = months.filter((m) => seasonOf(`2000-${String(m).padStart(2, "0")}-01`) === season).length;
   if (fits * 2 >= months.length) return null;
   return `${SHORT_MONTHS_DA[m0 - 1]}${y0 !== y1 ? ` ${y0}` : ""}–${SHORT_MONTHS_DA[m1 - 1]} ${y1}`;
+}
+
+/**
+ * Whole kroner for each part that add up to the rounded total (largest remainder), so a reader who adds the lines gets
+ * the figure above them, not one krone off.
+ */
+export function wholeParts(parts: Pick<SavingPart, "total">[]): number[] {
+  const target = Math.round(parts.reduce((a, p) => a + p.total, 0));
+  const floors = parts.map((p) => Math.floor(p.total));
+  let left = target - floors.reduce((a, b) => a + b, 0);
+  const order = parts.map((p, i) => ({ i, r: p.total - Math.floor(p.total) })).sort((a, b) => b.r - a.r || a.i - b.i);
+  for (const { i } of order) {
+    if (left <= 0) break;
+    floors[i]++;
+    left--;
+  }
+  return floors;
 }

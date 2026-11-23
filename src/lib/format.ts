@@ -80,3 +80,13 @@ export function parseNum(s: string): number | null {
 
 /** The id of a published period's block on the company page, so the notice above the chart can point at the row in force. */
 export const periodId = (row: { validFrom: string; code: string }) => `periode-${row.validFrom}-${row.code}`.replace(/[^A-Za-z0-9_-]/g, "-");
+
+/**
+ * Two inclusive days as one range: "1. januar til og med 31. marts 2027" (the year once when both share it),
+ * "23. november 2026 til og med 31. december 2026" across a new year, "1. januar 2027" for a single day.
+ */
+export function rangeDa(first: string, last: string): string {
+  if (first === last) return dateDa(first);
+  const a = dateDa(first);
+  return first.slice(0, 4) === last.slice(0, 4) ? `${a.slice(0, a.lastIndexOf(" "))} til og med ${dateDa(last)}` : `${a} til og med ${dateDa(last)}`;
+}

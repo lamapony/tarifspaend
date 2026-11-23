@@ -175,3 +175,9 @@ No third-party requests, no cookies, no analytics.
   "Flere perioder"; every company on 1 January until the refresh is merged). The notice now names the row in force on the
   visitor's date with a link that lands on it (opening "Flere perioder" when needed), and the period labels say "Gælder nu"
   and "Tidligere" on that date (`PeriodLabel`); static HTML and the snapshot date keep "Gælder pr. <asOf>" and "Kommende".
+- Funnel 2026-11-23 (13): the period saving in "Flyt forbruget" was one figure across several tariffs ("ca. 2.707 kr. over
+  de næste 180 dage" for Radius: 37,16, 38,92 and 25,61 kr. pr. gang), and the note only said it "er ikke prisen pr. gang
+  ganget op", so no reader could check it from the screen. Under the note, "Beløbet, tarif for tarif" now lists one line per
+  per-run saving: its days (one or two date ranges, else "N dage mellem … og …" for Aal's alternating slices), the kr. per
+  run and whole kroner that add up to the figure (largest remainder, `wholeParts`). Only when there is more than one
+  per-run saving, never for the other season's days (`only`). Below the period figure, so nothing above it moves.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rowForSeason, savingLabel, savingPeriod, shownRow, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -171,6 +171,42 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
     // An ended row has no days left.
     const ended: PriceRow = { code: "C", note: null, validFrom: "2026-02-01", validTo: "2026-04-01", prices: prof(0.2, 0.4, 1.0) };
     expect(yearlySaving(company([ended, winter]), spot, flatCharges, "2026-11-18", 1, 1, 7, 18, ended).days).toBe(0);
+  });
+  it("splits the period figure by per-run saving, so the lines add up to it", () => {
+    const c = company([
+      { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.2, 0.4, 1.0) }, // 1.0 per run
+      { code: "C", note: null, validFrom: "2027-01-01", validTo: "2027-04-01", prices: prof(0.2, 0.4, 1.8) }, // 2.0 per run
+    ]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 3);
+    expect(y.parts.map((p) => [p.firstDate, p.lastDate, p.days, p.stretches])).toEqual([
+      ["2026-11-18", "2026-12-31", 44, [["2026-11-18", "2026-12-31"]]],
+      ["2027-01-01", "2027-03-31", 90, [["2027-01-01", "2027-03-31"]]],
+    ]);
+    expect(y.parts[0].perRun).toBeCloseTo(1.0, 10);
+    expect(y.parts[0].total).toBeCloseTo((44 * 3) / 7, 10);
+    expect(y.parts[1].total).toBeCloseTo((90 * 2.0 * 3) / 7, 10);
+    expect(y.parts.reduce((a, p) => a + p.total, 0)).toBeCloseTo(y.total, 10);
+  });
+  it("days with the same per-run saving are one part, with the runs of days it covers (winter, summer, winter again)", () => {
+    const c = company([
+      { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-04-01", prices: prof(0.2, 0.4, 1.0) },
+      { code: "C", note: null, validFrom: "2027-04-01", validTo: "2027-10-01", prices: prof(0.2, 0.4, 0.6) },
+      { code: "C", note: null, validFrom: "2027-10-01", validTo: "2028-04-01", prices: prof(0.2, 0.4, 1.0) },
+    ]);
+    const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);
+    expect(y.parts).toHaveLength(2);
+    expect(y.parts[0].stretches).toEqual([
+      ["2026-11-18", "2027-03-31"],
+      ["2027-10-01", "2027-11-16"],
+    ]);
+    expect(y.parts[1].stretches).toEqual([["2027-04-01", "2027-09-30"]]);
+    expect(y.parts[0].days + y.parts[1].days).toBe(364);
+  });
+  it("whole kroner per part add up to the rounded total (largest remainder)", () => {
+    // 0.6 + 0.6 + 0.6 = 1.8, rounded 2: rounding each line alone would give 3.
+    expect(wholeParts([{ total: 0.6 }, { total: 0.6 }, { total: 0.6 }])).toEqual([1, 1, 0]);
+    expect(wholeParts([{ total: 620.2 }, { total: 1503.6 }, { total: 504.3 }])).toEqual([620, 1504, 504]);
+    expect(wholeParts([{ total: 10 }, { total: 20 }])).toEqual([10, 20]);
   });
   it("a fully published year is contiguous and says 'om året'", () => {
     const c = company([{ code: "C", note: null, validFrom: "2026-01-01", validTo: null, prices: prof(0.2, 0.4, 1.0) }]);

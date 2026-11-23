@@ -1,6 +1,7 @@
 // First visit: the preset company is named as a preset until the visitor (or their link) picks one.
 import { expect, test } from "./fixtures";
-import { companies, current, defaultCompany, hasBothSeasons, kommuner } from "./live-data";
+import { hourlyPrices } from "../../src/lib/tariff-core.mjs";
+import { asOf, companies, current, defaultCompany, hasBothSeasons, kommuner, rowsOf } from "./live-data";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -722,4 +723,53 @@ test("the season toggle on the preset chooses a season, not the company", async 
   await expect(page).toHaveURL(new RegExp(`/#${season}$`));
   await expect(box).toHaveValue(defaultCompany.name);
   await expect(page.getByTestId("preset-note")).toBeVisible();
+});
+
+test("the period saving across more than one tariff lists each tariff's days and saving, and the lines add up to it", async ({ page }) => {
+  const whole = (t: string) => Number(t.replace(/[^\d]/g, ""));
+  await page.goto("/");
+  await page.getByText("Elbil", { exact: true }).click();
+  const note = page.getByTestId("year-note");
+  await expect(note).toBeVisible();
+  const changes = /gælder en anden tarif/.test(await note.innerText());
+  test.skip(!changes, "the preset's period saving has one tariff in this snapshot");
+  const parts = page.getByTestId("year-parts");
+  await expect(parts).toBeVisible();
+  await expect(parts.getByRole("list", { name: "Beløbet, tarif for tarif" })).toBeVisible();
+  const check = async () => {
+    const lines = await parts.getByRole("listitem").allInnerTexts();
+    expect(lines.length).toBeGreaterThan(1);
+    // Each line names its days and its saving per run.
+    for (const l of lines) expect(l).toMatch(/\(\d+\u00a0dage?\)|\d+\u00a0dage mellem/);
+    for (const l of lines) expect(l).toMatch(/kr\. pr\. gang, [\d.]+ kr\.$/);
+    const totals = await parts.locator('[data-figure="part-total"]').allInnerTexts();
+    const year = await page.getByTestId("year").innerText();
+    expect(totals.map(whole).reduce((a, b) => a + b, 0)).toBe(whole(year.split("kr.")[0]));
+    // The first line is today's tariff: its per-run saving is the big figure above.
+    const perRun = (await page.getByTestId("move-saving").innerText()).match(/[\d.]+,\d{2}/)![0];
+    expect(lines[0]).toContain(`${perRun} kr. pr. gang`);
+    // The note's saving under the next tariff is the second line's.
+    const next = await note.locator('[data-figure="next-saving"]').innerText();
+    expect(lines[1]).toContain(`${next} pr. gang`);
+  };
+  await check();
+  // Typed numbers redo the lines, still adding up.
+  await page.getByLabel("kWh pr. gang").fill("40");
+  await page.getByLabel("Gange om ugen").fill("5");
+  await check();
+});
+
+test("a flat tariff with one saving all period has no per-tariff list", async ({ page }) => {
+  const flat = companies.find((c) => {
+    // One row in force from asOf for a year or more, the same price every hour: one per-run saving all period.
+    const rows = rowsOf(c.number).filter((r) => r.validTo === null || r.validTo > asOf);
+    if (rows.length !== 1 || (rows[0].validTo !== null && rows[0].validTo <= `${Number(asOf.slice(0, 4)) + 1}${asOf.slice(4)}`)) return false;
+    const h = hourlyPrices(rows[0].prices);
+    return h.every((v) => v !== null && v === h[0]);
+  });
+  test.skip(!flat, "no company with one open flat tariff in this snapshot");
+  await page.goto(`/#selskab=${flat!.slug}`);
+  await page.getByText("Elbil", { exact: true }).click();
+  await expect(page.getByTestId("year")).toBeVisible();
+  await expect(page.getByTestId("year-parts")).toHaveCount(0);
 });

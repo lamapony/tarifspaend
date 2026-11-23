@@ -161,6 +161,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 | Company: "Beregn, hvad du sparer ved at flytte elbil eller vask" | 16 px link before Kilde | question "Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?" + outlined 44 px button "Beregn besparelsen" after Kilde |
 | Company: cross-check per period | status line + separate 12 px "Krydstjek af denne periode: …" | one 14 px line: semibold "Krydstjekket mod selskabets prisblad:" + the recorded evidence (`crosscheck-evidence`); other periods keep the status line |
 | Flyt: tariff change inside the period | "fra <dato> gælder en anden …" | adds the per-run saving under that next tariff (`data-figure="next-saving"`, computed as the period sum does) |
+| Flyt: period figure across tariffs | one figure, "ikke prisen pr. gang ganget op" | (funnel 2026-11-23) `year-parts`: "Beløbet, tarif for tarif", one line per per-run saving with its days, kr. pr. gang and whole kroner (`data-figure="part-total"`) that add up to `year`; only with more than one per-run saving |
 | Company: period headings | "<label>: <period> (season)" | label as a quiet line, then the period; season name omitted when it contradicts the months |
 | Chart, published 0 nettarif | no orange at all | 3 px orange baseline under each such bar |
 
