@@ -12,9 +12,10 @@ import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
+import { shareDa } from "@/lib/meters";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
-import { dateDa, fixed, periodDa } from "@/lib/format";
+import { dateDa, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
@@ -242,7 +243,7 @@ export function Explorer() {
                               {c.name}{" "}
                               <span className="text-[0.875rem] text-muted">
                                 <span data-figure="mps">{x.mps.toLocaleString("da-DK")}</span> {x.mps === 1 ? "måler" : "målere"}{" "}
-                                <span className="whitespace-nowrap">({share < 1 ? "under 1" : share > 99 && share < 100 ? "over 99" : fixed(share, 0)} %)</span>
+                                <span className="whitespace-nowrap">({shareDa(share)} %)</span>
                               </span>
                             </span>
                             <button

@@ -54,7 +54,7 @@ test("15 companies: every rendered tariff figure equals the committed price list
     // Readout (18:00 by default).
     expect(num(await page.locator('[data-figure="grid"]').first().innerText()), `${c.name} readout`).toBe(hours[18]);
     await sourcesOk(page);
-    await expect(page.getByTestId("source").first()).toContainText(DATE);
+    await expect(page.locator('section [data-testid="source"]').first()).toContainText(DATE);
   }
   console.log(`Audit: ${picked.length} companies, ${checked} tariff figures equal the committed DatahubPricelist rows, 0 mismatches.`);
 });

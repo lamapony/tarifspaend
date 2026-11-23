@@ -17,7 +17,9 @@ test("company page: tariff periods, cross-check state, source lines", async ({ p
   // Static page: the row is named as in force on the snapshot date, not "nu" (review 20.11).
   await expect(page.getByText(`Gælder pr. ${dateDa(asOf)}: ${periodDa(cur.validFrom, cur.validTo)}`)).toBeVisible();
   await expect(page.locator('[data-figure="peak-now"]')).toHaveCount(isZero(c.number) ? 0 : 1);
-  for (const s of await page.getByTestId("source").all()) await expect(s).toContainText("DatahubPricelist");
+  // The tariff sections cite the price list; the meters-by-kommune block in the head cites the metering-point data.
+  for (const s of await page.locator('section [data-testid="source"]').all()) await expect(s).toContainText("DatahubPricelist");
+  await expect(page.getByTestId("company-kommuner").getByTestId("source")).toContainText("DatahubMeasuringPointStatistics");
 });
 
 test("cross-check labels are per period: only the checked period carries it", async ({ page }) => {

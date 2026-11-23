@@ -297,3 +297,27 @@ test("a charge that fills the whole day asks for one charge instead of showing a
   await expect(kwh).toHaveAttribute("aria-invalid", "false");
   await expect(page.getByTestId("year")).toBeVisible();
 });
+
+test("a company page landed on from a search says where the company has meters, so the visitor can tell it is theirs", async ({ page }) => {
+  const kommunerOf = (number: string) => kommuner.filter((k) => k.companies.some((c) => c.number === number)).map((k) => k.name);
+  const byCount = companies.map((c) => ({ c, names: kommunerOf(c.number) })).sort((a, b) => b.names.length - a.names.length);
+  const many = byCount[0];
+  const one = byCount.find((x) => x.names.length === 1)!;
+  expect(many.names.length).toBeGreaterThan(3);
+
+  await page.goto(`/netselskab/${many.c.slug}`);
+  const block = page.getByTestId("company-kommuner");
+  const summary = block.locator("summary");
+  await expect(summary).toHaveText(new RegExp(`Har målere i ${many.names.length} kommuner, flest i [^,]+, [^,]+ og [^,]+$`));
+  // In the head, above the chart: visible without scrolling on a phone.
+  await expect(summary).toBeInViewport();
+  await summary.click();
+  const items = block.getByRole("listitem");
+  await expect(items).toHaveCount(many.names.length);
+  for (const name of many.names) await expect(block.getByText(name, { exact: true })).toBeVisible();
+  await expect(block.getByRole("link", { name: "Find netselskab ud fra adresse" })).toHaveAttribute("href", /elnet\.dk/);
+  await expect(block.getByTestId("source")).toContainText("Kilde:");
+
+  await page.goto(`/netselskab/${one.c.slug}`);
+  await expect(page.getByTestId("company-kommuner").locator("summary")).toHaveText(new RegExp(`Har målere i ${one.names[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
+});
