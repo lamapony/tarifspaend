@@ -83,6 +83,8 @@ export function Explorer() {
   const [hourState, setHourState] = useState<{ key: string; hour: number }>({ key: "", hour: 18 });
   // "Flyt forbruget" inputs live here, not in the calculator, so the share row can hand them over with the company.
   const [move, setMove] = useState<MoveInputs>(DEFAULT_MOVE);
+  // Set by the link on load: "flyt" (vis=flyt from a company page) or "calc" (a shared calculation); see the effect below.
+  const [reveal, setReveal] = useState<"flyt" | "calc" | null>(null);
 
   // The visitor's Danish date (the snapshot date until mounted): "gælder nu" and "de næste N uger" are decided on it.
   const { date, today } = useToday(data.asOf);
@@ -110,17 +112,32 @@ export function Explorer() {
       // A link without calculator inputs (Back to an earlier company, an edited URL) keeps what the visitor typed.
       if (h.move) setMove(h.move);
       // "Beregn besparelsen" on a company page links here with vis=flyt: bring the calculator into view.
-      if (h.show === "flyt")
-        requestAnimationFrame(() => {
-          const t = document.getElementById("flyt");
-          t?.scrollIntoView({ block: "start" });
-          t?.focus({ preventScroll: true });
-        });
+      if (h.show === "flyt") setReveal("flyt");
+      // A "Del linket" link that carries a calculation (&flyt=…) was sent for that saving, which opened 1.94 screens down
+      // on a phone (1.42 at 768, 1.05 at 1440): open on it. Only on load, so Back to such an entry never jumps, and not
+      // under the unknown-link notice, which the visitor must read first.
+      else if (first && h.move && (!h.slug || c)) setReveal("calc");
+      first = false;
     };
+    let first = true;
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, []);
+
+  // Scroll the calculator into view once the hash's company and inputs are on screen (an effect runs after that render,
+  // so the company's own notices above it are already laid out). A shared calculation scrolls only when its saving
+  // is below the first screen; focus goes to the calculator's heading, as for vis=flyt.
+  useEffect(() => {
+    if (!reveal) return;
+    setReveal(null);
+    const t = document.getElementById("flyt");
+    const saving = document.querySelector('[data-testid="move-saving"]');
+    if (!t) return;
+    if (reveal === "calc" && saving && saving.getBoundingClientRect().bottom <= window.innerHeight) return;
+    t.scrollIntoView({ block: "start" });
+    t.focus({ preventScroll: true });
+  }, [reveal]);
 
   // The site's links (header, footer, "Sådan regner vi") carry the company once the visitor or their link named one;
   // the preset is never carried, so another page never names it as the visitor's own.
