@@ -78,8 +78,8 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 
 ## `/netselskaber` Leaderboard
 - H1 "Nettarif kl. 18 hos alle netselskaber"; lead (C-kunder, gældende asOf, ekskl. moms, nr. 1 lowest, other parts equal per zone).
-- `SnapshotNotice` with `expiries` (`rows-ended`: "For N selskaber er tariffen i listen ikke længere gældende …"; or `data-age`).
-- Table `leaderboard` **[fig]**: Nr., Netselskab (link, 44 px), Kl. 18, Kl. 02 (published decimals); under each name: zone, "Flad tarif …", "Gyldig til og med …" (≤ 14 days), "Prislisten viser 0,00 … Ikke rangeret", "Ingen gældende tarif. Ikke rangeret", "Ikke krydstjekket mod selskabets prisblad". Unranked rows show "–".
+- `SnapshotNotice` with `ended` (`rows-ended`, on the visitor's date: one company "Tariffen i listen for <link> gjaldt til og med …" plus the next published row or "ingen nyere tarif"; several "For N selskaber er tariffen i listen ikke længere gældende: <links>"; or `data-age`).
+- Table `leaderboard` **[fig]**: Nr., Netselskab (link, 44 px), Kl. 18, Kl. 02 (published decimals); under each name: zone, "Flad tarif …", "Gyldig til og med …" (≤ 14 days), "Gjaldt til og med …" once the visitor's date passes the row's end (any length, `row-ended-label`), "Prislisten viser 0,00 … Ikke rangeret", "Ingen gældende tarif. Ikke rangeret", "Ikke krydstjekket mod selskabets prisblad". Unranked rows show "–".
 - Footnote: "N selskaber er rangeret …" flat-tariff caveat, extras caveat; source line (pricelist, companies).
 - Way back to the whole price (funnel, 2026-11-22): the home page's "Sammenlign med de andre" (once a company is chosen; the preset opens the plain `/netselskaber`, see below) and the company page's "Se ranglisten" open `/netselskaber#<slug>`, which marks that row (`:target`). Only the marked row shows `row-back`, "Hele prisen time for time" (sr-only "hos <navn>", 44 px, above the cell's stretched link, CSS only, so it works without JavaScript) → `/#selskab=<slug>`. The closing link `back-to-price` (`src/components/BackToPrice.tsx`) reads "Se hele prisen time for time hos <navn>" → `/#selskab=<slug>` while the hash names a company, else "… hos dit netselskab" → `/`. Before, both ways back opened the preset company under the words "hos dit netselskab". Nothing stored.
 
@@ -99,7 +99,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 
 ## States checklist (data-testid; plus the ids `kwh-error`, `perweek-error`)
 `source`, `verified`, `unverified`, `zero`, `short-validity`, `no-current`, `season-note`, `validity`, `data-age`,
-`row-ended`, `rows-ended`, `elafgift-note`, `hour-total`, `negative-spot-note`, `kommune-result`, `move-result`, `year`,
+`row-ended`, `rows-ended`, `row-ended-label`, `elafgift-note`, `hour-total`, `negative-spot-note`, `kommune-result`, `move-result`, `year`,
 `leaderboard`, `formula`, `constants`, `manifest`, `brand-mark`.
 
 ## Added in round 1
