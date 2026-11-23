@@ -120,8 +120,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           </figcaption>
         </figure>
       )}
-      {/* Zone and date, then two ways on as 44 px targets: this company's row in the ranking and (on phones, where it is three
-          screens down) the published table; from 1024 px that table sits beside the chart. */}
+      {/* Zone and date, then the ways on as 44 px targets: this company's row in the ranking, (on phones, where it is three
+          screens down) the published table, from 1024 px beside the chart, and the calculator on the home page. */}
       <div className="mt-1 flex flex-wrap items-center gap-x-6">
         <p className="text-[0.875rem] text-muted">
           Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}.
@@ -133,6 +133,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <a href="#perioder" className="inline-flex min-h-11 items-center text-[1rem] lg:hidden">
           Tariffen som offentliggjort
         </a>
+        {/* Funnel 2026-11-23: the calculator in the first screen. The button after the chart was the only way there, at
+            2.3 viewports on a phone; it stays, for the reader who has read the prices first. */}
+        {cur && profile && (
+          <Link href={`/#selskab=${c.slug}&vis=flyt`} className="inline-flex min-h-11 items-center text-[1rem]" data-testid="head-flyt">
+            Beregn, hvad du sparer
+          </Link>
+        )}
       </div>
       {/* T5: a visitor from a search can check that this is their company before reading its prices. */}
       <CompanyKommuner number={c.number} />
