@@ -1,13 +1,16 @@
+import Link from "next/link";
+import { Fragment } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { data } from "@/lib/data";
+import { companyByNumber, data } from "@/lib/data";
 import { andList, kommunerFor, mostMeters, shareDa } from "@/lib/meters";
 
 /**
  * Company page (T5, "is this my company?"): where the company has consumption meters. The summary names the kommuner
  * (all of them up to three, else the count and the three with most meters); opening it lists every kommune by name with
- * the company's meters and share, the address caveat and the source. Nothing when the metering data names the company
- * nowhere.
+ * the company's meters and share, the address caveat and the source. A kommune shared with other companies names them,
+ * with their shares and a link to their pages: a visitor whose kommune is only partly this company's can go on to the
+ * other candidates instead of back to the search. Nothing when the metering data names the company nowhere.
  */
 export function CompanyKommuner({ number }: { number: string }) {
   const rows = kommunerFor(number, data.kommuner.list);
@@ -41,15 +44,40 @@ export function CompanyKommuner({ number }: { number: string }) {
           </a>{" "}
           (åbner elnet.dk).
         </p>
-        <p className="text-[0.875rem] text-muted">Pr. kommune: selskabets forbrugsmålere og deres andel af alle målere i kommunen.</p>
-        <ul className="space-y-1">
+        <p className="text-[0.875rem] text-muted">
+          Pr. kommune: selskabets forbrugsmålere og deres andel af alle målere i kommunen
+          {shared ? ", og de andre netselskaber med målere der" : ""}.
+        </p>
+        <ul className={shared ? "space-y-2" : "space-y-1"}>
           {rows.map((r) => (
-            <li key={r.code} className="flex flex-wrap justify-between gap-x-3">
+            <li key={r.code} className="flex flex-wrap justify-between gap-x-3" data-kommune={r.code}>
               <span>{r.name}</span>
               <span className="text-[0.875rem] text-muted">
                 <span data-figure="mps">{r.mps.toLocaleString("da-DK")}</span> {r.mps === 1 ? "måler" : "målere"}{" "}
                 <span className="whitespace-nowrap">({shareDa(r.share)} %)</span>
               </span>
+              {/* The rest of the kommune's meters, most first: the other companies the address could belong to. */}
+              {r.others.length > 0 && (
+                <span className="basis-full text-[0.875rem] text-muted" data-testid="kommune-others">
+                  Også{" "}
+                  {r.others.map((o, i) => {
+                    const other = companyByNumber(o.number);
+                    return (
+                      <Fragment key={o.number}>
+                        {i > 0 && (i === r.others.length - 1 ? " og " : ", ")}
+                        {other ? (
+                          <Link href={`/netselskab/${other.slug}`} prefetch={false}>
+                            {other.name}
+                          </Link>
+                        ) : (
+                          `netselskab nr. ${o.number}`
+                        )}{" "}
+                        <span className="whitespace-nowrap">({shareDa(o.share)} %)</span>
+                      </Fragment>
+                    );
+                  })}
+                </span>
+              )}
             </li>
           ))}
         </ul>

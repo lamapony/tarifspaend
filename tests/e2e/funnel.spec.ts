@@ -502,6 +502,46 @@ test("a company page landed on from a search says where the company has meters, 
   await expect(page.getByTestId("company-kommuner").locator("summary")).toHaveText(new RegExp(`Har målere i ${one.names[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
 });
 
+// "Is this my company?" on a company page: in a kommune the company shares, the other companies with meters there are
+// named with their shares and linked, so a visitor who suspects the address is not this company's can go on to the
+// others instead of back to the search (126 of 176 listed kommune rows on 32 of 35 pages, November 2026 data).
+test("a shared kommune on a company page names and links the other companies with meters there", async ({ page }) => {
+  const k = kommuner[0]; // the kommune with the most companies
+  const [first, ...rest] = [...k.companies].sort((a, b) => b.mps - a.mps);
+  expect(rest.length).toBeGreaterThan(1);
+  const me = companies.find((c) => c.number === rest[0].number)!;
+  const nameOf = (n: string) => companies.find((c) => c.number === n)!.name;
+
+  await page.goto(`/netselskab/${me.slug}`);
+  const block = page.getByTestId("company-kommuner");
+  await block.locator("summary").click();
+  const row = block.locator(`[data-kommune="${k.code}"]`);
+  const others = row.getByTestId("kommune-others");
+  await expect(others).toBeVisible();
+  // Most meters first, every other company once, this company not among them.
+  const links = others.getByRole("link");
+  await expect(links).toHaveText(k.companies.filter((c) => c.number !== me.number).sort((a, b) => b.mps - a.mps).map((c) => nameOf(c.number)));
+  await expect(others).toHaveText(/^Også .+ \((under 1|over 99|\d+) %\)$/);
+  // A kommune where only this company has meters names no others.
+  const sole = kommuner.find((x) => x.companies.length === 1);
+  if (sole) {
+    const only = companies.find((c) => c.number === sole.companies[0].number)!;
+    await page.goto(`/netselskab/${only.slug}`);
+    await page.getByTestId("company-kommuner").locator("summary").click();
+    await expect(page.locator(`[data-kommune="${sole.code}"]`)).toBeVisible();
+    await expect(page.locator(`[data-kommune="${sole.code}"]`).getByTestId("kommune-others")).toHaveCount(0);
+    await page.goto(`/netselskab/${me.slug}`);
+    await page.getByTestId("company-kommuner").locator("summary").click();
+  }
+
+  // The link goes to the other company's page, whose own list names this company back for the same kommune.
+  await links.first().click();
+  const firstCo = companies.find((c) => c.number === first.number)!;
+  await expect(page).toHaveURL(new RegExp(`/netselskab/${firstCo.slug}/?$`));
+  await page.getByTestId("company-kommuner").locator("summary").click();
+  await expect(page.locator(`[data-kommune="${k.code}"]`).getByTestId("kommune-others").getByRole("link", { name: me.name, exact: true })).toBeVisible();
+});
+
 // A visitor from a search lands on a company page; the calculator's only way in was the button after the chart, 2.3
 // screens down on a phone.
 test("a company page offers the saving calculator in its first screen, and the link opens it for that company", async ({ page }) => {
