@@ -77,7 +77,9 @@ Energi, Vores Elnet, Zeanet, FLOW, Forsyning, Hurup and Aal were read but not co
 - The kommune helper shows companies with meters in the kommune; it does not determine the user's company. The official
   address finder (elnet.dk) is linked, never called.
 - Aal's weekday/weekend slices: the explorer shows the slice valid on the visitor's date if it is in the snapshot; the
-  static company page and the leaderboard show the slice valid on asOf and say so once it has ended.
+  static company page and the leaderboard show the slice valid on asOf and say so once it has ended. The company page's
+  notice then names the slice in force on the visitor's date and links to it; its period labels say "Gælder nu" and
+  "Tidligere" on that date (the "Flere perioder" count stays the asOf one).
 - "Gælder nu" (review 20.11): the explorer picks the row in force on the visitor's Danish date (never before asOf), so a
   published 1 January row takes over on 1 January even before the refresh PR is merged. The static company page and
   the leaderboard say "pr. <asOf>" and show a notice once the row they present has ended. If no published row covers

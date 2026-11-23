@@ -42,7 +42,46 @@ test("company page (static): once the row it presents has ended, it says so", as
   const notice = page.getByTestId("row-ended");
   await expect(notice).toContainText(`gjaldt til og med ${lastDayDa(cur.validTo)}`);
   await expect(notice).toContainText(`Fra ${dateDa(cur.validTo)} gælder en ny tarif`);
-  await expect(notice).toContainText("«Kommende»");
+  // The row now in force is called so in the published list, and the one in the chart has become "Tidligere".
+  await expect(notice.getByRole("link", { name: "se den under «Gælder nu» nedenfor" })).toBeVisible();
+  await expect(period(page, cur).getByTestId("period-label")).toHaveText("Tidligere");
+  await expect(page.locator('[data-testid="period-label"][data-status="now"]')).toHaveCount(1);
+});
+
+// The company page lists the rows after the one in its chart under "Kommende", decided on asOf. Pick a day on which the
+// first of them has ended too and a later one is in force (Aal's few-day slices), preferring one that sits inside the
+// closed "Flere perioder" (fourth or later). Picked by condition, so a refresh changes the example, not the outcome.
+const period = (page: import("./fixtures").Page, r: { validFrom: string; code: string }) =>
+  page.locator(`[data-period="${r.validFrom}"][data-code="${r.code}"]`);
+const deeper = companies
+  .flatMap((c) => {
+    const cur = current(c.number);
+    if (!cur?.validTo) return [];
+    const later = clientRows(c.number).filter((r) => r.validFrom > asOf);
+    return later.flatMap((row, k) => (k >= 1 && cur.validTo! <= row.validFrom && later[0].validTo !== null && later[0].validTo <= row.validFrom ? [{ c, later, row, k }] : []));
+  })
+  .sort((a, b) => Number(b.k >= 3) - Number(a.k >= 3) || a.k - b.k)[0];
+
+test("company page (static): the notice and the period labels follow the visitor's date, not the first row after asOf", async ({ page }) => {
+  test.skip(!deeper, "no company has a second row after asOf that starts once the first has ended");
+  const { c, later, row } = deeper!;
+  await page.clock.setFixedTime(danishNoon(row.validFrom));
+  await page.goto(`/netselskab/${c.slug}`);
+  const notice = page.getByTestId("row-ended");
+  await expect(notice).toContainText(`Fra ${dateDa(row.validFrom)} gælder en ny tarif`);
+  await expect(notice).not.toContainText(`Fra ${dateDa(later[0].validFrom)} gælder`);
+  await expect(period(page, later[0]).getByTestId("period-label")).toHaveText("Tidligere");
+  // The link lands on the row in force, opening "Flere perioder" when it sits inside it.
+  await notice.getByRole("link", { name: "se den under «Gælder nu» nedenfor" }).click();
+  await expect(period(page, row)).toBeInViewport();
+  await expect(period(page, row).getByTestId("period-label")).toHaveText("Gælder nu");
+  await expect(page.locator('[data-testid="period-label"][data-status="now"]')).toHaveCount(1);
+});
+
+test("company page: on the snapshot date the period labels are the static ones", async ({ page }) => {
+  await page.goto(`/netselskab/${(rollover ?? { c: defaultCompany }).c.slug}`);
+  await expect(page.getByTestId("period-label").first()).toHaveText(`Gælder pr. ${dateDa(asOf)}`);
+  await expect(page.locator('[data-testid="period-label"][data-status]')).toHaveCount(0);
 });
 
 // The leaderboard's rows (the row in force on asOf, per company) that end first, and every row ended by that day.
