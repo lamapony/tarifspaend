@@ -773,3 +773,41 @@ test("a flat tariff with one saving all period has no per-tariff list", async ({
   await expect(page.getByTestId("year")).toBeVisible();
   await expect(page.getByTestId("year-parts")).toHaveCount(0);
 });
+
+// T2 ("is night charging worth it, how much per charge?") was answered 2.25 viewports down on a 360 × 740 phone, past
+// the readout. A line under the answer states the calculator's opening figure (Elbil, 18 kWh, from kl. 18).
+test("the per-run saving sits under the answer within one scroll, equals the calculator's opening figure, and typing never moves it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const other = companies.find((c) => c.number !== defaultCompany.number && current(c.number))!;
+  await page.goto(`/#selskab=${other.slug}`);
+  const line = page.getByTestId("answer-saving");
+  const big = page.getByTestId("move-saving");
+  const kwh = page.getByLabel("kWh pr. gang");
+  const amountOf = (t: string) => t.match(/(\d[\d.]*,\d\d)\skr\./)![1];
+  await expect(line).toBeVisible();
+  // Within one scroll on the primary phone, and above the calculator.
+  expect(await line.evaluate((e) => (e.getBoundingClientRect().bottom + scrollY) / innerHeight)).toBeLessThanOrEqual(2);
+  expect(await line.evaluate((e) => e.getBoundingClientRect().bottom + scrollY)).toBeLessThan(await big.evaluate((e) => e.getBoundingClientRect().top + scrollY));
+  // The same figure, start and cheapest hour as the calculator opens with.
+  const cheapest = (await page.getByTestId("move-costs").innerText()).match(/Billigste start, kl\. (\d\d)–/)![1];
+  await expect(line).toContainText(`Elbil (18 kWh) startet kl. ${cheapest} i stedet for kl. 18: du sparer`);
+  const opening = await line.innerText();
+  expect(amountOf(opening)).toBe(amountOf(await big.innerText()));
+  // Typing below (another charge, a rejected number, another hour or preset) leaves the line and the box where they are.
+  const top = () => kwh.evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  const at = await top();
+  for (const v of ["40", "0", "1000", "18"]) {
+    await kwh.fill(v);
+    expect(await top()).toBe(at);
+    await expect(line).toHaveText(opening);
+  }
+  await page.getByLabel("Du starter normalt").selectOption("21");
+  await page.getByText("Opvask", { exact: true }).click();
+  await expect(line).toHaveText(opening);
+  // "Regn med dine egne tal" brings the calculator into view with focus on its heading, and leaves the address alone.
+  const before = page.url();
+  await line.getByRole("link", { name: "Regn med dine egne tal" }).click();
+  await expect(page.locator("#flyt")).toBeFocused();
+  await expect(page.locator("#flyt")).toBeInViewport();
+  expect(page.url()).toBe(before);
+});

@@ -13,10 +13,10 @@ import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { shareDa } from "@/lib/meters";
-import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
+import { DEFAULT_MOVE, moveWhat, readMoveParams, runMove, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
-import { dateDa, periodDa } from "@/lib/format";
+import { dateDa, hh, kr, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
@@ -466,6 +466,35 @@ export function Explorer() {
           />
         );
 
+        // T2 in the first screens: the per-run saving "Flyt forbruget" shows big sat 2.25 viewports down on a 360 × 740
+        // phone (2.02 at 375 × 812, 1.13 at 1440), past the readout. One line under the answer states it for the first
+        // preset as the calculator opens (Elbil, 18 kWh, from kl. 18), with the same helper, and names those inputs. It
+        // does not follow what the visitor types below: a line above the inputs that changed height would move the box
+        // under the finger. Not shown when kl. 18 is already the cheapest start (nothing to save).
+        const run = runMove(profile.map((p) => p.total), DEFAULT_MOVE);
+        const savingLine =
+          run && run.move.saving >= 0.005 ? (
+            <p className="mt-3 text-[1rem]" data-testid="answer-saving">
+              {run.preset.label} ({String(run.kwh).replace(".", ",")}&nbsp;kWh) startet kl.&nbsp;{hh(run.move.to)} i stedet for kl.&nbsp;{hh(run.from)}: du
+              sparer <span className="whitespace-nowrap font-semibold">{kr(run.move.saving)}</span> pr. gang.{" "}
+              {/* A plain anchor without JavaScript; with it, no hash is written (the hash is the page's state link). */}
+              <a
+                href="#flyt"
+                className="inline-flex min-h-11 items-center"
+                onClick={(e) => {
+                  const t = document.getElementById("flyt");
+                  if (!t) return;
+                  e.preventDefault();
+                  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                  t.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+                  t.focus({ preventScroll: true });
+                }}
+              >
+                Regn med dine egne tal
+              </a>
+            </p>
+          ) : null;
+
         // The share row hands over the company the visitor or their link named (never the preset, as for the site's own
         // links), a chosen season, and the calculator inputs once they are not the preset's.
         const named = picked && !badSlug;
@@ -489,6 +518,7 @@ export function Explorer() {
               {headEl}
               <div className="mt-5">
                 <AnswerFigures profile={profile} finding />
+                {savingLine}
               </div>
             </div>
             {chart(true, true, {

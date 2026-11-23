@@ -1,5 +1,5 @@
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
-import { MAX_MOVE_HOURS, MAX_PER_WEEK } from "@/lib/cost";
+import { MAX_MOVE_HOURS, MAX_PER_WEEK, moveSaving, type Move } from "@/lib/cost";
 import { fixed, hh, parseNum } from "@/lib/format";
 
 /**
@@ -41,6 +41,25 @@ export function moveValues(m: MoveInputs): { preset: (typeof PRESETS)[number]; k
   const k = preset.editableKwh ? parseNum(m.kwh) : preset.kwh;
   const w = parseNum(m.perWeek);
   return { preset, kwh: k !== null && k <= MAX_KWH ? k : null, perWeek: w !== null && w <= MAX_PER_WEEK ? w : null };
+}
+
+/** The hours a load takes: the preset's own, or more when a bigger charge needs them on the same charger. */
+export function runHours(preset: (typeof PRESETS)[number], kwh: number | null): number {
+  return preset.editableKwh && kwh !== null ? Math.max(preset.hours, Math.ceil(kwh / CHARGER_KW)) : preset.hours;
+}
+
+/**
+ * The per-run saving for the given inputs on one day's hourly totals: the big figure in "Flyt forbruget" (the typed
+ * inputs) and the saving line under the answer (the opening inputs) are both read from here, so on the same inputs they
+ * are the same figure. Null while a field is rejected.
+ */
+export function runMove(totals: (number | null)[], m: MoveInputs): { preset: (typeof PRESETS)[number]; kwh: number; hours: number; from: number; move: Move } | null {
+  const { preset, kwh } = moveValues(m);
+  if (kwh === null) return null;
+  const hours = runHours(preset, kwh);
+  const from = startHour(m);
+  const move = moveSaving(totals, kwh, hours, from);
+  return move ? { preset, kwh, hours, from, move } : null;
 }
 
 /**

@@ -7,7 +7,7 @@ import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, rangeDa, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { Company, PriceRow } from "@/lib/types";
-import { DEFAULT_FROM, MAX_KWH, presetInputs, startHour, type MoveInputs } from "@/lib/moveLink";
+import { DEFAULT_FROM, MAX_KWH, presetInputs, runHours, runMove, startHour, type MoveInputs } from "@/lib/moveLink";
 import { NOTICE } from "@/lib/ui";
 
 /** The calculator's caveats; in the embedded form the result panel's Kilde line carries them. */
@@ -71,11 +71,12 @@ export function MoveBlock({
   const tooOften = typedWeek !== null && typedWeek > MAX_PER_WEEK;
   const perWeek = tooOften ? null : typedWeek;
   // A bigger charge takes longer on the same charger: the load is spread over the hours it really needs.
-  const hours = preset.editableKwh && kwh !== null ? Math.max(preset.hours, Math.ceil(kwh / CHARGER_KW)) : preset.hours;
+  const hours = runHours(preset, kwh);
   const edited = (preset.editableKwh && kwh !== preset.kwh) || perWeek !== preset.perWeek || from !== DEFAULT_FROM;
   // A non-current row (the other season) earns only on its own days, so per run and period come from the same tariff.
   const only = status === "current" ? null : row;
-  const move = kwh !== null ? moveSaving(profile.map((p) => p.total), kwh, hours, from) : null;
+  // The same helper as the saving line under the answer (Explorer), so the two figures are one computation.
+  const move = runMove(profile.map((p) => p.total), inputs)?.move ?? null;
   // Already the cheapest start (or tied with it): there is nothing to move, and the cost line says so instead of
   // naming a "billigste start" at another hour that costs the same.
   const already = move !== null && move.saving < 0.005;

@@ -181,3 +181,8 @@ No third-party requests, no cookies, no analytics.
   per-run saving: its days (one or two date ranges, else "N dage mellem … og …" for Aal's alternating slices), the kr. per
   run and whole kroner that add up to the figure (largest remainder, `wholeParts`). Only when there is more than one
   per-run saving, never for the other season's days (`only`). Below the period figure, so nothing above it moves.
+- Funnel 2026-11-24: T2 ("how much per charge?") was answered only in "Flyt forbruget", past the readout: 2.25 viewports
+  down on the primary 360 × 740 phone, 2.02 at 375 × 812 (one scroll is 2.0); the line ends at 1.14 and 1.01. A line under the answer's gap caption now
+  states the calculator's opening figure with its inputs named ("Elbil (18 kWh) startet kl. 03 i stedet for kl. 18: du
+  sparer 37,16 kr. pr. gang. Regn med dine egne tal"), from the same `runMove` as the big figure. It is a fixed scenario,
+  not a mirror of the inputs: a line above the inputs that changes height on typing would move the box under the finger.

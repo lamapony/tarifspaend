@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FROM, DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams, shareHash, startHour } from "@/lib/moveLink";
+import { DEFAULT_FROM, DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams, runHours, runMove, shareHash, startHour } from "@/lib/moveLink";
+import { PRESETS } from "@/lib/constants";
+import { moveSaving } from "@/lib/cost";
 
 const read = (s: string) => readMoveParams(new URLSearchParams(s));
 
@@ -118,5 +120,42 @@ describe("shareHash (the link Del linket hands over)", () => {
 
   it("never hands over an invalid field", () => {
     expect(shareHash(null, null, { ...calc, perWeek: "8" })).toBe("");
+  });
+});
+
+describe("runMove (the per-run saving the calculator and the answer's line share)", () => {
+  // Cheap 00–06, dear 17–21, middling otherwise.
+  const totals = Array.from({ length: 24 }, (_, h) => (h < 6 ? 1 : h >= 17 && h < 21 ? 4 : 2));
+  const elbil = PRESETS.find((p) => p.id === "elbil")!;
+
+  it("is the preset's charge moved from kl. 18 to the cheapest start, as moveSaving computes it", () => {
+    const r = runMove(totals, DEFAULT_MOVE)!;
+    expect(r.preset.id).toBe("elbil");
+    expect(r.kwh).toBe(18);
+    expect(r.from).toBe(DEFAULT_FROM);
+    expect(r.hours).toBe(elbil.hours);
+    expect(r.move).toEqual(moveSaving(totals, 18, elbil.hours, DEFAULT_FROM));
+    expect(r.move.to).toBe(0);
+    expect(r.move.saving).toBeCloseTo(18 * 4 - 18 * 1);
+  });
+
+  it("follows a typed charge (more hours on the same charger) and a typed start hour", () => {
+    const r = runMove(totals, { preset: "elbil", kwh: "40", perWeek: "3", from: 21 })!;
+    expect(r.hours).toBe(runHours(elbil, 40));
+    expect(r.hours).toBeGreaterThan(elbil.hours);
+    expect(r.from).toBe(21);
+    expect(r.move).toEqual(moveSaving(totals, 40, r.hours, 21));
+  });
+
+  it("is null for a rejected field, so no figure is shown that the calculator does not show", () => {
+    expect(runMove(totals, { preset: "elbil", kwh: "0", perWeek: "3" })).toBeNull();
+    expect(runMove(totals, { preset: "elbil", kwh: String(MAX_KWH + 1), perWeek: "3" })).toBeNull();
+  });
+
+  it("keeps a fixed preset's own kWh and hours whatever the box held", () => {
+    const dish = PRESETS.find((p) => p.id === "opvask")!;
+    const r = runMove(totals, { preset: "opvask", kwh: "99", perWeek: "5" })!;
+    expect(r.kwh).toBe(dish.kwh);
+    expect(r.hours).toBe(dish.hours);
   });
 });
