@@ -1,20 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { matchesCompany, norm } from "@/lib/search";
 import type { Company } from "@/lib/types";
-
-// One spelling for both sides of the match: "Øst", "oest" and "ost" meet, as do "Læsø" and "laeso", "Å" and "aa".
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/æ/g, "ae")
-    .replace(/ø/g, "o")
-    .replace(/å/g, "a")
-    .replace(/oe/g, "o")
-    .replace(/aa/g, "a")
-    .replace(/\s+/g, " ");
 
 /** A kommune the box can hand over to the kommune helper ("Aarhus" names no company, but people type their town). */
 export type Place = { code: string; name: string };
@@ -60,12 +48,9 @@ export function CompanyPicker({
   const matches = useMemo(() => {
     const q = norm((query ?? "").trim());
     if (!q || query === value.name) return sorted;
-    // Every word must match somewhere in the name, the URL name or the number ("trefor øst", "radius 791").
-    const words = q.split(" ");
-    return sorted.filter((c) => {
-      const hay = `${norm(c.name)} ${c.slug.replace(/-/g, " ")} ${c.number}`;
-      return words.every((w) => hay.includes(w));
-    });
+    // Every word must match somewhere in the name, the URL name or the number ("trefor øst", "radius 791"), with
+    // "El-net", "Elnet" and "El Net" as one spelling.
+    return sorted.filter((c) => matchesCompany(query ?? "", c));
   }, [query, sorted, value.name]);
   // A visitor who does not know the company types the town (in the November 2026 data, 97 of 98 kommune names match no
   // company name). From three letters, kommuner whose name words start with every typed word follow the companies, as a

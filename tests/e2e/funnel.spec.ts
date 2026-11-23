@@ -321,3 +321,20 @@ test("a company page landed on from a search says where the company has meters, 
   await page.goto(`/netselskab/${one.c.slug}`);
   await expect(page.getByTestId("company-kommuner").locator("summary")).toHaveText(new RegExp(`Har målere i ${one.names[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
 });
+
+// A company typed the way people write it: "Elnet" for "El-net" found nothing and was told it was the supplier.
+test('"trefor elnet" finds both TREFOR companies instead of the no-match helper', async ({ page }) => {
+  const trefor = companies.filter((c) => c.name.startsWith("TREFOR El-net"));
+  test.skip(trefor.length === 0, "no TREFOR El-net company in this snapshot");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("trefor elnet");
+  const list = page.getByRole("listbox");
+  for (const c of trefor) await expect(list.getByRole("option", { name: c.name })).toBeVisible();
+  await expect(page.getByTestId("no-match")).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: "Intet netselskab" })).toHaveCount(0);
+  await list.getByRole("option", { name: trefor[0].name }).click();
+  await expect(box).toHaveValue(trefor[0].name);
+  expect(page.url()).toContain(`#selskab=${trefor[0].slug}`);
+});

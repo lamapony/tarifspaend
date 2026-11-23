@@ -135,3 +135,8 @@ No third-party requests, no cookies, no analytics.
   and TREFOR El-net Øst end 30 November). A visitor from a search could not tell whether the rank they read was still true.
   The notice now names the ended companies with a link to their page, and each ended row says "Gjaldt til og med …",
   decided on the visitor's date. Ranks stay the snapshot's (the page says "pr. <asOf>").
+- Funnel 2026-11-23 (4): the company box matched each typed word as written, so the usual spellings "Trefor Elnet",
+  "Ikast Elnet", "Radius El-net" or "Nordenergi" found nothing and were told "Netselskabet er ikke det selskab, du køber strøm
+  af", which is false for a grid company. A typed word now also matches the name with spaces, hyphens and dots ignored
+  (`matchesCompany` in `src/lib/search.ts`); a supplier name ("Norlys") or a postcode still finds nothing, and no kommune name
+  gains a company match.
