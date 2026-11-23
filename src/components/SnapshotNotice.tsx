@@ -11,26 +11,58 @@ import { useToday } from "@/lib/useToday";
 /**
  * For static pages that are built on the snapshot date (asOf): says so once the visitor's own date has moved on.
  * - `validTo`: end (exclusive) of the row the page presents as in force. Once today reaches it, the page says the row
- *   has ended and whether a newer published row is further down (`nextFrom`, its start).
+ *   has ended and points at the published row further down that is in force on the visitor's date (`later`, the rows
+ *   after it), or else at the next one to start. The link opens "Flere perioder" when the row sits inside it.
  * - `ended`: the rows a list presents (leaderboard), one per company. Once some have ended, the notice names those
  *   companies with a link to their page, so a visitor can tell whether their own row is one of them.
  * Otherwise, when the snapshot is older than STALE_AFTER_DAYS, a plain "fetched N days ago" line. Nothing before mount.
  */
 export type ListedRow = { name: string; slug: string; validTo: string | null; nextFrom: string | null };
+/** A published row listed further down the company page, with the id of its block (periodId). */
+export type LaterRow = { validFrom: string; validTo: string | null; id: string };
+
+/** An in-page link to a period block; opens the closed "Flere perioder" around it first, so the jump lands on it. */
+function PeriodLink({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={`#${id}`}
+      onClick={() => {
+        const details = document.getElementById(id)?.closest("details");
+        if (details && !details.open) details.open = true;
+      }}
+    >
+      {children}
+    </a>
+  );
+}
 
 const endedOn = (rows: ListedRow[] | undefined, today: string) => (rows ?? []).filter((r) => r.validTo !== null && r.validTo <= today);
 
-export function SnapshotNotice({ validTo, nextFrom, ended: listed }: { validTo?: string | null; nextFrom?: string | null; ended?: ListedRow[] }) {
+export function SnapshotNotice({ validTo, later, ended: listed }: { validTo?: string | null; later?: LaterRow[]; ended?: ListedRow[] }) {
   const { today } = useToday(data.asOf);
   if (today === null || today <= data.asOf) return null;
   const cls = `mt-3 ${NOTICE}`;
   if (validTo && today >= validTo) {
+    // Decided on the visitor's date, not on the first row after the one shown: with Aal's few-day slices that row may
+    // have ended as well, and the row in force may be the fourth one down.
+    const now = later?.find((r) => r.validFrom <= today && (r.validTo === null || today < r.validTo));
+    const next = later?.find((r) => r.validFrom > today);
     return (
       <p className={cls} data-testid="row-ended" role="status">
         Tariffen i grafen gjaldt til og med {lastDayDa(validTo)}.{" "}
-        {nextFrom && nextFrom <= today
-          ? `Fra ${dateDa(nextFrom)} gælder en ny tarif; den står under «Kommende» nedenfor.`
-          : `Prislisten hentet ${dateDa(data.asOf)} har ingen nyere tarif for selskabet. Tjek selskabets eget prisblad.`}
+        {now ? (
+          <>
+            Fra {dateDa(now.validFrom)} gælder en ny tarif: <PeriodLink id={now.id}>se den under «Gælder nu» nedenfor</PeriodLink>.
+          </>
+        ) : next ? (
+          <>
+            Den næste offentliggjorte tarif gælder fra {dateDa(next.validFrom)}: <PeriodLink id={next.id}>se den under «Kommende» nedenfor</PeriodLink>.
+          </>
+        ) : later && later.length > 0 ? (
+          `Prislisten hentet ${dateDa(data.asOf)} har ingen tarif, der gælder i dag. Tjek selskabets eget prisblad.`
+        ) : (
+          `Prislisten hentet ${dateDa(data.asOf)} har ingen nyere tarif for selskabet. Tjek selskabets eget prisblad.`
+        )}
       </p>
     );
   }

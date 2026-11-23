@@ -169,3 +169,9 @@ No third-party requests, no cookies, no analytics.
   friend's page then read the preset as the visitor's own (the 2026-11-21 fault, reached by a season tap). On the preset the
   toggle now sets the season only (`#saeson=…`); the note, or the unknown-link notice, stays. An own hash without `selskab`
   shows the preset, called a preset (Back from a choice included). On a chosen company the toggle is unchanged. Nothing stored.
+- Funnel 2026-11-23 (11): the company page is built on asOf, so once the row in its chart ended, the notice named the first
+  row after it ("Fra 21. november gælder en ny tarif; den står under «Kommende»") even when that row had ended too, and the
+  row in force was still labelled "Kommende" (Aal on 23 November: the third of four, from 30 November inside the closed
+  "Flere perioder"; every company on 1 January until the refresh is merged). The notice now names the row in force on the
+  visitor's date with a link that lands on it (opening "Flere perioder" when needed), and the period labels say "Gælder nu"
+  and "Tidligere" on that date (`PeriodLabel`); static HTML and the snapshot date keep "Gælder pr. <asOf>" and "Kommende".

@@ -77,3 +77,6 @@ export function parseNum(s: string): number | null {
   const v = /^\d{1,3}\.\d{3}$/.test(t) ? Number(t.replace(".", "")) : Number(t.replace(",", "."));
   return Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
 }
+
+/** The id of a published period's block on the company page, so the notice above the chart can point at the row in force. */
+export const periodId = (row: { validFrom: string; code: string }) => `periode-${row.validFrom}-${row.code}`.replace(/[^A-Za-z0-9_-]/g, "-");

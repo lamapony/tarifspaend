@@ -11,7 +11,7 @@ import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
 import { chargeDate, dayProfile, isChecked, leaderboard } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
-import { dateDa, periodDa, published } from "@/lib/format";
+import { dateDa, periodDa, periodId, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 import { pageMeta } from "@/lib/seo";
 import { OUTLINE_BUTTON, PANEL } from "@/lib/ui";
@@ -150,7 +150,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       {cur && profile ? (
         <section aria-labelledby="nu" className={`mt-6 ${PANEL}`}>
           {/* The block is headed by the finding (the evening–night gap), with the nettarif share as its caption. */}
-          <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
+          <SnapshotNotice validTo={cur.validTo} later={upcoming.map((r) => ({ validFrom: r.validFrom, validTo: r.validTo, id: periodId(r) }))} />
           <AnswerFigures profile={profile} finding as="h2" id="nu" />
           <TariffChart
             profile={profile}
