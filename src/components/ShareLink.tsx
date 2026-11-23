@@ -1,16 +1,20 @@
 "use client";
 
 import { useState } from "react";
+import { andList } from "@/lib/meters";
 import { OUTLINE_BUTTON } from "@/lib/ui";
 
 /**
- * "Del linket": hands over the link that opens the home page on this company (and season, when one was chosen).
+ * "Del linket": hands over the link that opens the home page on this company (and season, when one was chosen, and the
+ * "Flyt forbruget" inputs once they are not the preset's, so the friend sees the saving the sender saw).
  *
  * The browser's own share button is not enough: the home page's canonical URL has no hash, and Safari on iPhone shares
  * the canonical URL without the fragment (WebKit bug 250317, open), so a friend got the preset company instead. The Web
  * Share API and the clipboard take the URL we give them, hash included. No third party, nothing stored.
+ *
+ * `what`: what else the link opens besides the company, named in the caption ("vintertariffen", "din beregning (…)").
  */
-export function ShareLink({ hash, company, what }: { hash: string; company: string; what?: string }) {
+export function ShareLink({ hash, company, what = [] }: { hash: string; company: string; what?: string[] }) {
   // Keyed on the hash by the caller, so "kopieret" never outlives the link it was said about.
   const [copied, setCopied] = useState(false);
   const share = async () => {
@@ -37,8 +41,7 @@ export function ShareLink({ hash, company, what }: { hash: string; company: stri
       <div className="min-w-0 max-w-[40rem]">
         <p className="text-[1rem]">Send prisen for {company} til en anden.</p>
         <p className="text-[0.875rem] text-muted">
-          Linket åbner siden med {company}
-          {what ? ` og ${what}` : ""}. Browserens egen del-knap sender i nogle browsere kun forsiden.
+          Linket åbner siden med {andList([company, ...what])}. Browserens egen del-knap sender i nogle browsere kun forsiden.
         </p>
       </div>
       {/* Fixed width, so the label change never moves the row. */}
