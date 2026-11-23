@@ -105,7 +105,7 @@ export function MoveBlock({
     <>
       <H id="flyt" tabIndex={-1} className="scroll-mt-4 text-[1.25rem] font-semibold leading-snug">Flyt forbruget væk fra kl. {hh(from)}</H>
       <p className="mt-1 text-[0.875rem] text-muted">
-        Hvad koster samme forbrug kl. {hh(from)} og på døgnets billigste starttid? Regnet med {tariffName} ovenfor.
+        Hvad koster samme forbrug kl. {hh(from)} og på døgnets billigste starttid? Regnet med {tariffName} hos {company.name} ovenfor.
       </p>
       <fieldset className="mt-3">
         {/* The heading and its question already say what the chips are for; the legend names the group for screen readers. */}

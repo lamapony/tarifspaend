@@ -203,6 +203,38 @@ test("a shared calculation with a number the calculator rejects shows the preset
   await expect(page.locator("#perweek")).toHaveValue("4");
 });
 
+// A shared calculation was sent for its saving, but the friend landed at the top: on a phone the saving ended 1.94
+// screens down (1.42 at 768, 1.05 at 1440). The link now opens on the calculator, which names the company.
+test("a shared calculation opens on its saving, and a plain link still opens at the top", async ({ page, context }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}&flyt=elbil&kwh=40&gange=5`);
+  await expect(page.locator("#kwh")).toHaveValue("40");
+  await expect(page.getByTestId("move-saving")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#flyt")).toBeFocused();
+  await expect(page.getByTestId("move")).toContainText(`hos ${other.name} ovenfor`);
+  // Back to that entry after another choice does not jump: the reveal is for the opened link only.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.goto(`/#selskab=${defaultCompany.slug}`);
+  await page.goBack();
+  await expect(page.locator("#kwh")).toHaveValue("40");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // A plain company link opens at the top, on the answer.
+  const plain = await context.newPage();
+  await plain.goto(`/#selskab=${other.slug}`);
+  await expect(plain.locator("#result")).toHaveText(other.name);
+  await expect(plain.getByRole("combobox", { name: "Dit netselskab" })).toBeInViewport();
+  expect(await plain.evaluate(() => window.scrollY)).toBe(0);
+  await plain.close();
+
+  // A calculation under an unknown company name stays at the top, where the "Mente du" notice is.
+  const bad = await context.newPage();
+  await bad.goto(`/#selskab=${other.slug}x&flyt=elbil&kwh=40`);
+  await expect(bad.getByTestId("move-saving")).not.toBeInViewport();
+  expect(await bad.evaluate(() => window.scrollY)).toBe(0);
+  await bad.close();
+});
+
 test("the ranking opened on a company's row leads back to that company's whole price", async ({ page }) => {
   const other = companies.find((c) => c.number !== defaultCompany.number)!;
   await page.goto(`/#selskab=${other.slug}`);

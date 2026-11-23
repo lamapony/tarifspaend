@@ -153,3 +153,9 @@ No third-party requests, no cookies, no analytics.
   saving (Elbil preset, median over the companies 28,40 kr.) instead of theirs (9,31 kr.). A native select "Du starter normalt"
   (kl. 00–23, default 18) under the inputs sets the heading, the cost line and both savings, survives a preset change, and
   goes in "Del linket" as `&fra=` when it is not 18. A start that is already the cheapest says so and saves 0,00 kr. Nothing stored.
+- Funnel 2026-11-23 (8): a "Del linket" link with a calculation (`&flyt=…`) was sent for its saving, but the friend landed at
+  the top and the saving ended 1.94 screens down on a phone (1.42 at 768, 1.05 at 1440). Opened from the address bar, such a
+  link now scrolls to "Flyt forbruget" and focuses its heading when the saving is below the first screen (the same reveal as
+  `vis=flyt`, run after the render); never on Back, never under the unknown-link notice; a plain company link still opens on
+  the answer. The lead names the company again ("Regnet med vintertariffen hos <navn> ovenfor"): v2-r1 dropped it when the
+  calculator sat under the picker, but a link that opens on the calculator leaves the picker 1.6 screens up. Nothing stored.
