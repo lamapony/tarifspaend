@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams } from "@/lib/moveLink";
+
+const read = (s: string) => readMoveParams(new URLSearchParams(s));
+
+describe("moveParams (the calculator's part of the shared link)", () => {
+  it("is empty for the first preset's own numbers, so an ordinary link stays #selskab=…", () => {
+    expect(DEFAULT_MOVE).toEqual({ preset: "elbil", kwh: "18", perWeek: "3" });
+    expect(moveParams(DEFAULT_MOVE)).toBe("");
+    expect(moveWhat(DEFAULT_MOVE)).toBeNull();
+  });
+
+  it("names the preset and only the numbers that differ from it", () => {
+    expect(moveParams({ preset: "elbil", kwh: "40", perWeek: "5" })).toBe("&flyt=elbil&kwh=40&gange=5");
+    expect(moveParams({ preset: "elbil", kwh: "40", perWeek: "3" })).toBe("&flyt=elbil&kwh=40");
+    expect(moveParams(presetInputs("varmepumpe"))).toBe("&flyt=varmepumpe");
+    expect(moveParams({ ...presetInputs("opvask"), perWeek: "7" })).toBe("&flyt=opvask&gange=7");
+  });
+
+  it("writes decimals with a full stop and accepts the typed comma", () => {
+    expect(moveParams({ preset: "elbil", kwh: "22,5", perWeek: "3,5" })).toBe("&flyt=elbil&kwh=22.5&gange=3.5");
+  });
+
+  it("hands over nothing while a field is invalid", () => {
+    expect(moveParams({ preset: "elbil", kwh: "", perWeek: "5" })).toBe("");
+    expect(moveParams({ preset: "elbil", kwh: String(MAX_KWH + 1), perWeek: "3" })).toBe("");
+    expect(moveParams({ preset: "elbil", kwh: "40", perWeek: "8" })).toBe("");
+  });
+
+  it("ignores the kWh box of a fixed preset", () => {
+    expect(moveParams({ preset: "opvask", kwh: "99", perWeek: "5" })).toBe("&flyt=opvask");
+  });
+});
+
+describe("readMoveParams (opening a shared link)", () => {
+  it("round-trips what moveParams wrote, in the input boxes' own format", () => {
+    for (const m of [
+      { preset: "elbil", kwh: "40", perWeek: "5" },
+      { preset: "elbil", kwh: "22,5", perWeek: "3,5" },
+      { preset: "vask-tor", kwh: "2,16", perWeek: "6" },
+      presetInputs("varmepumpe"),
+    ])
+      expect(read(moveParams(m).slice(1))).toEqual(m);
+  });
+
+  it("reads 1.125 in a link as 1,125 kWh, not as a thousands group", () => {
+    expect(read("flyt=elbil&kwh=1.125")?.kwh).toBe("1,125");
+  });
+
+  it("names no calculation without a known preset", () => {
+    expect(read("selskab=dinel")).toBeNull();
+    expect(read("flyt=sauna&kwh=40")).toBeNull();
+  });
+
+  it("puts the preset's own number in a field the calculator would reject", () => {
+    expect(read("flyt=elbil&kwh=9999&gange=14")).toEqual({ preset: "elbil", kwh: "18", perWeek: "3" });
+    expect(read("flyt=elbil&kwh=-4&gange=1e2")).toEqual({ preset: "elbil", kwh: "18", perWeek: "3" });
+    expect(read(`flyt=elbil&kwh=${MAX_KWH}`)?.kwh).toBe(String(MAX_KWH));
+    // A fixed preset's kWh cannot be typed, so a link cannot change it either.
+    expect(read("flyt=opvask&kwh=40&gange=7")).toEqual({ preset: "opvask", kwh: "0,9", perWeek: "7" });
+  });
+});
+
+describe("moveWhat (the share row's caption)", () => {
+  it("says what the friend will see", () => {
+    expect(moveWhat({ preset: "elbil", kwh: "40", perWeek: "5" })).toBe("din beregning (Elbil, 40 kWh, 5 gange om ugen)");
+    expect(moveWhat({ preset: "elbil", kwh: "22,5", perWeek: "1" })).toBe("din beregning (Elbil, 22,5 kWh, 1 gang om ugen)");
+    expect(moveWhat(presetInputs("varmepumpe"))).toBe("din beregning (Varmepumpe, 7 gange om ugen)");
+  });
+});

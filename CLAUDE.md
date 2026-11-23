@@ -140,3 +140,7 @@ No third-party requests, no cookies, no analytics.
   af", which is false for a grid company. A typed word now also matches the name with spaces, hyphens and dots ignored
   (`matchesCompany` in `src/lib/search.ts`); a supplier name ("Norlys") or a postcode still finds nothing, and no kommune name
   gains a company match.
+- Funnel 2026-11-23 (5): "Del linket" handed over the company and season only, so a visitor who typed their own car
+  (40 kWh, 5 times a week) sent a friend the preset's saving. The link now adds `&flyt=…[&kwh=…][&gange=…]` once the
+  inputs are not the first preset's, and the share line names "din beregning (…)". Never an invalid field; a rejected
+  number in a link falls back to the preset's own number, not an error. The address bar stays the company link.

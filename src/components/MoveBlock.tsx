@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
-import { dayProfile, MAX_MOVE_HOURS, MAX_PER_WEEK, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { dayProfile, MAX_PER_WEEK, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { Company, PriceRow } from "@/lib/types";
+import { MAX_KWH, presetInputs, type MoveInputs } from "@/lib/moveLink";
 import { NOTICE } from "@/lib/ui";
 
 const FROM = 18;
@@ -17,8 +17,6 @@ export const MOVE_SOURCE_NOTE =
   "Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er ikke med.";
 
 const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
-/** The biggest charge that still leaves an hour free on the stated charger (23 × 11 = 253 kWh). */
-const MAX_KWH = MAX_MOVE_HOURS * CHARGER_KW;
 const INPUT =
   "mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[1rem] text-foreground aria-[invalid=true]:border-2 aria-[invalid=true]:border-warn";
 
@@ -33,6 +31,8 @@ export function MoveBlock({
   status = "current",
   embedded = false,
   className = "",
+  inputs,
+  onInputs,
 }: {
   company: Company;
   profile: Components[];
@@ -44,11 +44,14 @@ export function MoveBlock({
   /** Inside the result panel: an h3, no panel of its own, and the panel's Kilde line carries MOVE_SOURCE_NOTE. */
   embedded?: boolean;
   className?: string;
+  /** The typed inputs, held by the page so that "Del linket" can hand them over (src/lib/moveLink.ts). */
+  inputs: MoveInputs;
+  onInputs: (m: MoveInputs) => void;
 }) {
-  const [presetId, setPresetId] = useState(PRESETS[0].id);
+  const { preset: presetId, kwh: kwhText, perWeek: weekText } = inputs;
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
-  const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
-  const [weekText, setWeekText] = useState(String(PRESETS[0].perWeek));
+  const setKwhText = (kwh: string) => onInputs({ ...inputs, kwh });
+  const setWeekText = (perWeek: string) => onInputs({ ...inputs, perWeek });
   const typedKwh = preset.editableKwh ? parseNum(kwhText) : preset.kwh;
   // A charge that needs every hour of the day (a month's kWh typed as one charge, say) has no cheaper start: it is an
   // input error, not a saving computed from hours counted twice.
@@ -114,11 +117,7 @@ export function MoveBlock({
                 name="preset"
                 value={p.id}
                 checked={p.id === presetId}
-                onChange={() => {
-                  setPresetId(p.id);
-                  setKwhText(String(p.kwh).replace(".", ","));
-                  setWeekText(String(p.perWeek));
-                }}
+                onChange={() => onInputs(presetInputs(p.id))}
                 className="sr-only"
               />
               {p.label}

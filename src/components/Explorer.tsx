@@ -13,6 +13,7 @@ import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { shareDa } from "@/lib/meters";
+import { DEFAULT_MOVE, moveParams, moveWhat, readMoveParams, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, periodDa } from "@/lib/format";
@@ -43,7 +44,7 @@ function defaultIsLargest(): boolean {
 /** The state link: the company, and the season only when the visitor chose one (else the row in force on opening). */
 const linkHash = (c: Company, s: Season | null) => `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`;
 
-function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string } {
+function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string; move?: MoveInputs | null } {
   if (typeof window === "undefined") return { ours: false };
   const p = new URLSearchParams(window.location.hash.slice(1));
   const season = p.get("saeson");
@@ -53,6 +54,8 @@ function readHash(): { ours: boolean; slug?: string; season?: Season; show?: str
     slug: p.get("selskab")?.toLowerCase() ?? undefined,
     season: season === "sommer" || season === "vinter" ? season : undefined,
     show: p.get("vis") ?? undefined,
+    // The calculator inputs a "Del linket" link carries (&flyt=elbil&kwh=40&gange=5), else null.
+    move: readMoveParams(p),
   };
 }
 
@@ -78,6 +81,8 @@ export function Explorer() {
   const kommuner = useMemo(() => [...data.kommuner.list].sort((a, b) => a.name.localeCompare(b.name, "da")), []);
   // The selected hour, shared by the chart's readout and the note list; back to 18 whenever the company or row changes.
   const [hourState, setHourState] = useState<{ key: string; hour: number }>({ key: "", hour: 18 });
+  // "Flyt forbruget" inputs live here, not in the calculator, so the share row can hand them over with the company.
+  const [move, setMove] = useState<MoveInputs>(DEFAULT_MOVE);
 
   // The visitor's Danish date (the snapshot date until mounted): "gælder nu" and "de næste N uger" are decided on it.
   const { date, today } = useToday(data.asOf);
@@ -102,6 +107,8 @@ export function Explorer() {
       if (h.slug && !c) history.replaceState(null, "", window.location.pathname + window.location.search);
       else ownHash.current = window.location.hash;
       setSeason(h.season ?? null);
+      // A link without calculator inputs (Back to an earlier company, an edited URL) keeps what the visitor typed.
+      if (h.move) setMove(h.move);
       // "Beregn besparelsen" on a company page links here with vis=flyt: bring the calculator into view.
       if (h.show === "flyt")
         requestAnimationFrame(() => {
@@ -423,6 +430,11 @@ export function Explorer() {
           />
         );
 
+        // The share row hands over the company, a chosen season, and the calculator inputs once they are not the preset's.
+        const shareHash = linkHash(company, season) + moveParams(move);
+        const shareWhat = [season ? tariffName : null, moveWhat(move)].filter((x): x is string => x !== null);
+        const shareEl = <ShareLink key={shareHash} hash={shareHash} company={company.name} what={shareWhat} />;
+
         // Reader order (redesign v2-r1, variant A): the finding and the two figures, the chart and its readout, the
         // calculator, then the notes and one Kilde. From 1024 px three columns (the two-column idea adopted from variant
         // B): row 1 holds the picker, the answer and the plot; row 2 the readout, the calculator and the notes side by
@@ -455,13 +467,15 @@ export function Explorer() {
               status={shown.status}
               embedded
               className="mt-8 border-t border-border pt-6 lg:col-start-2 lg:row-start-2 lg:pt-4"
+              inputs={move}
+              onInputs={setMove}
             />
             <div className="mt-8 border-t border-border pt-6 lg:col-start-3 lg:row-start-2 lg:pt-4">
               <h3 className="text-[1.25rem] font-semibold leading-snug">Om tallene</h3>
               {notesEl("mt-2")}
             </div>
             <div className="lg:col-span-3 lg:row-start-3">
-              <ShareLink key={linkHash(company, season)} hash={linkHash(company, season)} company={company.name} what={season ? tariffName : undefined} />
+              {shareEl}
               {source}
             </div>
           </section>

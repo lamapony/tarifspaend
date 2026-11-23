@@ -147,6 +147,62 @@ test("Del linket hands over the link with the company", async ({ page, context }
   await expect(row).toContainText(`Send prisen for ${defaultCompany.name} til en anden.`);
 });
 
+// A visitor who typed their own car into "Flyt forbruget" and shared the link sent the preset's saving: the friend saw
+// 18 kWh 3 times a week, not the numbers the sender saw. The link now carries the inputs once they are not the preset's.
+test("Del linket hands over the calculation the visitor typed", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}`);
+  await page.evaluate(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+  });
+  const row = page.getByTestId("share");
+  await page.locator("#kwh").fill("40");
+  await page.locator("#perweek").fill("5");
+  await expect(row).toContainText(`Linket åbner siden med ${other.name} og din beregning (Elbil, 40 kWh, 5 gange om ugen).`);
+  const saving = await page.getByTestId("move-saving").innerText();
+  const year = await page.getByTestId("year").innerText();
+  await row.getByRole("button", { name: "Del linket" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toBe(new URL(`/#selskab=${other.slug}&flyt=elbil&kwh=40&gange=5`, page.url()).href);
+
+  // The friend sees the same calculation, figures included.
+  const friend = await context.newPage();
+  await friend.goto(link);
+  await expect(friend.locator("#kwh")).toHaveValue("40");
+  await expect(friend.locator("#perweek")).toHaveValue("5");
+  await expect(friend.getByTestId("move-saving")).toHaveText(saving);
+  await expect(friend.getByTestId("year")).toHaveText(year);
+  await expect(friend.getByRole("radio", { name: "Elbil" })).toBeChecked();
+  await friend.close();
+
+  // A field the calculator rejects is never handed over: the link is the plain company link.
+  await page.locator("#perweek").fill("8");
+  await expect(row).toContainText(`Linket åbner siden med ${other.name}. `);
+  await row.getByRole("button", { name: "Del linket" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/#selskab=${other.slug}`, page.url()).href);
+
+  // Another preset with its own numbers: only the preset goes in the link.
+  await page.getByText("Varmepumpe", { exact: true }).click();
+  await expect(row).toContainText("og din beregning (Varmepumpe, 7 gange om ugen).");
+  await row.getByRole("button", { name: "Del linket" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/#selskab=${other.slug}&flyt=varmepumpe`, page.url()).href);
+});
+
+test("a shared calculation with a number the calculator rejects shows the preset's number, not an error", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}&flyt=elbil&kwh=9999&gange=14`);
+  await expect(page.locator("#result")).toHaveText(other.name);
+  await expect(page.locator("#kwh")).toHaveValue("18");
+  await expect(page.locator("#perweek")).toHaveValue("3");
+  await expect(page.locator("#kwh-error, #perweek-error")).toHaveCount(0);
+  // A link (or Back) without a known preset keeps what the visitor typed.
+  await page.locator("#perweek").fill("4");
+  await page.goto(`/#selskab=${defaultCompany.slug}&flyt=sauna&gange=2`);
+  await expect(page.locator("#result")).toHaveText(defaultCompany.name);
+  await expect(page.locator("#perweek")).toHaveValue("4");
+});
+
 test("the ranking opened on a company's row leads back to that company's whole price", async ({ page }) => {
   const other = companies.find((c) => c.number !== defaultCompany.number)!;
   await page.goto(`/#selskab=${other.slug}`);
