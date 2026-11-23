@@ -341,7 +341,8 @@ test("a charge that fills the whole day asks for one charge instead of showing a
   // 253 kWh is 23 hours on the 11 kW charger: one hour is left out, so a start can still be chosen.
   await kwh.fill("253");
   await expect(kwh).toHaveAttribute("aria-invalid", "false");
-  await expect(page.getByTestId("move-costs")).toContainText("Billigste start");
+  // (Skipping kl. 17 makes the kl. 18 start itself the cheapest one; the cost line then says so.)
+  await expect(page.getByTestId("move-costs")).toContainText(/Billigste start|er allerede døgnets billigste start/);
   // A month's charging typed as one charge needs 28 hours: no start is cheaper, so no per-run or period figure.
   await kwh.fill("300");
   await expect(kwh).toHaveAttribute("aria-invalid", "true");
@@ -532,6 +533,6 @@ test("Flyt forbruget starts from the hour the visitor names, and Del linket hand
   const cheapest = (await page.getByTestId("move-costs").innerText()).match(/Billigste start, kl\. (\d\d)–/)![1];
   await start.selectOption(String(Number(cheapest)));
   await expect(page.getByTestId("move-already")).toContainText(`Kl. ${cheapest}–`);
-  await expect(page.getByTestId("move-already")).toContainText("er allerede døgnets billigste start");
+  await expect(page.getByTestId("move-already")).toHaveText(/^Kl\. \d\d–\d\d er allerede døgnets billigste start:\s\d+,\d\d\skr\.$/);
   await expect(saving).toHaveText("Du sparer 0,00 kr. pr. gang");
 });

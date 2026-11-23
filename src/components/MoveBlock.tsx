@@ -142,7 +142,7 @@ export function MoveBlock({
         <p className="mt-2 min-h-12 text-[1rem] @lg:min-h-6" data-testid="move-costs">
           {move && already ? (
             <span data-testid="move-already">
-              Kl. {hh(from)}–{end(from)} er allerede døgnets billigste start: <span className="whitespace-nowrap">{kr(move.fromCost)}</span>.
+              Kl. {hh(from)}–{end(from)} er allerede døgnets billigste start: <span className="whitespace-nowrap">{kr(move.fromCost)}</span>
             </span>
           ) : move ? (
             <>

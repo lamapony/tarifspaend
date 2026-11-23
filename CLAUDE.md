@@ -149,3 +149,7 @@ No third-party requests, no cookies, no analytics.
   at the top of the list panel is a native select, A–Å, that sets `#<slug>`: the same marked row and way back as "Sammenlign
   med de andre". It says the rank to screen readers in a status line, never adds a second rank figure on screen, and is
   hidden without JavaScript. Nothing stored.
+- Funnel 2026-11-23 (7): "Flyt forbruget" moved every load away from kl. 18, so a visitor who plugs in at 21 read the kl. 18
+  saving (Elbil preset, median over the companies 28,40 kr.) instead of theirs (9,31 kr.). A native select "Du starter normalt"
+  (kl. 00–23, default 18) under the inputs sets the heading, the cost line and both savings, survives a preset change, and
+  goes in "Del linket" as `&fra=` when it is not 18. A start that is already the cheapest says so and saves 0,00 kr. Nothing stored.
