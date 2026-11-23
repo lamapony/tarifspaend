@@ -130,3 +130,8 @@ No third-party requests, no cookies, no analytics.
 - Funnel 2026-11-22 (7): the method page's worked example was always the preset ("Radius kl. 18–19 = 4,01"), so a visitor who
   came from "Sådan regner vi" with another company could not rebuild the figure they saw (Dinel 3,40). It now follows
   the company named by `?selskab=` or carried in the tab, the same lookup as the closing link; without one it is the preset.
+- Funnel 2026-11-23 (3): the leaderboard is built on asOf, and once a listed row ended its notice only said "For 1 selskab er
+  tariffen i listen ikke længere gældende", without naming it; a row longer than 14 days carried no date at all (FLOW, Zeanet
+  and TREFOR El-net Øst end 30 November). A visitor from a search could not tell whether the rank they read was still true.
+  The notice now names the ended companies with a link to their page, and each ended row says "Gjaldt til og med …",
+  decided on the visitor's date. Ranks stay the snapshot's (the page says "pr. <asOf>").

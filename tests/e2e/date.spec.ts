@@ -45,6 +45,36 @@ test("company page (static): once the row it presents has ended, it says so", as
   await expect(notice).toContainText("«Kommende»");
 });
 
+// The leaderboard's rows (the row in force on asOf, per company) that end first, and every row ended by that day.
+const lbRows = companies
+  .map((c) => ({ c, row: currentRow(clientRows(c.number), asOf) }))
+  .filter((x): x is { c: (typeof companies)[number]; row: NonNullable<typeof x.row> } => x.row !== null);
+const firstEnd = lbRows.map((x) => x.row.validTo).filter((v): v is string => v !== null).sort()[0];
+
+test("leaderboard (static): once listed rows have ended, the notice names those companies and their rows say so", async ({ page }) => {
+  test.skip(!firstEnd, "no listed row ends");
+  const endedRows = lbRows.filter((x) => x.row.validTo !== null && x.row.validTo <= firstEnd);
+  await page.clock.setFixedTime(danishNoon(firstEnd));
+  await page.goto("/netselskaber");
+  const notice = page.getByTestId("rows-ended");
+  for (const { c, row } of endedRows) {
+    // The visitor can tell from the notice whether their company is one of them, and go to its page.
+    await expect(notice.getByRole("link", { name: c.name, exact: true })).toHaveAttribute("href", `/netselskab/${c.slug}`);
+    if (endedRows.length === 1) await expect(notice).toContainText(`gjaldt til og med ${lastDayDa(row.validTo)}`);
+    await expect(page.locator(`tr#${c.slug}`)).toContainText(`Gjaldt til og med ${lastDayDa(row.validTo)}`);
+  }
+  await expect(page.getByTestId("row-ended-label")).toHaveCount(endedRows.length);
+  // A row still in force keeps its static label (or none), never "Gjaldt".
+  const live = lbRows.find((x) => x.row.validTo === null || x.row.validTo > firstEnd)!;
+  await expect(page.locator(`tr#${live.c.slug}`)).not.toContainText("Gjaldt til og med");
+});
+
+test("leaderboard: on the snapshot date no row is marked as ended", async ({ page }) => {
+  await page.goto("/netselskaber");
+  await expect(page.getByTestId("rows-ended")).toHaveCount(0);
+  await expect(page.getByTestId("row-ended-label")).toHaveCount(0);
+});
+
 // A company whose last published row ends inside the window: after that day nothing may be called current.
 const ending = companies
   .map((c) => {

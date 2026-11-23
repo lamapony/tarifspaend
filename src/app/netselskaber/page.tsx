@@ -3,11 +3,11 @@ import Link from "next/link";
 import { BackToPrice } from "@/components/BackToPrice";
 import { Dec, fracLen } from "@/components/Dec";
 import { Page } from "@/components/Site";
-import { SnapshotNotice } from "@/components/SnapshotNotice";
+import { RowNotes, SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { isChecked, leaderboard } from "@/lib/cost";
 import { data } from "@/lib/data";
-import { dateDa, lastDayDa, published } from "@/lib/format";
+import { dateDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
 import { PANEL } from "@/lib/ui";
 
@@ -44,7 +44,17 @@ export default function Leaderboard() {
       <p className="mt-2 text-[1rem] text-muted">
         Husholdningstariffen pr. {dateDa(data.asOf)}, ekskl. moms, som offentliggjort. Nr.{"\u00a0"}1 er billigst.
       </p>
-      <SnapshotNotice expiries={lb.filter((x) => x.row).map((x) => x.row!.validTo)} />
+      {/* Once the visitor's date passes a listed row's end, the notice names those companies (and their rows say so). */}
+      <SnapshotNotice
+        ended={lb
+          .filter((x) => x.row)
+          .map((x) => ({
+            name: x.company.name,
+            slug: x.company.slug,
+            validTo: x.row!.validTo,
+            nextFrom: (x.row!.validTo && x.company.rows.find((r) => r.validFrom >= x.row!.validTo!)?.validFrom) || null,
+          }))}
+      />
       <section aria-labelledby="liste" className={`mt-6 ${PANEL}`}>
         <h2 id="liste" className="sr-only">Rangliste</h2>
         {/* One labelled line per term, so the labels in the rows are explained once. */}
@@ -81,13 +91,13 @@ export default function Leaderboard() {
           <tbody>
             {lb.map((x) => {
               const short = x.row?.validTo ? (Date.parse(x.row.validTo) - Date.parse(x.row.validFrom)) / 86_400_000 <= 14 : false;
-              const notes = [
-                x.flat && "Flad tarif",
-                short && x.row && `Gyldig til og med ${lastDayDa(x.row.validTo)}`,
+              // The validity label sits between these two groups; it is decided on the visitor's date (RowNotes).
+              const before = [x.flat && "Flad tarif"].filter((n): n is string => !!n);
+              const after = [
                 x.status === "zero" && "Prislisten viser 0 i alle timer. Ikke rangeret",
                 x.status === "missing" && "Ingen gældende tarif. Ikke rangeret",
                 isChecked(x.company, x.row) && "Krydstjekket",
-              ].filter(Boolean);
+              ].filter((n): n is string => !!n);
               return (
                 // id = the company's slug: "Se … i ranglisten" and the home page's "Sammenlign" land on this row, marked.
                 <tr
@@ -111,7 +121,13 @@ export default function Leaderboard() {
                         {"\u00a0"}
                         <span className="whitespace-nowrap text-[0.75rem] text-muted sm:text-[0.875rem]">{x.company.zone}</span>
                       </span>
-                      {notes.length > 0 && <span className="mt-1 block text-[0.75rem] text-muted sm:mt-0 sm:inline sm:text-[0.875rem]">{notes.join(". ")}.</span>}
+                      <RowNotes
+                        before={before}
+                        after={after}
+                        validTo={x.row?.validTo ?? null}
+                        short={short}
+                        className="mt-1 block text-[0.75rem] text-muted sm:mt-0 sm:inline sm:text-[0.875rem]"
+                      />
                     </span>
                     {/* The spread on one scale: the bar is the 18–19 nettarif, the tick the 02–03 one. The figures are in the
                         row's own cells, so the picture is decorative for screen readers. */}
