@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
-import { dayProfile, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
+import { dayProfile, MAX_MOVE_HOURS, moveSaving, rowSavingLabel, savingLabel, yearlySaving, YEAR_DAYS, type Components } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -17,6 +17,8 @@ export const MOVE_SOURCE_NOTE =
   "Priserne er inkl. moms med spotgennemsnittet ovenfor; den faktiske spotpris skifter fra dag til dag. Elselskabets tillæg og abonnementer er ikke med.";
 
 const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
+/** The biggest charge that still leaves an hour free on the stated charger (23 × 11 = 253 kWh). */
+const MAX_KWH = MAX_MOVE_HOURS * CHARGER_KW;
 const INPUT =
   "mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[1rem] text-foreground aria-[invalid=true]:border-2 aria-[invalid=true]:border-warn";
 
@@ -47,7 +49,11 @@ export function MoveBlock({
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const [kwhText, setKwhText] = useState(String(PRESETS[0].kwh).replace(".", ","));
   const [weekText, setWeekText] = useState(String(PRESETS[0].perWeek));
-  const kwh = preset.editableKwh ? parseNum(kwhText) : preset.kwh;
+  const typedKwh = preset.editableKwh ? parseNum(kwhText) : preset.kwh;
+  // A charge that needs every hour of the day (a month's kWh typed as one charge, say) has no cheaper start: it is an
+  // input error, not a saving computed from hours counted twice.
+  const tooLong = preset.editableKwh && typedKwh !== null && typedKwh > MAX_KWH;
+  const kwh = tooLong ? null : typedKwh;
   const perWeek = parseNum(weekText);
   // A bigger charge takes longer on the same charger: the load is spread over the hours it really needs.
   const hours = preset.editableKwh && kwh !== null ? Math.max(preset.hours, Math.ceil(kwh / CHARGER_KW)) : preset.hours;
@@ -178,7 +184,16 @@ export function MoveBlock({
       {/* Errors sit next to the inputs they are about. */}
       {/* Errors in the one notice style (warm rule, ink text): warm text would sit next to the nettarif orange. */}
       {kwh === null && (
-        <p id="kwh-error" className={`mt-2 ${NOTICE}`} role="status">Skriv antal kWh pr. gang som {RANGE_HINT}.</p>
+        <p id="kwh-error" className={`mt-2 ${NOTICE}`} role="status">
+          {tooLong ? (
+            <>
+              Med en {CHARGER_KW} kW-lader fylder {fixed(typedKwh, typedKwh % 1 ? 1 : 0)} kWh hele døgnet, så der er ingen billigere starttid. Skriv
+              kWh for én opladning, højst {MAX_KWH} kWh.
+            </>
+          ) : (
+            <>Skriv antal kWh pr. gang som {RANGE_HINT}.</>
+          )}
+        </p>
       )}
       {perWeek === null && (
         <p id="perweek-error" className={`mt-2 ${NOTICE}`} role="status">

@@ -91,8 +91,15 @@ export function cheapestStart(totals: (number | null)[], kwh: number, hours: num
 
 export type Move = { from: number; fromCost: number; to: number; toCost: number; saving: number };
 
-/** What starting the load at the cheapest hour instead of `from` saves, per run. */
+/**
+ * The longest load that can still be moved: a load of 24 hours or more covers every clock hour (more than 24 counts
+ * some twice), so no start is cheaper and a "saving" would only come from the wrap-around.
+ */
+export const MAX_MOVE_HOURS = 23;
+
+/** What starting the load at the cheapest hour instead of `from` saves, per run. Null for a load that fills the day. */
 export function moveSaving(totals: (number | null)[], kwh: number, hours: number, from: number): Move | null {
+  if (Math.max(1, Math.round(hours)) > MAX_MOVE_HOURS) return null;
   const fromCost = loadCost(totals, kwh, hours, from);
   const best = cheapestStart(totals, kwh, hours);
   if (fromCost === null || !best) return null;
