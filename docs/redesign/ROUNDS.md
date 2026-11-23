@@ -483,7 +483,8 @@ Measured task positions (bottom of the answer, viewport heights; before → afte
    Tarif note and the Flyt note name the date. One option per published period would fix it, but that changes the
    approved toggle labels.
 2. The period saving is one figure across several tariffs (Jan and Apr steps). A line per period with its days and kr.
-   per run would let a reader check it.
+   per run would let a reader check it. (Funnel 2026-11-23: "Beløbet, tarif for tarif" under the period note, one line per per-run
+   saving whose whole kroner add up to the figure.)
 3. Company page on phones: the published table is still at 2.95 viewports, behind the readout, notes and Kilde (a 44 px
    link in the head jumps there). Moving the current period's table up would mean a second order for phones.
 4. Leaderboard: a direct visitor still scrolls to find their row. A "find your company" jump and a median tick were
