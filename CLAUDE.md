@@ -164,3 +164,8 @@ No third-party requests, no cookies, no analytics.
   fault, passed on by link). While no company is chosen the row says "Send siden til en anden.", the link names no company
   (`/`, or `#flyt=…` / `#saeson=…` with what the visitor chose) and the friend sees the preset called a preset. Same rule
   as the carried links: the preset is never handed over as a choice. Nothing stored.
+- Funnel 2026-11-23 (10): the season toggle went through the company choice, so one tap on the preset's "Sommer" dropped the
+  "Forvalgt" note and wrote `#selskab=<preset>`; the share row, "Sammenlign med de andre", the header links, a reload and the
+  friend's page then read the preset as the visitor's own (the 2026-11-21 fault, reached by a season tap). On the preset the
+  toggle now sets the season only (`#saeson=…`); the note, or the unknown-link notice, stays. An own hash without `selskab`
+  shows the preset, called a preset (Back from a choice included). On a chosen company the toggle is unchanged. Nothing stored.
