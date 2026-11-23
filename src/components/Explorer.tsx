@@ -13,7 +13,7 @@ import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { shareDa } from "@/lib/meters";
-import { DEFAULT_MOVE, moveParams, moveWhat, readMoveParams, type MoveInputs } from "@/lib/moveLink";
+import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, periodDa } from "@/lib/format";
@@ -49,8 +49,9 @@ function readHash(): { ours: boolean; slug?: string; season?: Season; show?: str
   const p = new URLSearchParams(window.location.hash.slice(1));
   const season = p.get("saeson");
   return {
-    // A hash that names neither company nor season (the skip link's #indhold, an in-page anchor) is not ours to read.
-    ours: p.has("selskab") || p.has("saeson"),
+    // A hash that names no company, season or calculation (the skip link's #indhold, an in-page anchor) is not ours to
+    // read. "Del linket" from the preset hands over `#flyt=…` without a company (see `shareHash`).
+    ours: p.has("selskab") || p.has("saeson") || p.has("flyt"),
     slug: p.get("selskab")?.toLowerCase() ?? undefined,
     season: season === "sommer" || season === "vinter" ? season : undefined,
     show: p.get("vis") ?? undefined,
@@ -447,10 +448,12 @@ export function Explorer() {
           />
         );
 
-        // The share row hands over the company, a chosen season, and the calculator inputs once they are not the preset's.
-        const shareHash = linkHash(company, season) + moveParams(move);
+        // The share row hands over the company the visitor or their link named (never the preset, as for the site's own
+        // links), a chosen season, and the calculator inputs once they are not the preset's.
+        const named = picked && !badSlug;
+        const hashToShare = shareHash(named ? company.slug : null, season, move);
         const shareWhat = [season ? tariffName : null, moveWhat(move)].filter((x): x is string => x !== null);
-        const shareEl = <ShareLink key={shareHash} hash={shareHash} company={company.name} what={shareWhat} />;
+        const shareEl = <ShareLink key={hashToShare} hash={hashToShare} company={named ? company.name : null} what={shareWhat} />;
 
         // Reader order (redesign v2-r1, variant A): the finding and the two figures, the chart and its readout, the
         // calculator, then the notes and one Kilde. From 1024 px three columns (the two-column idea adopted from variant

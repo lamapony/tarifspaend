@@ -44,6 +44,17 @@ export function moveValues(m: MoveInputs): { preset: (typeof PRESETS)[number]; k
 }
 
 /**
+ * The hash "Del linket" hands over: the company only when the visitor or their link named one, a chosen season, and the
+ * calculator inputs. The preset is never named: a friend opening `#selskab=<preset>` lost the "Forvalgt" note and read
+ * the preset's prices as their own, the first-visit fault the note exists for. Without a company the link is the plain
+ * home page, or `#saeson=…` / `#flyt=…` with what the visitor chose; the friend then sees the preset, called a preset.
+ */
+export function shareHash(slug: string | null, season: string | null, m: MoveInputs): string {
+  const parts = [slug ? `selskab=${slug}` : "", season ? `saeson=${season}` : "", moveParams(m).slice(1)].filter(Boolean);
+  return parts.length ? `#${parts.join("&")}` : "";
+}
+
+/**
  * The link part: empty while the inputs are the first preset's own (an ordinary link stays `#selskab=…`) or while a
  * field is invalid (a link must never hand over an error). Numbers are written with a full stop, which needs no
  * escaping in a URL.

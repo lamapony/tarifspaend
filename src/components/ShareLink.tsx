@@ -13,15 +13,17 @@ import { OUTLINE_BUTTON } from "@/lib/ui";
  * Share API and the clipboard take the URL we give them, hash included. No third party, nothing stored.
  *
  * `what`: what else the link opens besides the company, named in the caption ("vintertariffen", "din beregning (…)").
+ * `company`: null while the panel shows the preset (no company chosen, or an unknown link). The link then names no
+ * company and the caption says the friend chooses their own, so the preset never reaches them as the sender's choice.
  */
-export function ShareLink({ hash, company, what = [] }: { hash: string; company: string; what?: string[] }) {
+export function ShareLink({ hash, company, what = [] }: { hash: string; company: string | null; what?: string[] }) {
   // Keyed on the hash by the caller, so "kopieret" never outlives the link it was said about.
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = `${window.location.origin}/${hash}`;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: `${company}: nettarif time for time`, url });
+        await navigator.share({ title: company ? `${company}: nettarif time for time` : "Hvad koster en kWh hos dit netselskab?", url });
         return;
       } catch (e) {
         // The visitor closed the share sheet: nothing to do. Any other failure falls through to copying.
@@ -39,9 +41,14 @@ export function ShareLink({ hash, company, what = [] }: { hash: string; company:
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="share">
       <div className="min-w-0 max-w-[40rem]">
-        <p className="text-[1rem]">Send prisen for {company} til en anden.</p>
+        <p className="text-[1rem]">{company ? `Send prisen for ${company} til en anden.` : "Send siden til en anden."}</p>
         <p className="text-[0.875rem] text-muted">
-          Linket åbner siden med {andList([company, ...what])}. Browserens egen del-knap sender i nogle browsere kun forsiden.
+          {company
+            ? `Linket åbner siden med ${andList([company, ...what])}.`
+            : what.length
+              ? `Du har ikke valgt et netselskab, så linket åbner siden med ${andList(what)}, og modtageren vælger selv sit netselskab.`
+              : "Du har ikke valgt et netselskab, så linket åbner forsiden, og modtageren vælger selv sit netselskab."}
+          {hash ? " Browserens egen del-knap sender i nogle browsere kun forsiden." : ""}
         </p>
       </div>
       {/* Fixed width, so the label change never moves the row. */}
@@ -49,7 +56,7 @@ export function ShareLink({ hash, company, what = [] }: { hash: string; company:
         {copied ? "Linket er kopieret" : "Del linket"}
       </button>
       <p className="sr-only" role="status">
-        {copied ? `Linket til ${company} er kopieret.` : ""}
+        {copied ? (company ? `Linket til ${company} er kopieret.` : "Linket er kopieret.") : ""}
       </p>
     </div>
   );

@@ -159,3 +159,8 @@ No third-party requests, no cookies, no analytics.
   `vis=flyt`, run after the render); never on Back, never under the unknown-link notice; a plain company link still opens on
   the answer. The lead names the company again ("Regnet med vintertariffen hos <navn> ovenfor"): v2-r1 dropped it when the
   calculator sat under the picker, but a link that opens on the calculator leaves the picker 1.6 screens up. Nothing stored.
+- Funnel 2026-11-23 (9): "Del linket" on a first visit offered "Send prisen for Radius Elnet A/S" and handed over
+  `#selskab=radius-elnet`, so the friend's page took the preset for a choice and dropped the "Forvalgt" note (the 2026-11-21
+  fault, passed on by link). While no company is chosen the row says "Send siden til en anden.", the link names no company
+  (`/`, or `#flyt=…` / `#saeson=…` with what the visitor chose) and the friend sees the preset called a preset. Same rule
+  as the carried links: the preset is never handed over as a choice. Nothing stored.
