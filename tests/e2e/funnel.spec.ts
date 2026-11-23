@@ -341,7 +341,8 @@ test("a charge that fills the whole day asks for one charge instead of showing a
   // 253 kWh is 23 hours on the 11 kW charger: one hour is left out, so a start can still be chosen.
   await kwh.fill("253");
   await expect(kwh).toHaveAttribute("aria-invalid", "false");
-  await expect(page.getByTestId("move-costs")).toContainText("Billigste start");
+  // (Skipping kl. 17 makes the kl. 18 start itself the cheapest one; the cost line then says so.)
+  await expect(page.getByTestId("move-costs")).toContainText(/Billigste start|er allerede døgnets billigste start/);
   // A month's charging typed as one charge needs 28 hours: no start is cheaper, so no per-run or period figure.
   await kwh.fill("300");
   await expect(kwh).toHaveAttribute("aria-invalid", "true");
@@ -485,4 +486,53 @@ test("the ranking's company select jumps to the visitor's row, marks it, and nam
   // Opened on a row ("Sammenlign med de andre"), the select already shows that company.
   await page.goto(`/netselskaber#${defaultCompany.slug}`);
   await expect(page.getByLabel("Find dit netselskab i listen")).toHaveValue(defaultCompany.slug);
+});
+
+// The calculator always moved the load away from kl. 18. A visitor who plugs in at 21 saves about a third of that figure
+// (median over the companies, Elbil preset), so the kl. 18 saving overstated what moving would earn them.
+test("Flyt forbruget starts from the hour the visitor names, and Del linket hands it over", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto(`/#selskab=${other.slug}`);
+  await page.evaluate(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+  });
+  const start = page.getByLabel("Du starter normalt");
+  const saving = page.getByTestId("move-saving");
+  const amount = async () => Number((await saving.innerText()).replace(/[^\d,]/g, "").replace(",", "."));
+  await expect(start).toHaveValue("18");
+  await expect(page.locator("#flyt")).toHaveText("Flyt forbruget væk fra kl. 18");
+  const at18 = await amount();
+
+  await start.selectOption("21");
+  await expect(page.locator("#flyt")).toHaveText("Flyt forbruget væk fra kl. 21");
+  await expect(page.getByTestId("move-costs")).toContainText("Kl. 21–23:");
+  await expect(page.getByTestId("move-assumptions")).toContainText("Du regner med 18 kWh 3 gange om ugen med start kl. 21.");
+  const at21 = await amount();
+  expect(at21).toBeGreaterThan(0);
+  expect(at21).toBeLessThan(at18);
+
+  // The hour survives a change of preset, and goes in the shared link; the friend sees the same figure.
+  await page.getByText("Opvask", { exact: true }).click();
+  await expect(start).toHaveValue("21");
+  const row = page.getByTestId("share");
+  await expect(row).toContainText("og din beregning (Opvask, 5 gange om ugen, start kl. 21).");
+  const dish = await saving.innerText();
+  await row.getByRole("button", { name: "Del linket" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toBe(new URL(`/#selskab=${other.slug}&flyt=opvask&fra=21`, page.url()).href);
+  const friend = await context.newPage();
+  await friend.goto(link);
+  await expect(friend.getByLabel("Du starter normalt")).toHaveValue("21");
+  await expect(friend.getByTestId("move-saving")).toHaveText(dish);
+  await friend.close();
+
+  // Starting at the cheapest hour already: no other "billigste start" at the same price, a zero saving said plainly.
+  await page.getByText("Elbil", { exact: true }).click();
+  await start.selectOption("18");
+  const cheapest = (await page.getByTestId("move-costs").innerText()).match(/Billigste start, kl\. (\d\d)–/)![1];
+  await start.selectOption(String(Number(cheapest)));
+  await expect(page.getByTestId("move-already")).toContainText(`Kl. ${cheapest}–`);
+  await expect(page.getByTestId("move-already")).toHaveText(/^Kl\. \d\d–\d\d er allerede døgnets billigste start:\s\d+,\d\d\skr\.$/);
+  await expect(saving).toHaveText("Du sparer 0,00 kr. pr. gang");
 });
