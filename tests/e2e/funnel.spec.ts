@@ -298,6 +298,36 @@ test("a charge that fills the whole day asks for one charge instead of showing a
   await expect(page.getByTestId("year")).toBeVisible();
 });
 
+test("more than one run a day asks for at most 7 a week instead of multiplying the period saving", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Elbil", { exact: true }).click();
+  const week = page.getByLabel("Gange om ugen");
+  const before = await week.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  // 7 a week is one run a day moved away from kl. 18: still a period figure.
+  await week.fill("7");
+  await expect(week).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByTestId("year")).toBeVisible();
+  const perRun = await page.getByTestId("move-saving").innerText();
+  // 999 a week used to read as ca. 874.796 kr.: a day has one 18:00, so it is an input error with the cap named.
+  await week.fill("999");
+  await expect(week).toHaveAttribute("aria-invalid", "true");
+  await expect(week).toHaveAccessibleDescription(/én start kl\. 18 om dagen.*højst 7 gange om ugen.*som én med de samlede kWh/);
+  await expect(page.getByTestId("year")).toHaveCount(0);
+  // The per-run figure does not depend on how often: it stays.
+  await expect(page.getByTestId("move-saving")).toHaveText(perRun);
+  expect(await week.evaluate((e) => e.getBoundingClientRect().top + window.scrollY)).toBe(before);
+  // A fixed preset has no kWh to add up, so the hint about two charges is left out.
+  await page.getByText("Opvask", { exact: true }).click();
+  await week.fill("14");
+  await expect(week).toHaveAccessibleDescription(/højst 7 gange om ugen\.$/);
+  // Above the parser's range the message names the same cap, not "under 1.000".
+  await week.fill("1000");
+  await expect(week).toHaveAccessibleDescription(/over 0 og højst 7/);
+  await week.fill("3,5");
+  await expect(week).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByTestId("year")).toBeVisible();
+});
+
 test("a company page landed on from a search says where the company has meters, so the visitor can tell it is theirs", async ({ page }) => {
   const kommunerOf = (number: string) => kommuner.filter((k) => k.companies.some((c) => c.number === number)).map((k) => k.name);
   const byCount = companies.map((c) => ({ c, names: kommunerOf(c.number) })).sort((a, b) => b.names.length - a.names.length);
