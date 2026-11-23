@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FROM, DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams, startHour } from "@/lib/moveLink";
+import { DEFAULT_FROM, DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams, shareHash, startHour } from "@/lib/moveLink";
 
 const read = (s: string) => readMoveParams(new URLSearchParams(s));
 
@@ -97,5 +97,26 @@ describe("the start hour (fra)", () => {
   it("is named in the share row's caption when it is not kl. 18", () => {
     expect(moveWhat({ ...DEFAULT_MOVE, from: 21 })).toBe("din beregning (Elbil, 18 kWh, 3 gange om ugen, start kl. 21)");
     expect(moveWhat({ ...presetInputs("varmepumpe"), from: 18 })).toBe("din beregning (Varmepumpe, 7 gange om ugen)");
+  });
+});
+
+describe("shareHash (the link Del linket hands over)", () => {
+  const calc = { preset: "elbil", kwh: "40", perWeek: "5" };
+  it("names a chosen company, then a chosen season, then the calculation", () => {
+    expect(shareHash("dinel", null, DEFAULT_MOVE)).toBe("#selskab=dinel");
+    expect(shareHash("dinel", "sommer", DEFAULT_MOVE)).toBe("#selskab=dinel&saeson=sommer");
+    expect(shareHash("dinel", null, calc)).toBe("#selskab=dinel&flyt=elbil&kwh=40&gange=5");
+  });
+
+  it("names no company for the preset: the plain home page, or only what the visitor chose", () => {
+    expect(shareHash(null, null, DEFAULT_MOVE)).toBe("");
+    expect(shareHash(null, "sommer", DEFAULT_MOVE)).toBe("#saeson=sommer");
+    expect(shareHash(null, null, calc)).toBe("#flyt=elbil&kwh=40&gange=5");
+    // What the friend's page reads back from it: the same calculation.
+    expect(read(shareHash(null, null, calc).slice(1))).toEqual(read("flyt=elbil&kwh=40&gange=5"));
+  });
+
+  it("never hands over an invalid field", () => {
+    expect(shareHash(null, null, { ...calc, perWeek: "8" })).toBe("");
   });
 });

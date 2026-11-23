@@ -147,6 +147,67 @@ test("Del linket hands over the link with the company", async ({ page, context }
   await expect(row).toContainText(`Send prisen for ${defaultCompany.name} til en anden.`);
 });
 
+// A first visit that never chose a company shared "#selskab=<preset>": the friend's page took the preset for a choice,
+// dropped the "Forvalgt" note, and showed another company's prices as the friend's own. The preset is never handed over.
+test("Del linket from the preset names no company, and the friend still sees the preset note", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.evaluate(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+  });
+  const row = page.getByTestId("share");
+  await expect(row).toContainText("Send siden til en anden.");
+  await expect(row).toContainText("Du har ikke valgt et netselskab, så linket åbner forsiden, og modtageren vælger selv sit netselskab.");
+  await expect(row).not.toContainText(defaultCompany.name);
+  await expect(row).not.toContainText("del-knap");
+  await row.getByRole("button", { name: "Del linket" }).click();
+  await expect(row.getByRole("status")).toHaveText("Linket er kopieret.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/", page.url()).href);
+
+  // A typed calculation goes along without a company; the friend sees it on the preset, called a preset, and opens on it.
+  await page.locator("#kwh").fill("40");
+  await page.locator("#perweek").fill("5");
+  await expect(row).toContainText(
+    "Du har ikke valgt et netselskab, så linket åbner siden med din beregning (Elbil, 40 kWh, 5 gange om ugen), og modtageren vælger selv sit netselskab.",
+  );
+  const saving = await page.getByTestId("move-saving").innerText();
+  await row.getByRole("button", { name: "Del linket" }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toBe(new URL("/#flyt=elbil&kwh=40&gange=5", page.url()).href);
+  const friend = await context.newPage();
+  await friend.goto(link);
+  await expect(friend.getByTestId("preset-note")).toContainText(/^Forvalgt/);
+  await expect(friend.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(defaultCompany.name);
+  await expect(friend.locator("#kwh")).toHaveValue("40");
+  await expect(friend.getByTestId("move-saving")).toHaveText(saving);
+  await expect(friend.locator("#flyt")).toBeFocused();
+  await friend.close();
+
+  // Once the visitor picks a company, the link names it, as before.
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill(other.name);
+  await page.getByRole("option", { name: other.name, exact: false }).first().click();
+  await expect(row).toContainText(`Send prisen for ${other.name} til en anden.`);
+  await row.getByRole("button", { name: "Del linket" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    new URL(`/#selskab=${other.slug}&flyt=elbil&kwh=40&gange=5`, page.url()).href,
+  );
+});
+
+test("Del linket under an unknown-link notice names no company either", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/#selskab=findes-ikke");
+  await page.evaluate(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+  });
+  const row = page.getByTestId("share");
+  await expect(row).toContainText("Send siden til en anden.");
+  await row.getByRole("button", { name: "Del linket" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL("/", page.url()).href);
+});
+
 // A visitor who typed their own car into "Flyt forbruget" and shared the link sent the preset's saving: the friend saw
 // 18 kWh 3 times a week, not the numbers the sender saw. The link now carries the inputs once they are not the preset's.
 test("Del linket hands over the calculation the visitor typed", async ({ page, context }) => {
