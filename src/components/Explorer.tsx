@@ -105,6 +105,11 @@ export function Explorer() {
       if (c) {
         setCompany(c);
         setPicked(true);
+      } else if (!h.slug) {
+        // A link that names no company (`#saeson=…` or `#flyt=…` from the preset, or Back to such an entry after a choice)
+        // shows the preset, called a preset, not the company of an earlier entry under an address that no longer names it.
+        setCompany(byNumber.get(DEFAULT_COMPANY) ?? data.companies[0]);
+        setPicked(false);
       }
       setBadSlug(h.slug && !c ? h.slug : null);
       if (h.slug && !c) history.replaceState(null, "", window.location.pathname + window.location.search);
@@ -124,7 +129,7 @@ export function Explorer() {
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
-  }, []);
+  }, [byNumber]);
 
   // Scroll the calculator into view once the hash's company and inputs are on screen (an effect runs after that render,
   // so the company's own notices above it are already laid out). A shared calculation scrolls only when its saving
@@ -156,6 +161,19 @@ export function Explorer() {
     setSeason(s);
     setBadSlug(null);
     setPicked(true);
+  };
+
+  // The season toggle. On a chosen company it is part of the choice. On the preset it chooses a season, not the company:
+  // it went through choose(), so one tap on "Sommer" dropped the "Forvalgt" note, wrote `#selskab=<preset>` (a reload
+  // then read the preset as the visitor's own), and "Del linket" and the site's links handed the preset over as a
+  // choice. The address names the season only (`#saeson=…`, as "Del linket" does for the preset); the unknown-link
+  // notice, when shown over the preset, stays, because the visitor has still not named a company.
+  const flipSeason = (s: Season) => {
+    if (picked) return choose(company, s);
+    const hash = `#saeson=${s}`;
+    history.replaceState(null, "", hash);
+    ownHash.current = hash;
+    setSeason(s);
   };
 
   // Opens the "Ved du ikke" helper (on a kommune, when one was named) and scrolls to its own line, so the
@@ -324,12 +342,12 @@ export function Explorer() {
                       role="radio"
                       aria-checked={shownSeason === s}
                       tabIndex={shownSeason === s ? 0 : -1}
-                      onClick={() => choose(company, s)}
+                      onClick={() => flipSeason(s)}
                       onKeyDown={(e) => {
                         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
                         e.preventDefault();
                         const other = all.find(([x]) => x !== s)![0];
-                        choose(company, other);
+                        flipSeason(other);
                         const group = e.currentTarget.parentElement;
                         requestAnimationFrame(() => group?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus());
                       }}

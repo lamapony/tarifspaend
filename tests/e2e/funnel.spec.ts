@@ -1,6 +1,6 @@
 // First visit: the preset company is named as a preset until the visitor (or their link) picks one.
 import { expect, test } from "./fixtures";
-import { companies, current, defaultCompany, kommuner } from "./live-data";
+import { companies, current, defaultCompany, hasBothSeasons, kommuner } from "./live-data";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -628,4 +628,58 @@ test("Flyt forbruget starts from the hour the visitor names, and Del linket hand
   await expect(page.getByTestId("move-already")).toContainText(`Kl. ${cheapest}–`);
   await expect(page.getByTestId("move-already")).toHaveText(/^Kl\. \d\d–\d\d er allerede døgnets billigste start:\s\d+,\d\d\skr\.$/);
   await expect(saving).toHaveText("Du sparer 0,00 kr. pr. gang");
+});
+
+// The season toggle went through the company choice, so one tap on the preset's other season dropped the "Forvalgt" note
+// and wrote `#selskab=<preset>`: a reload, "Del linket" and the site's links then named the preset as the visitor's own.
+test("the season toggle on the preset chooses a season, not the company", async ({ page, context }) => {
+  test.skip(!hasBothSeasons(defaultCompany.number), "the preset has no second season in this snapshot");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.evaluate(() => {
+    delete (Navigator.prototype as { share?: unknown }).share;
+  });
+  const group = page.getByRole("radiogroup", { name: "Sæson" });
+  const other = group.locator('[aria-checked="false"]');
+  const label = (await other.textContent())!;
+  await other.click();
+  await expect(group.locator('[aria-checked="true"]')).toHaveText(label);
+  await expect(page.getByTestId("season-note")).toBeVisible();
+  await expect(page.getByTestId("preset-note")).toContainText(/^Forvalgt/);
+  await expect(page).toHaveURL(/\/#saeson=(vinter|sommer)$/);
+  const season = new URL(page.url()).hash.slice(1);
+  // Nothing hands the preset over as a choice: not the share row, not the site's links.
+  const row = page.getByTestId("share");
+  await expect(row).toContainText("Send siden til en anden.");
+  await expect(row).not.toContainText(defaultCompany.name);
+  await row.getByRole("button", { name: "Del linket" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(new URL(`/#${season}`, page.url()).href);
+  await expect(page.getByRole("link", { name: "Sammenlign med de andre" })).toHaveAttribute("href", "/netselskaber");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Netselskaber" })).toHaveAttribute("href", "/netselskaber");
+
+  // The arrow keys take the same path; a reload keeps the season and the note.
+  await group.locator('[aria-checked="true"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  await expect(page).toHaveURL(/\/#saeson=(vinter|sommer)$/);
+  await expect(page).not.toHaveURL(new RegExp(`/#${season}$`));
+  await expect(group.locator('[aria-checked="true"]')).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(new RegExp(`/#${season}$`));
+  await page.reload();
+  await expect(group.locator('[aria-checked="true"]')).toHaveText(label);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  // A real choice keeps the season; Back returns to the preset, still called a preset.
+  const pickMe = companies.find((c) => c.number !== defaultCompany.number)!;
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill(pickMe.name);
+  await page.getByRole("option", { name: pickMe.name, exact: false }).first().click();
+  await expect(page).toHaveURL(new RegExp(`#selskab=${pickMe.slug}&${season}$`));
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/#${season}$`));
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
 });
