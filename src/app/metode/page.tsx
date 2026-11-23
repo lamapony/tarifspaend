@@ -140,10 +140,10 @@ export default function Metode() {
         <ul className="list-disc space-y-1 pl-5">
           <li>En opgave bruger et antal kWh fordelt ligeligt over et helt antal timer.</li>
           <li>
-            Vi sammenligner start kl. 18 med den starttid, der giver den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn).
+            Vi sammenligner den starttid, du vælger (forvalgt kl. 18, midt i spidslasten), med den starttid, der giver den laveste pris på samme repræsentative døgn (timer efter midnat regnes på samme døgn).
           </li>
           <li>
-            Besparelsen over de næste 52 uger regnes dag for dag: gangene om ugen (højst {MAX_PER_WEEK}, for en dag har kun ét kl. 18) fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif,
+            Besparelsen over de næste 52 uger regnes dag for dag: gangene om ugen (højst {MAX_PER_WEEK}, for en dag har kun én gang den valgte starttid) fordeles jævnt over ugens syv dage, og hver dag får besparelsen med den nettarif,
             der er offentliggjort for netop den dag. Spotgennemsnittet er det samme for alle dage.
           </li>
           <li>

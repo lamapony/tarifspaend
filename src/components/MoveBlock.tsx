@@ -7,10 +7,8 @@ import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { Company, PriceRow } from "@/lib/types";
-import { MAX_KWH, presetInputs, type MoveInputs } from "@/lib/moveLink";
+import { DEFAULT_FROM, MAX_KWH, presetInputs, startHour, type MoveInputs } from "@/lib/moveLink";
 import { NOTICE } from "@/lib/ui";
-
-const FROM = 18;
 
 /** The calculator's caveats; in the embedded form the result panel's Kilde line carries them. */
 export const MOVE_SOURCE_NOTE =
@@ -20,7 +18,7 @@ const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
 const INPUT =
   "mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[1rem] text-foreground aria-[invalid=true]:border-2 aria-[invalid=true]:border-warn";
 
-/** "Flyt forbruget": cost of a load started at 18:00 versus the cheapest start hour, per run and over the next 52 weeks. */
+/** "Flyt forbruget": cost of a load started at the visitor's hour (kl. 18 unless set) versus the cheapest start hour, per run and over the next 52 weeks. */
 /** `tariffName`: how the shown row is named in running text ("vintertariffen", or "tariffen for sep.–dec. 2026"). */
 export function MoveBlock({
   company,
@@ -52,24 +50,30 @@ export function MoveBlock({
   const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[0];
   const setKwhText = (kwh: string) => onInputs({ ...inputs, kwh });
   const setWeekText = (perWeek: string) => onInputs({ ...inputs, perWeek });
+  // The hour the visitor usually starts: kl. 18 until they say otherwise. It survives a change of preset.
+  const from = startHour(inputs);
+  const setFrom = (h: number) => onInputs({ ...inputs, from: h });
   const typedKwh = preset.editableKwh ? parseNum(kwhText) : preset.kwh;
   // A charge that needs every hour of the day (a month's kWh typed as one charge, say) has no cheaper start: it is an
   // input error, not a saving computed from hours counted twice.
   const tooLong = preset.editableKwh && typedKwh !== null && typedKwh > MAX_KWH;
   const kwh = tooLong ? null : typedKwh;
   const typedWeek = parseNum(weekText);
-  // Each counted run moves one start away from kl. 18, and a day has one 18:00: more than 7 a week is an input error,
+  // Each counted run moves one start away from the chosen hour, and a day has that hour once: more than 7 a week is an input error,
   // not a period figure multiplied past what the week holds.
   const tooOften = typedWeek !== null && typedWeek > MAX_PER_WEEK;
   const perWeek = tooOften ? null : typedWeek;
   // A bigger charge takes longer on the same charger: the load is spread over the hours it really needs.
   const hours = preset.editableKwh && kwh !== null ? Math.max(preset.hours, Math.ceil(kwh / CHARGER_KW)) : preset.hours;
-  const edited = (preset.editableKwh && kwh !== preset.kwh) || perWeek !== preset.perWeek;
+  const edited = (preset.editableKwh && kwh !== preset.kwh) || perWeek !== preset.perWeek || from !== DEFAULT_FROM;
   // A non-current row (the other season) earns only on its own days, so per run and period come from the same tariff.
   const only = status === "current" ? null : row;
-  const move = kwh !== null ? moveSaving(profile.map((p) => p.total), kwh, hours, FROM) : null;
+  const move = kwh !== null ? moveSaving(profile.map((p) => p.total), kwh, hours, from) : null;
+  // Already the cheapest start (or tied with it): there is nothing to move, and the cost line says so instead of
+  // naming a "billigste start" at another hour that costs the same.
+  const already = move !== null && move.saving < 0.005;
   const year =
-    kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, date, kwh, hours, perWeek, FROM, only) : null;
+    kwh !== null && perWeek !== null ? yearlySaving(company, data.spot.zones[company.zone], data.energinet, date, kwh, hours, perWeek, from, only) : null;
   const end = (s: number) => hh(s + hours);
   const times = perWeek !== null ? fixed(perWeek, perWeek % 1 ? 1 : 0) : "";
   // A flat (or zero) nettarif earns nothing by moving: say so, or the spot-driven saving reads as a tariff saving.
@@ -90,7 +94,7 @@ export function MoveBlock({
   // reader sees which way the period figure moves.
   const nextMove =
     nextRow && kwh !== null
-      ? moveSaving(dayProfile(nextRow, data.spot.zones[company.zone], data.energinet, date).map((p) => p.total), kwh, hours, FROM)
+      ? moveSaving(dayProfile(nextRow, data.spot.zones[company.zone], data.energinet, date).map((p) => p.total), kwh, hours, from)
       : null;
   // A flat-to-flat change can move every hour alike and leave the per-run saving where it was: then the period figure
   // is per run times runs, and the note would contradict itself.
@@ -99,9 +103,9 @@ export function MoveBlock({
   const H = embedded ? "h3" : "h2";
   const body = (
     <>
-      <H id="flyt" tabIndex={-1} className="scroll-mt-4 text-[1.25rem] font-semibold leading-snug">Flyt forbruget væk fra kl. 18</H>
+      <H id="flyt" tabIndex={-1} className="scroll-mt-4 text-[1.25rem] font-semibold leading-snug">Flyt forbruget væk fra kl. {hh(from)}</H>
       <p className="mt-1 text-[0.875rem] text-muted">
-        Hvad koster samme forbrug kl. 18 og på døgnets billigste starttid? Regnet med {tariffName} ovenfor.
+        Hvad koster samme forbrug kl. {hh(from)} og på døgnets billigste starttid? Regnet med {tariffName} ovenfor.
       </p>
       <fieldset className="mt-3">
         {/* The heading and its question already say what the chips are for; the legend names the group for screen readers. */}
@@ -117,7 +121,7 @@ export function MoveBlock({
                 name="preset"
                 value={p.id}
                 checked={p.id === presetId}
-                onChange={() => onInputs(presetInputs(p.id))}
+                onChange={() => onInputs({ ...presetInputs(p.id), from: inputs.from })}
                 className="sr-only"
               />
               {p.label}
@@ -136,10 +140,14 @@ export function MoveBlock({
         </p>
         {/* The two costs explain the per-run figure: one line, breaking only between the two costs on a phone. */}
         <p className="mt-2 min-h-12 text-[1rem] @lg:min-h-6" data-testid="move-costs">
-          {move ? (
+          {move && already ? (
+            <span data-testid="move-already">
+              Kl. {hh(from)}–{end(from)} er allerede døgnets billigste start: <span className="whitespace-nowrap">{kr(move.fromCost)}</span>.
+            </span>
+          ) : move ? (
             <>
               <span className="whitespace-nowrap">
-                Kl. {hh(FROM)}–{end(FROM)}: {kr(move.fromCost)}
+                Kl. {hh(from)}–{end(from)}: {kr(move.fromCost)}
               </span>{" "}
               <span className="whitespace-nowrap">
                 Billigste start, kl. {hh(move.to)}–{end(move.to)}: {kr(move.toCost)}
@@ -183,6 +191,18 @@ export function MoveBlock({
             onChange={(e) => setWeekText(e.target.value)}
           />
         </div>
+        {/* The hour the visitor really starts: the saving from kl. 21 is about a third of the one from kl. 18. A native
+            select, so every hour is one tap on a phone and nothing can be mistyped. */}
+        <div>
+          <label htmlFor="from" className="block text-[1rem] font-semibold">Du starter normalt</label>
+          <select id="from" className={INPUT} value={from} onChange={(e) => setFrom(Number(e.target.value))}>
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>
+                kl. {hh(h)}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {/* Errors sit next to the inputs they are about. */}
       {/* Errors in the one notice style (warm rule, ink text): warm text would sit next to the nettarif orange. */}
@@ -202,7 +222,7 @@ export function MoveBlock({
         <p id="perweek-error" className={`mt-2 ${NOTICE}`} role="status">
           {tooOften ? (
             <>
-              Beregningen flytter én start kl. {hh(FROM)} om dagen, så skriv højst {MAX_PER_WEEK} gange om ugen
+              Beregningen flytter én start kl. {hh(from)} om dagen, så skriv højst {MAX_PER_WEEK} gange om ugen
               {preset.editableKwh ? ". Skriv to opladninger samme dag som én med de samlede kWh" : ""}.
             </>
           ) : (
@@ -222,6 +242,7 @@ export function MoveBlock({
         {edited && kwh !== null && perWeek !== null && (
           <>
             Du regner med {fixed(kwh, kwh % 1 ? 1 : 0)} kWh {times} {perWeek === 1 ? "gang" : "gange"} om ugen
+            {from !== DEFAULT_FROM ? <> med start kl. {hh(from)}</> : null}
             {preset.editableKwh && hours !== preset.hours ? <>, ladet over {hours} timer med en {CHARGER_KW} kW-lader (antagelse)</> : null}. Forvalget:{" "}
           </>
         )}

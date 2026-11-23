@@ -1,13 +1,26 @@
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
 import { MAX_MOVE_HOURS, MAX_PER_WEEK } from "@/lib/cost";
-import { fixed, parseNum } from "@/lib/format";
+import { fixed, hh, parseNum } from "@/lib/format";
 
 /**
  * The "Flyt forbruget" inputs as the visitor typed them, and their part of the shared link
  * (`&flyt=elbil&kwh=40&gange=5`). A friend who opens "Del linket" sees the saving the sender saw, not the preset's.
  * Nothing is stored: the link is the only place the numbers go, and only when the visitor shares it.
  */
-export type MoveInputs = { preset: string; kwh: string; perWeek: string };
+export type MoveInputs = { preset: string; kwh: string; perWeek: string; from?: number };
+
+/**
+ * The start hour the calculator moves away from when the visitor names none: kl. 18, inside the 17–21 spidslast.
+ * A visitor who plugs in at 21 saves about a third of the kl. 18 figure (median over the 35 companies, 9,31 against
+ * 28,40 kr. for the Elbil preset on 23 November 2026), so the hour is the visitor's to set (`from`, 0–23).
+ */
+export const DEFAULT_FROM = 18;
+
+/** The start hour the inputs name, kl. 18 when none (or a value that is not a whole hour of the day). */
+export function startHour(m: Pick<MoveInputs, "from">): number {
+  const f = m.from;
+  return f !== undefined && Number.isInteger(f) && f >= 0 && f <= 23 ? f : DEFAULT_FROM;
+}
 
 /** The biggest charge that still leaves an hour free on the stated charger (23 × 11 = 253 kWh). */
 export const MAX_KWH = MAX_MOVE_HOURS * CHARGER_KW;
@@ -40,8 +53,10 @@ export function moveParams(m: MoveInputs): string {
   if (kwh === null || perWeek === null) return "";
   const otherKwh = preset.editableKwh && kwh !== preset.kwh;
   const otherWeek = perWeek !== preset.perWeek;
-  if (preset.id === DEFAULT_MOVE.preset && !otherKwh && !otherWeek) return "";
-  return `&flyt=${preset.id}${otherKwh ? `&kwh=${kwh}` : ""}${otherWeek ? `&gange=${perWeek}` : ""}`;
+  const from = startHour(m);
+  const otherFrom = from !== DEFAULT_FROM;
+  if (preset.id === DEFAULT_MOVE.preset && !otherKwh && !otherWeek && !otherFrom) return "";
+  return `&flyt=${preset.id}${otherKwh ? `&kwh=${kwh}` : ""}${otherWeek ? `&gange=${perWeek}` : ""}${otherFrom ? `&fra=${from}` : ""}`;
 }
 
 // A link number: digits with one optional full stop or comma. Read strictly, so "1.125" is 1,125 kWh and not the
@@ -62,17 +77,22 @@ export function readMoveParams(p: URLSearchParams): MoveInputs | null {
   const own = presetInputs(preset.id);
   const k = linkNum(p.get("kwh"));
   const w = linkNum(p.get("gange"));
+  // A whole hour 0–23 written as digits; anything else keeps kl. 18, the same fallback as a rejected number.
+  const f = p.get("fra")?.trim() ?? "";
+  const from = /^\d{1,2}$/.test(f) ? startHour({ from: Number(f) }) : DEFAULT_FROM;
   return {
     preset: preset.id,
     kwh: preset.editableKwh && k !== null && k <= MAX_KWH ? da(k) : own.kwh,
     perWeek: w !== null && w <= MAX_PER_WEEK ? da(w) : own.perWeek,
+    ...(from !== DEFAULT_FROM ? { from } : {}),
   };
 }
 
-/** How the share row names a calculation it hands over: "din beregning (Elbil, 40 kWh, 5 gange om ugen)". */
+/** How the share row names a calculation it hands over: "din beregning (Elbil, 40 kWh, 5 gange om ugen, start kl. 21)". */
 export function moveWhat(m: MoveInputs): string | null {
   if (!moveParams(m)) return null;
   const { preset, kwh, perWeek } = moveValues(m) as { preset: (typeof PRESETS)[number]; kwh: number; perWeek: number };
   const n = (v: number) => fixed(v, v % 1 ? 1 : 0);
-  return `din beregning (${preset.label}${preset.editableKwh ? `, ${n(kwh)} kWh` : ""}, ${n(perWeek)} ${perWeek === 1 ? "gang" : "gange"} om ugen)`;
+  const from = startHour(m);
+  return `din beregning (${preset.label}${preset.editableKwh ? `, ${n(kwh)} kWh` : ""}, ${n(perWeek)} ${perWeek === 1 ? "gang" : "gange"} om ugen${from !== DEFAULT_FROM ? `, start kl. ${hh(from)}` : ""})`;
 }

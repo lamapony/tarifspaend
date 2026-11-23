@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams } from "@/lib/moveLink";
+import { DEFAULT_FROM, DEFAULT_MOVE, MAX_KWH, moveParams, moveWhat, presetInputs, readMoveParams, startHour } from "@/lib/moveLink";
 
 const read = (s: string) => readMoveParams(new URLSearchParams(s));
 
@@ -66,5 +66,36 @@ describe("moveWhat (the share row's caption)", () => {
     expect(moveWhat({ preset: "elbil", kwh: "40", perWeek: "5" })).toBe("din beregning (Elbil, 40 kWh, 5 gange om ugen)");
     expect(moveWhat({ preset: "elbil", kwh: "22,5", perWeek: "1" })).toBe("din beregning (Elbil, 22,5 kWh, 1 gang om ugen)");
     expect(moveWhat(presetInputs("varmepumpe"))).toBe("din beregning (Varmepumpe, 7 gange om ugen)");
+  });
+});
+
+describe("the start hour (fra)", () => {
+  it("stays out of the link at kl. 18 and goes in for any other hour", () => {
+    expect(moveParams({ ...DEFAULT_MOVE, from: 18 })).toBe("");
+    expect(moveParams({ ...DEFAULT_MOVE, from: 21 })).toBe("&flyt=elbil&fra=21");
+    expect(moveParams({ ...DEFAULT_MOVE, from: 0 })).toBe("&flyt=elbil&fra=0");
+    expect(moveParams({ preset: "elbil", kwh: "40", perWeek: "5", from: 17 })).toBe("&flyt=elbil&kwh=40&gange=5&fra=17");
+    expect(moveParams({ ...presetInputs("opvask"), from: 20 })).toBe("&flyt=opvask&fra=20");
+  });
+
+  it("round-trips, and a link without fra is kl. 18", () => {
+    for (const m of [
+      { ...DEFAULT_MOVE, from: 21 },
+      { preset: "elbil", kwh: "40", perWeek: "5", from: 0 },
+      { ...presetInputs("vask-tor"), from: 23 },
+    ])
+      expect(read(moveParams(m).slice(1))).toEqual(m);
+    expect(startHour(read("flyt=elbil")!)).toBe(DEFAULT_FROM);
+  });
+
+  it("reads only a whole hour of the day, else kl. 18", () => {
+    for (const bad of ["24", "-1", "21.5", "9pm", "", "021", "1e1"]) expect(startHour(read(`flyt=elbil&fra=${bad}`)!)).toBe(18);
+    expect(read("flyt=elbil&fra=07")?.from).toBe(7);
+    expect(startHour({ from: 3.5 })).toBe(18);
+  });
+
+  it("is named in the share row's caption when it is not kl. 18", () => {
+    expect(moveWhat({ ...DEFAULT_MOVE, from: 21 })).toBe("din beregning (Elbil, 18 kWh, 3 gange om ugen, start kl. 21)");
+    expect(moveWhat({ ...presetInputs("varmepumpe"), from: 18 })).toBe("din beregning (Varmepumpe, 7 gange om ugen)");
   });
 });
