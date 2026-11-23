@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerFigures } from "@/components/AnswerFigures";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
+import { CompanyKommuner } from "@/components/CompanyKommuner";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
@@ -133,6 +134,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Tariffen som offentliggjort
         </a>
       </div>
+      {/* T5: a visitor from a search can check that this is their company before reading its prices. */}
+      <CompanyKommuner number={c.number} />
       <CompanyFlags company={c} />
 
       {/* From 1024 px the published tariff sits beside the chart (adopted from variant B in v2-r1). */}
