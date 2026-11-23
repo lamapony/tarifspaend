@@ -144,3 +144,8 @@ No third-party requests, no cookies, no analytics.
   (40 kWh, 5 times a week) sent a friend the preset's saving. The link now adds `&flyt=…[&kwh=…][&gange=…]` once the
   inputs are not the first preset's, and the share line names "din beregning (…)". Never an invalid field; a rejected
   number in a link falls back to the preset's own number, not an error. The address bar stays the company link.
+- Funnel 2026-11-23 (6): a direct visitor to the ranking (header, a search) scrolled to find their row among 35: on a phone
+  the median row ended 2.57 screens down, the last 4.10 (ROUNDS.md, open after v2-r2, item 4). "Find dit netselskab i listen"
+  at the top of the list panel is a native select, A–Å, that sets `#<slug>`: the same marked row and way back as "Sammenlign
+  med de andre". It says the rank to screen readers in a status line, never adds a second rank figure on screen, and is
+  hidden without JavaScript. Nothing stored.

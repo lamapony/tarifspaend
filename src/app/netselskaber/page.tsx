@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BackToPrice } from "@/components/BackToPrice";
 import { Dec, fracLen } from "@/components/Dec";
+import { FindRow } from "@/components/FindRow";
 import { Page } from "@/components/Site";
 import { RowNotes, SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
@@ -57,6 +58,16 @@ export default function Leaderboard() {
       />
       <section aria-labelledby="liste" className={`mt-6 ${PANEL}`}>
         <h2 id="liste" className="sr-only">Rangliste</h2>
+        {/* A direct visitor jumps to their own row instead of scrolling through every company. */}
+        <FindRow
+          ranked={ranked}
+          rows={lb.map((x) => ({
+            slug: x.company.slug,
+            name: x.company.name,
+            rank: x.status === "ranked" ? x.rank : null,
+            peak: x.status === "ranked" ? published(x.peak) : null,
+          }))}
+        />
         {/* One labelled line per term, so the labels in the rows are explained once. */}
         <div className="space-y-1 text-[0.875rem] leading-relaxed text-muted" data-testid="leaderboard-notes">
           <p>

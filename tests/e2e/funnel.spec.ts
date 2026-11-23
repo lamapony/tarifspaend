@@ -424,3 +424,35 @@ test('"trefor elnet" finds both TREFOR companies instead of the no-match helper'
   await expect(box).toHaveValue(trefor[0].name);
   expect(page.url()).toContain(`#selskab=${trefor[0].slug}`);
 });
+
+// A direct visitor (header, search) had to scroll up to four phone screens to find their row among the companies.
+test("the ranking's company select jumps to the visitor's row, marks it, and names the rank for screen readers", async ({ page }) => {
+  await page.goto("/netselskaber");
+  const select = page.getByLabel("Find dit netselskab i listen");
+  // Above the list, in the first phone screen.
+  await expect(select).toBeInViewport();
+  await expect(select).toHaveValue("");
+  // Alphabetical, every company once (ranked or not).
+  const labels = (await select.locator("option").allTextContents()).slice(1);
+  expect(labels).toEqual(companies.map((c) => c.name).sort((a, b) => a.localeCompare(b, "da")));
+
+  // The last ranked row: the deepest one a visitor would scroll to.
+  const rows = page.getByTestId("leaderboard").locator("tbody tr");
+  const deepId = (await rows.evaluateAll((trs) => trs.filter((t) => t.querySelector("[data-spread]")).map((t) => t.id))).at(-1)!;
+  const deep = companies.find((c) => c.slug === deepId)!;
+  const row = page.locator(`tr[id="${deep.slug}"]`);
+  await expect(row).not.toBeInViewport();
+  await select.selectOption(deep.slug);
+  expect(page.url()).toContain(`/netselskaber#${deep.slug}`);
+  await expect(row).toBeInViewport();
+  await expect(row.getByTestId("row-back")).toBeVisible();
+  await expect(row.getByTestId("row-back")).toHaveAttribute("href", `/#selskab=${deep.slug}`);
+  const rank = (await row.locator("td").first().textContent())!.trim();
+  await expect(page.getByRole("status").filter({ hasText: deep.name })).toHaveText(new RegExp(`er nr\\. ${rank} af \\d+, [\\d,]+ kr\\./kWh kl\\. 18–19`));
+  // The closing link now names the company too.
+  await expect(page.getByTestId("back-to-price")).toContainText(deep.name);
+
+  // Opened on a row ("Sammenlign med de andre"), the select already shows that company.
+  await page.goto(`/netselskaber#${defaultCompany.slug}`);
+  await expect(page.getByLabel("Find dit netselskab i listen")).toHaveValue(defaultCompany.slug);
+});
