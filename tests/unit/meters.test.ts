@@ -20,12 +20,25 @@ describe("kommunerFor (company page: where it has meters)", () => {
     expect(reb.name).toBe("Rebild");
     expect(aal).toMatchObject({ name: "Aalborg", mps: 874 });
     expect(aal.share).toBeCloseTo((874 / 120874) * 100, 6);
-    expect(kommunerFor("085", list)).toEqual([{ code: "825", name: "Læsø", mps: 3000, share: 100 }]);
+    expect(kommunerFor("085", list)).toEqual([{ code: "825", name: "Læsø", mps: 3000, share: 100, others: [] }]);
   });
   it("a single stray meter still counts; a zero count does not; an unknown company has none", () => {
     expect(kommunerFor("740", list).map((r) => r.name)).toEqual(["Greve", "København"]);
     expect(kommunerFor("791", list).some((r) => r.name === "Greve")).toBe(false);
     expect(kommunerFor("999", list)).toEqual([]);
+  });
+  it("names the other companies with meters in a shared kommune, most meters first, with their shares", () => {
+    const aal = kommunerFor("016", list).find((r) => r.name === "Aalborg")!;
+    expect(aal.others).toHaveLength(1);
+    expect(aal.others[0]).toMatchObject({ number: "344", mps: 120000 });
+    expect(aal.others[0].share + aal.share).toBeCloseTo(100, 9);
+    // The majority company sees the minority one, however small.
+    expect(kommunerFor("791", list).find((r) => r.name === "København")!.others).toMatchObject([{ number: "740", mps: 1 }]);
+    // A company with zero meters in the kommune is not a candidate; a kommune with one company names no others.
+    expect(kommunerFor("740", list).find((r) => r.name === "Greve")!.others).toEqual([]);
+    expect(kommunerFor("791", list).find((r) => r.name === "Frederiksberg")!.others).toEqual([]);
+    const three = [{ code: "1", name: "X", companies: [{ number: "a", mps: 5 }, { number: "b", mps: 50 }, { number: "c", mps: 20 }] }];
+    expect(kommunerFor("a", three)[0].others.map((o) => o.number)).toEqual(["b", "c"]);
   });
   it("Danish order puts Aa words last and æ, ø, å after z", () => {
     const l = ["Aabenraa", "Ærø", "Odense", "Zealand"].map((name, i) => ({ code: String(i), name, companies: [{ number: "1", mps: 1 }] }));

@@ -16,9 +16,9 @@ const load = (f: string) => JSON.parse(readFileSync(path.join(dir, f), "utf8"));
 
 export const { companies, asOf } = load("companies.json") as { asOf: string; companies: { number: string; slug: string; name: string; zone: string }[] };
 export const { tariffs, energinet } = load("tariffs.json") as { tariffs: Record<string, { codes: string[]; rows: Row[] }>; energinet: Record<string, Row[]> };
-const kommuneMap = (load("kommuner.json") as { kommuner: Record<string, { name: string; companies: { number: string }[] }> }).kommuner;
-/** Kommuner as in data/kommuner.json, most companies first (a kommune with several companies exercises the helper best). */
-export const kommuner = Object.values(kommuneMap).sort((a, b) => b.companies.length - a.companies.length || a.name.localeCompare(b.name, "da"));
+const kommuneMap = (load("kommuner.json") as { kommuner: Record<string, { name: string; companies: { number: string; mps: number }[] }> }).kommuner;
+/** Kommuner as in data/kommuner.json (with their code), most companies first (a kommune with several companies exercises the helper best). */
+export const kommuner = Object.entries(kommuneMap).map(([code, k]) => ({ code, ...k })).sort((a, b) => b.companies.length - a.companies.length || a.name.localeCompare(b.name, "da"));
 /** The company the home page shows before a choice (src/lib/constants.ts). */
 export const defaultCompany = companies.find((c) => c.number === DEFAULT_COMPANY)!;
 const crosscheck = load("manual/crosscheck.json") as Record<string, Parameters<typeof checkedRow>[0]>;

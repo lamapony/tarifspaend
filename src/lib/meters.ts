@@ -3,12 +3,15 @@ import type { AppData } from "./types";
 
 type KommuneList = AppData["kommuner"]["list"];
 
-export type KommuneMeters = { code: string; name: string; mps: number; share: number };
+/** Another company with meters in the same kommune: its number, count and share of the kommune's meters (0–100). */
+export type OtherMeters = { number: string; mps: number; share: number };
+export type KommuneMeters = { code: string; name: string; mps: number; share: number; others: OtherMeters[] };
 
 /**
  * Every kommune where a company has consumption metering points (E17), with its count and its share of the kommune's
- * meters (0–100). Sorted by name (Danish order), so a visitor can find their own kommune in the list. Empty when the
- * metering data names the company nowhere.
+ * meters (0–100), and the other companies with meters there (most meters first), so a visitor whose kommune is shared
+ * can see who else it might be. Sorted by name (Danish order), so a visitor can find their own kommune in the list.
+ * Empty when the metering data names the company nowhere.
  */
 export function kommunerFor(number: string, list: KommuneList): KommuneMeters[] {
   const out: KommuneMeters[] = [];
@@ -16,7 +19,11 @@ export function kommunerFor(number: string, list: KommuneList): KommuneMeters[] 
     const mine = k.companies.find((c) => c.number === number);
     if (!mine || mine.mps <= 0) continue;
     const total = k.companies.reduce((a, c) => a + c.mps, 0);
-    out.push({ code: k.code, name: k.name, mps: mine.mps, share: (mine.mps / total) * 100 });
+    const others = k.companies
+      .filter((c) => c.number !== number && c.mps > 0)
+      .map((c) => ({ number: c.number, mps: c.mps, share: (c.mps / total) * 100 }))
+      .sort((a, b) => b.mps - a.mps || a.number.localeCompare(b.number));
+    out.push({ code: k.code, name: k.name, mps: mine.mps, share: (mine.mps / total) * 100, others });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, "da"));
 }
