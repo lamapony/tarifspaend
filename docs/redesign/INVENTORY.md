@@ -237,6 +237,7 @@ New test ids: `answer`, `answer-title`, `answer-figures`, `gap`, `move`, `move-s
 | Home wide grid | readout middle, Flyt left (focus went readout first) | readout left, Flyt middle, notes right (DOM order); columns 22 rem / 1fr / 1fr |
 | Flyt: legend "Hvad vil du flytte?" | visible 16 px | screen-reader only (the heading and its question name the chips) |
 | Flyt: hours | always the preset's hours | Elbil: max(preset hours, ceil(kWh / 11)) on the stated 11 kW charger (`CHARGER_KW`, antagelse); the costs line names the real hours |
+| Flyt: Elbil kWh above 253 | a saving from hours counted twice (300 kWh: 28 h, "Kl. 18–22", 69,74 kr. pr. gang, ca. 4.914 kr.) | `kwh-error`: "Med en 11 kW-lader fylder X kWh hele døgnet … højst 253 kWh", no per-run or period figure (`MAX_MOVE_HOURS` × `CHARGER_KW`) |
 | Flyt: `move-assumptions` | preset text even after edits | "Du regner med X kWh N gange om ugen[, ladet over H timer med en 11 kW-lader (antagelse)]. Forvalget: …" once an input differs |
 | Flyt: period figure on the other season | counted today's rows | counts only the shown row's days (`rowSavingLabel`: "på N dage med sommertariffen, X til og med Y"); new `year-none` for an ended row |
 | Flyt: next-tariff note | also when the per-run saving does not change | only when it changes |

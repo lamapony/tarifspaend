@@ -38,6 +38,14 @@ describe("loads (docs/MODEL.md, case B)", () => {
     expect(cheapestStart(totals, 10, 2)).toEqual({ start: 0, cost: 10 });
     expect(moveSaving(totals, 10, 2, 18)).toEqual({ from: 18, fromCost: 40, to: 0, toCost: 10, saving: 30 });
   });
+  it("has nothing to move for a load that fills the day", () => {
+    // 23 hours still leave one hour out, so a start can skip the dearest hour.
+    expect(moveSaving(totals, 23, 23, 18)).not.toBeNull();
+    // 24 hours cover every hour once, so every start costs the same. 28 hours count four hours twice, so a "saving" would
+    // only come from which four the wrap-around repeats.
+    expect(moveSaving(totals, 24, 24, 18)).toBeNull();
+    expect(moveSaving(totals, 300, 28, 18)).toBeNull();
+  });
   it("names the Tarifmodel 3.0 bands", () => {
     expect([0, 5, 6, 16, 17, 20, 21, 23].map(band)).toEqual(["lavlast", "lavlast", "højlast", "højlast", "spidslast", "spidslast", "højlast", "højlast"]);
   });

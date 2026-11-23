@@ -276,3 +276,24 @@ test("the method page's worked example is worked for the visitor's company, so i
   await page.goto("/metode?selskab=findes-ikke");
   await expect(example).toContainText(`Eksempel: ${defaultCompany.name} kl.`);
 });
+
+test("a charge that fills the whole day asks for one charge instead of showing a saving", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Elbil", { exact: true }).click();
+  const kwh = page.getByLabel("kWh pr. gang");
+  const before = await kwh.evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
+  // 253 kWh is 23 hours on the 11 kW charger: one hour is left out, so a start can still be chosen.
+  await kwh.fill("253");
+  await expect(kwh).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByTestId("move-costs")).toContainText("Billigste start");
+  // A month's charging typed as one charge needs 28 hours: no start is cheaper, so no per-run or period figure.
+  await kwh.fill("300");
+  await expect(kwh).toHaveAttribute("aria-invalid", "true");
+  await expect(kwh).toHaveAccessibleDescription(/fylder 300 kWh hele døgnet.*højst 253 kWh/);
+  await expect(page.getByTestId("move-saving")).toHaveText("Du sparer – pr. gang");
+  await expect(page.getByTestId("year")).toHaveCount(0);
+  expect(await kwh.evaluate((e) => e.getBoundingClientRect().top + window.scrollY)).toBe(before);
+  await kwh.fill("30");
+  await expect(kwh).toHaveAttribute("aria-invalid", "false");
+  await expect(page.getByTestId("year")).toBeVisible();
+});

@@ -53,7 +53,9 @@ are over the daily hour values.
 ### Loads ("flyt forbruget")
 A run uses *kWh* spread evenly over *n* whole clock hours from start *s*: `cost(s) = Σ_{i<n} total_{(s+i) mod 24} × kWh / n`.
 Hours past midnight wrap to 00:00 of the same representative day. The cheapest start minimises `cost(s)`; saving =
-`cost(18) − cost(best)` for the tariff row on screen.
+`cost(18) − cost(best)` for the tariff row on screen. A load of 24 hours or more has no saving (`MAX_MOVE_HOURS` = 23):
+it covers every clock hour, and past 24 the wrap-around counts some hours twice. On the 11 kW charger that caps a typed
+EV charge at 23 × 11 = 253 kWh; above it the calculator asks for one charge instead of showing a figure.
 
 Longer-term figure (`yearlySaving`): counted day by day over the next 364 days (52 weeks). Runs per week are spread
 evenly over the 7 days, so each day earns per-run saving × runs per week ÷ 7 at the row in force on that day. Days with no
