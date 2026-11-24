@@ -202,3 +202,7 @@ No third-party requests, no cookies, no analytics.
   source (forbrug.dk, `GRID_FIXED`), and offers "Beregn, hvad du sparer" (the named company's calculator, else `#vis=flyt`
   on the preset, still called a preset). The company page says it after the chart, above its calculator button, never in
   the head (it pushed the answer figures below the first screen). Nothing stored.
+- Funnel 2026-11-24 (8): at 360 px (the primary phone) the semibold current link made the header's nav 3 px too wide, so the
+  ranking and every company page opened with a two-line header (89 px, not 45) and a search visitor's answer figures ended
+  at 0.989 of the first screen (0.93 after). Each nav label reserves its semibold width (an aria-hidden copy), the last
+  link's padding hangs into the page margin, and the header is one line from 347 px on every page. Below that it wraps.
