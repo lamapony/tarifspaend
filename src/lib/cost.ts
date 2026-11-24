@@ -277,6 +277,21 @@ export function rankWords({ rank, dearRank }: { rank: number; dearRank: number }
   return rank <= dearRank ? `den ${rank}. billigste` : `den ${dearRank}. dyreste`;
 }
 
+/**
+ * The home panel's rank sentence (T5 asked from a friend's link: "is my company dear?"). Before it, the home page named
+ * no rank; the answer took a tap on "Sammenlign med de andre" and a scroll to the row. The rank is the ranking's own
+ * (built on asOf, ties shared), so it is only said while the panel shows the very row the ranking ranked: another season,
+ * a later tariff, or an Aal slice that has ended would put a rank under figures it was not built from. Unranked (0 in
+ * every hour, or no row) says nothing.
+ */
+export function rankLine(board: ReturnType<typeof leaderboard>, company: Company, row: PriceRow | null | undefined): string | null {
+  const me = board.find((x) => x.company.number === company.number);
+  if (!me || me.status !== "ranked" || !me.row || !row) return null;
+  if (me.row.code !== row.code || me.row.validFrom !== row.validFrom) return null;
+  const ranked = board.filter((x) => x.status === "ranked").length;
+  return `Nettariffen kl.\u00a018–19 er ${rankWords(me)} af ${ranked}.`;
+}
+
 export type YearSaving = {
   total: number;
   /** Days out of the next 364 with a published tariff (and a computable saving). */

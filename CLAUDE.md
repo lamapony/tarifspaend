@@ -228,3 +228,10 @@ No third-party requests, no cookies, no analytics.
   1 December, Elektrus 0,3263 to 0,668 from 1 January), 7 a cheaper one, 1 the same, and Kimbrer goes from a published 0. The note now adds "Da stiger
   nettariffen kl. 18–19 fra X til Y kr./kWh ekskl. moms" (or "falder", or "Da er … den samme, X"), both values as published
   (`nextPeakChange` in `src/lib/cost.ts`). No sentence over a missing hour or a published 0 (a 0 is not a free grid).
+- Funnel 2026-11-24 (o): a visitor from a friend's link (T1) saw their company's two prices on the home page but no rank, so
+  "is it dear?" took a tap on "Sammenlign med de andre" and a scroll to the row; the rank lived only on the ranking and the
+  company page. The zone line now says the ranking's own rank before that link ("Nettariffen kl. 18–19 er den 3. dyreste af
+  34."), with the same words and shared ties as the company page (`rankLine` in `src/lib/cost.ts`). Only while the panel
+  shows the very row the ranking ranked (asOf): the other season, a later tariff or an ended Aal slice gets no rank, and an
+  unranked company (0 in every hour) none. The answer figures move down 0.02–0.03 viewports on a phone and stay in the
+  first screen.
