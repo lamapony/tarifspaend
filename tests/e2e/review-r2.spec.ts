@@ -125,6 +125,29 @@ test("404: a far miss shows no guess row, with or without the bundle", async ({ 
   await expect(page.getByText("Mente du")).toBeHidden();
 });
 
+// A visitor who cuts a company address short ("/netselskab/radius-elnet" to "/netselskab") wants the list of companies;
+// the plain guess named Netselskabet Elværk, whose slug starts with the folder's name, as the page they meant.
+test("404: the company folder with no company offers the ranking, with or without the bundle", async ({ page }) => {
+  for (const blocked of [true, false]) {
+    if (blocked) await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    else await page.unroute("**/_next/static/chunks/**");
+    for (const path of ["/netselskab", "/netselskab/"]) {
+      const resp = await page.goto(path);
+      expect(resp?.status(), path).toBe(404);
+      if (!blocked) await page.waitForLoadState("networkidle");
+      const guess = page.getByTestId("guess");
+      await expect(guess, path).toBeVisible();
+      await expect(guess.getByRole("link"), path).toHaveCount(1);
+      await expect(guess.getByRole("link", { name: "Alle netselskaber", exact: true })).toHaveAttribute("href", "/netselskaber");
+    }
+  }
+  // A company under the folder still gets its own guess and not the ranking.
+  await page.goto(`/netselskab/${defaultCompany.slug.slice(0, -2)}`);
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("guess").getByRole("link")).toHaveCount(1);
+  await expect(page.getByTestId("guess").getByRole("link", { name: defaultCompany.name, exact: true })).toBeVisible();
+});
+
 // Chromium reports no layout-shift entries under mobile emulation (isMobile), so this one test runs without it.
 test.describe("404 layout shift", () => {
   test.use({ isMobile: false });
@@ -144,7 +167,7 @@ test.describe("404 layout shift", () => {
     });
     const first = (c: { slug: string }) => c.slug.split("-")[0];
     const shared = companies.find((c) => first(c).length >= 3 && companies.filter((x) => first(x) === first(c)).length === 2);
-    for (const path of [`/netselskab/${defaultCompany.slug.slice(0, -2)}`, ...(shared ? [`/netselskab/${first(shared)}`] : [])]) {
+    for (const path of [`/netselskab/${defaultCompany.slug.slice(0, -2)}`, ...(shared ? [`/netselskab/${first(shared)}`] : []), "/netselskab"]) {
       await page.goto(path);
       await expect(page.getByTestId("guess")).toBeVisible();
       await page.waitForLoadState("networkidle");
