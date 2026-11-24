@@ -2,7 +2,7 @@
 
 import { SourceLine } from "@/components/SourceLine";
 import { CHARGER_KW, PRESETS } from "@/lib/constants";
-import { dayProfile, MAX_PER_WEEK, moveSaving, rowSavingLabel, savingLabel, wholeParts, yearlySaving, YEAR_DAYS, type Components, type SavingPart } from "@/lib/cost";
+import { dayProfile, MAX_PER_WEEK, zeroGrid, moveSaving, rowSavingLabel, savingLabel, wholeParts, yearlySaving, YEAR_DAYS, type Components, type SavingPart } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, fixed, hh, kr, parseNum, rangeDa, wholeKr } from "@/lib/format";
 import { hourlyPrices } from "@/lib/tariff-core.mjs";
@@ -172,7 +172,10 @@ export function MoveBlock({
         </p>
         {flatGrid && (
           <p className="mt-2 text-[0.875rem] text-muted" data-testid="flat-grid-note">
-            Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet.
+            {/* A row published as 0 is not a flat tariff: the nettarif's part of the saving is missing, not nothing. */}
+            {zeroGrid(profile)
+              ? "Prislisten viser nettariffen som 0 i alle timer, så beløbet pr. gang er kun spotgennemsnittets forskel; netselskabets del mangler."
+              : "Den viste nettarif er den samme i alle døgnets timer, så besparelsen pr. gang kommer fra spotgennemsnittet."}
           </p>
         )}
       </div>

@@ -70,6 +70,29 @@ test("zero row is shown as published, flagged and not ranked", async ({ page }) 
   }
 });
 
+test("a zero row states no whole price, gap or saving on the company page, the home page and the snippet", async ({ page }) => {
+  // Funnel 2026-11-24 (9): the kommune helper and the ranking refuse to price a row published as 0, but "Vælg" opened
+  // "Hele prisen kl. 18–19: 2,71", "0,96 kr. mere end kl. 02–03", "Nettariffen er den samme i de to timer" and a saving.
+  test.skip(zero.length === 0, "no company publishes an all-zero current row in this snapshot");
+  for (const c of zero) {
+    for (const url of [`/netselskab/${c.slug}`, `/#selskab=${c.slug}`]) {
+      await page.goto(url);
+      const answer = page.getByTestId("answer");
+      await expect(page.getByTestId("answer-title"), url).toHaveText("Pris pr. kWh uden nettarif, time for time");
+      await expect(answer.locator("dt"), url).toHaveText([/^Uden nettarif kl\. 18–19,/, /^Uden nettarif kl\. 02–03,/]);
+      await expect(answer, url).not.toContainText("Hele prisen");
+      await expect(page.getByTestId("gap"), url).toHaveText(/^Det er ikke hele prisen: netselskabets nettarif mangler/);
+      await expect(page.getByTestId("answer-saving"), url).toHaveCount(0);
+    }
+    // The calculator stays (it is the way to the 2027 rows), and says its per-run figure lacks the nettarif's part.
+    await expect(page.getByTestId("flat-grid-note")).toContainText("netselskabets del mangler");
+    await page.goto(`/netselskab/${c.slug}`);
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description).toContain("prislisten viser nettariffen som 0 kr. i alle timer");
+    expect(description).not.toMatch(/hele prisen\.|er 0 kr\.\/kWh/);
+  }
+});
+
 test("leaderboard ranks by the 18:00 tariff and explains flat tariffs", async ({ page }) => {
   await page.goto("/netselskaber");
   const peaks = (await page.locator('[data-testid="leaderboard"] tbody tr').evaluateAll((rows) =>

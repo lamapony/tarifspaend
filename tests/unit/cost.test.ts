@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -376,5 +376,23 @@ describe("priceGap (docs/MODEL.md, case E)", () => {
     expect(priceGap(missing)).toBeNull();
     const same = Array.from({ length: 24 }, () => flatNight);
     expect(priceGap(same)).toMatchObject({ gap: 0, gridShare: null, spotShare: null });
+  });
+});
+
+describe("zeroGrid: a row published as 0 in every hour", () => {
+  const c = { transmission: 0.043, system: 0.072, elafgift: 0.008 };
+  it("is true only when every hour's nettarif is 0, never for a missing hour or a flat non-zero tariff", () => {
+    const zero = Array.from({ length: 24 }, (_, h) => hourComponents(h === 18 ? 2000 : 400, 0, c));
+    expect(zeroGrid(zero)).toBe(true);
+    expect(zeroGrid(zero.map((p, h) => (h === 5 ? hourComponents(400, null, c) : p)))).toBe(false);
+    expect(zeroGrid(Array.from({ length: 24 }, () => hourComponents(400, 0.4, c)))).toBe(false);
+    expect(zeroGrid([])).toBe(false);
+  });
+  it("matches the leaderboard's zero status for every company in the snapshot", () => {
+    for (const x of leaderboard(data.companies, data.asOf)) {
+      if (!x.row) continue;
+      const p = dayProfile(x.row, data.spot.zones[x.company.zone], data.energinet, data.asOf);
+      expect(zeroGrid(p), x.company.name).toBe(x.status === "zero");
+    }
   });
 });

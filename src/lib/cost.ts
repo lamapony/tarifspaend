@@ -123,6 +123,15 @@ export type PriceGap = {
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /**
+ * True when the shown row publishes a nettarif of 0 in every hour (Kimbrer's Sep.–Dec. 2026 row). Its totals are then
+ * spot, Energinet, elafgift and moms only: not the whole price, and no gap or saving conclusion may be drawn over them
+ * (the same rule the kommune helper and the ranking follow). A missing hour is not zero.
+ */
+export function zeroGrid(profile: Components[]): boolean {
+  return profile.length > 0 && profile.every((p) => p.grid === 0);
+}
+
+/**
  * The evening–night gap of the whole price and how much of it is nettarif. Missing input → null (never 0). The shares
  * are only given when the gap is positive and every part is known; Energinet and elafgift are flat by hour, so the two
  * shares add up to 1 when nothing else moves.

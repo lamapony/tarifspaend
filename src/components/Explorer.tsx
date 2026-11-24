@@ -14,7 +14,7 @@ import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { priceSpread, shareDa } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, runMove, shareHash, type MoveInputs } from "@/lib/moveLink";
-import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow, zeroGrid } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, hh, kr, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
@@ -522,8 +522,9 @@ export function Explorer() {
         // phone (2.02 at 375 × 812, 1.13 at 1440), past the readout. One line under the answer states it for the first
         // preset as the calculator opens (Elbil, 18 kWh, from kl. 18), with the same helper, and names those inputs. It
         // does not follow what the visitor types below: a line above the inputs that changed height would move the box
-        // under the finger. Not shown when kl. 18 is already the cheapest start (nothing to save).
-        const run = runMove(profile.map((p) => p.total), DEFAULT_MOVE);
+        // under the finger. Not shown when kl. 18 is already the cheapest start (nothing to save), nor on a row published
+        // as 0 in every hour: a saving from spot alone, stated under the answer, reads as the visitor's whole saving.
+        const run = zeroGrid(profile) ? null : runMove(profile.map((p) => p.total), DEFAULT_MOVE);
         const savingLine =
           run && run.move.saving >= 0.005 ? (
             <p className="mt-3 text-[1rem]" data-testid="answer-saving">

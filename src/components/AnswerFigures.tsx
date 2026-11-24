@@ -1,10 +1,18 @@
 import { fixed, hourRange } from "@/lib/format";
-import { priceGap, type Components } from "@/lib/cost";
+import { priceGap, zeroGrid, type Components } from "@/lib/cost";
 
 const pct = (v: number) => `${fixed(v * 100, 0)} %`;
 
+/** Title, caption and figure label while the shown row publishes 0 in every hour (`zeroGrid`). */
+export const ZERO_TITLE = "Pris pr. kWh uden nettarif, time for time";
+export const ZERO_CAPTION = "Det er ikke hele prisen: netselskabets nettarif mangler, fordi prislisten viser den som 0.";
+const ZERO_LABEL = "Uden nettarif";
+
 /** One sentence on what the gap is made of (nettarif first: it is the subject). Null when there is nothing honest to say. */
 export function gapCaption(profile: Components[]): string | null {
+  // A row published as 0 in every hour: the figures lack the nettarif, so the caption says so instead of drawing a
+  // conclusion ("Nettariffen er den samme i de to timer") over a 0 no one should read as free.
+  if (zeroGrid(profile)) return ZERO_CAPTION;
   const g = priceGap(profile);
   if (!g || g.gap <= 0 || g.gridShare === null) return null;
   const rest = g.spotShare !== null && Math.abs(g.gridShare + g.spotShare - 1) < 1e-9;
@@ -18,6 +26,7 @@ export function gapCaption(profile: Components[]): string | null {
 
 /** The finding the chart proves: "Kl. 18–19 koster en kWh 2,11 kr. mere end kl. 02–03". Falls back to the label. */
 export function gapTitle(profile: Components[]): string {
+  if (zeroGrid(profile)) return ZERO_TITLE;
   const g = priceGap(profile);
   if (!g || g.gap <= 0) return "Pris pr. kWh, time for time";
   return `Kl. ${hourRange(18)} koster en kWh ${fixed(g.gap)} kr. mere end kl. ${hourRange(2)}`;
@@ -26,6 +35,7 @@ export function gapTitle(profile: Components[]): string {
 /**
  * The answer: the whole price per kWh at 18–19 and at 02–03, incl. moms (computed totals, 2 decimals). With `finding`,
  * a title stating the gap sits above and a caption naming the nettarif share below; otherwise the plain label title.
+ * On a row published as 0 in every hour the figures are labelled "Uden nettarif" under a plain title, with one caption.
  */
 export function AnswerFigures({
   profile,
@@ -38,11 +48,12 @@ export function AnswerFigures({
   as?: "h2" | "h3";
   id?: string;
 }) {
-  const caption = finding ? gapCaption(profile) : null;
+  const zero = zeroGrid(profile);
+  const caption = finding || zero ? gapCaption(profile) : null;
   return (
     <div data-testid="answer">
       <H id={id} className={finding ? "text-[1.25rem] font-semibold leading-snug" : H === "h2" ? "text-[1.25rem] font-semibold" : "text-[1rem] font-semibold"} data-testid="answer-title">
-        {finding ? gapTitle(profile) : "Pris pr. kWh, time for time"}
+        {finding || zero ? gapTitle(profile) : "Pris pr. kWh, time for time"}
       </H>
       {/* Side by side when both fit; stacked on a narrow phone or with enlarged text (the container is measured in rem, so
           a larger browser font stacks them too), so "4,01" never prints over "1,90". */}
@@ -52,7 +63,7 @@ export function AnswerFigures({
           <div key={h} className={i ? "@[19rem]:pl-4" : "@[19rem]:pr-4"}>
             {/* Fixed hours (evening peak and night), not the day's extremes: the label says which hour it is. */}
             <dt className="text-[0.875rem] text-muted">
-              <span className="whitespace-nowrap">Hele prisen kl. {hourRange(h)},</span> <span className="whitespace-nowrap">inkl. moms</span>
+              <span className="whitespace-nowrap">{zero ? ZERO_LABEL : "Hele prisen"} kl. {hourRange(h)},</span> <span className="whitespace-nowrap">inkl. moms</span>
             </dt>
             <dd className="text-[1.75rem] font-semibold leading-tight">
               {fixed(profile[h].total)}&nbsp;<span className="text-[1rem] font-normal">kr./kWh</span>

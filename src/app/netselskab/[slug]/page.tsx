@@ -46,9 +46,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // Funnel 2026-11-24: a search for "<company> nettarif" asks "is mine dear?" (T5). The snippet answers it with the
     // page's own rank, first, so it survives truncation; the published value and date follow. Unranked companies keep
     // the plain sentence. "kl. 18–19" as on the page.
+    // A row published as 0 in every hour: the snippet says what the price list shows, not "er 0 kr./kWh" and "hele
+    // prisen", which a searcher would read as a free grid and a full price the page cannot give.
     description:
       me?.status === "ranked"
         ? `${c.name} har ${rankWords(me)} nettarif kl. 18–19 af de ${ranked} i ranglisten: ${published(me.peak as number)} kr./kWh ekskl. moms pr. ${dateDa(data.asOf)}. Alle 24 timer og hele prisen.`
+        : me?.status === "zero"
+        ? `${c.name}: prislisten viser nettariffen som 0 kr. i alle timer pr. ${dateDa(data.asOf)}, så hele prisen kan ikke regnes. Alle perioder som offentliggjort.`
         : `${c.name}: nettarif kl. 18–19 ${peak !== null ? `er ${published(peak)} kr./kWh ekskl. moms ` : ""}pr. ${dateDa(data.asOf)}. Alle 24 timer${seasonsText(c.rows)} og hele prisen.`,
     path: `/netselskab/${c.slug}`,
   });
