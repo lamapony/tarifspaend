@@ -88,6 +88,10 @@ test("the header is one line on every page type at 360 px, and the current link 
   const widths = new Set<number>();
   for (const p of ["/", "/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, `/netselskab/${last.slug}`, "/findes-ikke"]) {
     await page.goto(p);
+    // Measured in the site's font. CI failed on "/" (89 px), the first page this test loads, on every PR since it was
+    // added: there the fallback font can still be on screen, and a fallback wider than Plex (Verdana locally) wraps the
+    // header to the same 89 px. Plex itself leaves 13 px to spare at 360 px.
+    await page.evaluate(() => document.fonts.ready);
     const header = page.getByRole("banner");
     const box = await header.boundingBox();
     expect(box!.height, p).toBeLessThanOrEqual(48);
