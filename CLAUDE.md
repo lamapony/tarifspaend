@@ -47,6 +47,8 @@ No third-party requests, no cookies, no analytics.
   kl. 18–19 af de 34 i ranglisten: …"), within the first 100 characters; unranked pages keep the plain sentence.
 - A notice that depends on the visitor's date is never inserted after mount above content: the static page prints one hidden
   notice per date range and `DatedScript` shows the visitor's one before the first paint (src/lib/notice.ts, src/lib/dated.ts).
+- The ranking's meta description is its H1's finding: the range kl. 18–19, the company at each end ("hos N selskaber" when an
+  end is shared) and the ranked count ("de 34 rangerede"), never every listed company (`leaderboardSnippet` in src/lib/cost.ts).
 - The middle of the ranking (median of the ranked nettariffs kl. 18–19, `medianPeak` in src/lib/cost.ts) is named under the
   ranking's heading and in a ranked company page's head, which also says how far its own value is from it ("0,359 kr./kWh
   højere"); the strip marks it with a long ink tick ("den lange streg"). An odd count prints the published value, an even

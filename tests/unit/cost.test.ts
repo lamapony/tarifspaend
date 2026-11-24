@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, priceGap, rankLine, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, leaderboardSnippet, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, priceGap, rankLine, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -277,6 +277,32 @@ describe("shown row and cross-check (pinned November 2026 fixtures)", () => {
     expect(rankLine(lb, cos[0], null)).toBeNull();
     // A row published as 0 in every hour is not ranked.
     expect(rankLine(lb, kimbrer, kimbrer.rows[0])).toBeNull();
+  });
+  it("the ranking's snippet leads with the range and its two ends, and counts only ranked companies", () => {
+    const flat = (number: string, name: string, p: number): Company => ({
+      ...kimbrer, number, name, slug: name.toLowerCase(), rows: [{ ...row("2026-09-01", null, p), prices: Array(24).fill(p) }],
+    });
+    // Kimbrer (0 in every hour) is listed but not ranked: "de 3", never the 4 companies.
+    const lb = leaderboard([flat("1", "Dyr A/S", 0.9), flat("2", "Mellem A/S", 0.5), flat("3", "Billig A/S", 0.2), kimbrer], "2026-11-18");
+    const s = leaderboardSnippet(lb, "2026-11-18");
+    expect(s).toBe(
+      "Kl. 18–19 spænder nettariffen fra 0,2 kr./kWh hos Billig A/S til 0,9 hos Dyr A/S, blandt de 3 rangerede netselskaber, ekskl. moms pr. 18. november 2026. Find dit selskabs nr. og kl. 02–03.",
+    );
+    // A shared end says how many share it instead of naming one of them.
+    const tied = leaderboard([flat("1", "D", 0.9), flat("2", "B", 0.5), flat("4", "A", 0.2), flat("5", "E", 0.9)], "2026-11-18");
+    expect(leaderboardSnippet(tied, "2026-11-18")).toContain("fra 0,2 kr./kWh hos A til 0,9 hos 2 selskaber,");
+    // Fewer than two ranked rows: no range to state.
+    expect(leaderboardSnippet(leaderboard([flat("1", "D", 0.9), kimbrer], "2026-11-18"), "2026-11-18")).not.toContain("spænder");
+  });
+  it("the ranking's snippet on the live data names the H1's range and the ranked count within its first 160 characters", () => {
+    const lb = leaderboard(data.companies, data.asOf);
+    const ranked = lb.filter((x) => x.status === "ranked");
+    const s = leaderboardSnippet(lb, data.asOf);
+    const head = s.slice(0, 160);
+    expect(head).toContain(`fra ${String(ranked[0].peak).replace(".", ",")} kr./kWh`);
+    expect(head).toContain(`til ${String(ranked[ranked.length - 1].peak).replace(".", ",")} `);
+    expect(head).toContain(`de ${ranked.length} rangerede`);
+    expect(s).not.toMatch(/^Alle /);
   });
   it("rank words: the cheaper half counts from the cheapest, the dearer half from the dearest", () => {
     // 34 ranked without ties, as the leaderboard had on 18 November 2026.

@@ -8,7 +8,7 @@ import { GridFixed } from "@/components/GridFixed";
 import { Page } from "@/components/Site";
 import { RowNotes, SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
-import { isChecked, leaderboard, medianPeak } from "@/lib/cost";
+import { isChecked, leaderboard, leaderboardSnippet, medianPeak } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
@@ -16,7 +16,9 @@ import { PANEL } from "@/lib/ui";
 
 export const metadata: Metadata = pageMeta({
   title: "Nettarif kl. 18–19 hos alle netselskaber | Tarifspænd",
-  description: `Alle ${data.companies.length} netselskaber rangeret efter nettariffen kl. 18–19, med kl. 02–03 ved siden af, pr. ${dateDa(data.asOf)}. Fra Energinets DataHub-prisliste.`,
+  // Funnel 2026-11-24 (q): the snippet said "Alle 35 netselskaber rangeret" over a page that ranks 34, and gave a searcher
+  // no figure to judge. It now leads with the H1's range, the two companies at its ends and the ranked count.
+  description: leaderboardSnippet(leaderboard(data.companies, data.asOf), data.asOf),
   path: "/netselskaber",
 });
 
