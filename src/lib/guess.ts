@@ -49,3 +49,42 @@ export function guessCompanies<C extends { slug: string; number: string }>(raw: 
   // More equally close pages than we can offer is no guess at all.
   return ties.length > MAX_GUESSES ? [] : ties;
 }
+
+/** The last path segment of a 404 address, decoded, as the visitor typed it ("/netselskab/radius-elnt/" → "radius-elnt"). */
+export function typedFromPath(pathname: string): string {
+  let last = pathname.replace(/\/+$/, "").split("/").pop() ?? "";
+  try {
+    last = decodeURIComponent(last);
+  } catch {
+    // A malformed escape is left as typed.
+  }
+  return last;
+}
+
+// The 404 guess used to be added after the bundle mounted, above the two ways back and the company list, so on a phone
+// everything under it jumped down (CLS 0.10 for "/netselskab/trefor" at 375 px) just as the visitor reached for a link.
+// Now the static 404 prints the "Mente du" row with one hidden link per company (GuessCompany), and this inline script,
+// placed right after it, runs the same guess on the address and shows the row before the first paint. React then makes
+// the same choice from guessCompanies, so a client-side move, which runs no inline script, ends in the same state.
+// tests/unit/guess.test.ts runs this script against guessCompanies and typedFromPath on every slug and its near misses.
+// Joined from an array on purpose: built as one `+` chain with an interpolated MAX_GUESSES, the production build kept only
+// the last pieces in the HTML. The e2e test with the bundle blocked catches that.
+export const GUESS_SCRIPT = [
+  `(function(){var r=document.querySelector("[data-guess-row]");if(!r)return;`,
+  `var l=r.querySelectorAll("[data-guess-slug]"),s=location.pathname.replace(/\\/+$/,"").split("/").pop()||"";`,
+  `try{s=decodeURIComponent(s)}catch(e){}`,
+  `var t=s.toLowerCase().trim().replace(/[\\s_]+/g,"-").replace(/\\u00e6/g,"ae").replace(/\\u00f8/g,"oe").replace(/\\u00e5/g,"aa").replace(/[^a-z0-9-]/g,"");`,
+  `if(t.length<3)return;`,
+  `function D(a,b){var w=[],i,j,p,c;for(j=0;j<=b.length;j++)w[j]=j;for(i=1;i<=a.length;i++){p=w[0];w[0]=i;`,
+  `for(j=1;j<=b.length;j++){c=w[j];w[j]=Math.min(w[j]+1,w[j-1]+1,p+(a.charAt(i-1)===b.charAt(j-1)?0:1));p=c}}return w[b.length]}`,
+  `var h=t.split("-")[0],d=[],m=Infinity,n=0,i,g,f,x;`,
+  `for(i=0;i<l.length;i++){g=l[i].getAttribute("data-guess-slug");f=g.split("-")[0];`,
+  `x=g.indexOf(t)===0||l[i].getAttribute("data-guess-number")===t?0:Math.min(D(t,g),D(t,f)+1,h.length>=3?D(h,f)+1:Infinity);`,
+  `d.push(x);if(x<m)m=x}`,
+  `if(m>Math.max(2,Math.floor(t.length/3)))return;`,
+  `for(i=0;i<l.length;i++)if(d[i]===m)n++;`,
+  `if(n>`,
+  String(MAX_GUESSES),
+  `)return;`,
+  `for(i=0;i<l.length;i++)if(d[i]===m)l[i].hidden=false;r.hidden=false})()`,
+].join("");

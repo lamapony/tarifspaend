@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GuessCompany } from "@/components/GuessCompany";
 import { Page } from "@/components/Site";
 import { data } from "@/lib/data";
+import { GUESS_SCRIPT } from "@/lib/guess";
 
 export const metadata: Metadata = {
   title: "Siden findes ikke | Tarifspænd",
@@ -21,6 +22,8 @@ export default function NotFound() {
       <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Siden findes ikke</h1>
       <p className="mt-2 text-[1rem] text-muted">Adressen er forkert, eller siden er flyttet.</p>
       <GuessCompany companies={companies.map((c) => ({ slug: c.slug, name: c.name, number: c.number }))} />
+      {/* Shows the guess from the address before the first paint, so it does not push the links below down later. */}
+      <script dangerouslySetInnerHTML={{ __html: GUESS_SCRIPT }} />
       {/* The two ways back as 44 px rows, not inline links in a sentence. */}
       <ul className="mt-4 text-[1rem]">
         <li>
