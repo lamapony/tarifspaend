@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import companiesJson from "../../data/companies.json";
 import kommunerJson from "../../data/kommuner.json";
-import { matchesCompany } from "@/lib/search";
+import { matchesCompany, matchesPlace } from "@/lib/search";
 
 type C = { name: string; slug: string; number: string };
 const raw = companiesJson as unknown as { companies?: C[] } | C[];
@@ -36,5 +36,41 @@ describe("matchesCompany (the company box)", () => {
     const k = Object.values((kommunerJson as unknown as { kommuner: Record<string, { name: string }> }).kommuner);
     const hits = k.filter((x) => names(x.name).length > 0).map((x) => x.name);
     expect(hits.length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("matchesPlace (a town typed in the company box)", () => {
+  const k = Object.values((kommunerJson as unknown as { kommuner: Record<string, { name: string }> }).kommuner).map((x) => x.name);
+  const places = (q: string) => k.filter((n) => matchesPlace(q, n));
+
+  it("every kommune name typed as written finds its kommune", () => {
+    // Before: Høje-Taastrup, Lyngby-Taarbæk, Faaborg-Midtfyn, Ikast-Brande and Ringkøbing-Skjern found nothing (November 2026).
+    const lost = k.filter((n) => !places(n).includes(n));
+    expect(lost).toEqual([]);
+    expect(places("Lyngby-Taarbæk")).toEqual(["Lyngby-Taarbæk"]);
+    expect(places("ringkobing-skjern")).toEqual(["Ringkøbing-Skjern"]);
+  });
+  it("still matches word starts in any spelling", () => {
+    expect(places("Høje Taastrup")).toEqual(["Høje-Taastrup"]);
+    expect(places("lyngby")).toEqual(["Lyngby-Taarbæk"]);
+    expect(places("aarhus")).toEqual(["Aarhus"]);
+  });
+  it("the postal form of a town finds its kommune", () => {
+    expect(places("København NV")).toEqual(["København"]);
+    expect(places("Frederiksberg C")).toEqual(["Frederiksberg"]);
+    expect(places("Aarhus C")).toEqual(["Aarhus"]);
+    expect(places("Odense SØ")).toEqual(["Odense"]);
+    expect(places("Aalborg Øst")).toEqual(["Aalborg"]);
+    expect(places("Esbjerg Ø")).toEqual(["Esbjerg"]);
+    expect(places("Kgs. Lyngby")).toEqual(["Lyngby-Taarbæk"]);
+    expect(places("Kongens Lyngby")).toEqual(["Lyngby-Taarbæk"]);
+  });
+  it("district letters or Kgs. alone, or a town not in the list, name no kommune", () => {
+    expect(places("Kgs.")).toEqual([]);
+    expect(places("kongens")).toEqual([]);
+    expect(places("")).toEqual([]);
+    expect(places("Aarhus Kolding")).toEqual([]);
+    expect(places("Norlys")).toEqual([]);
+    expect(places("8000")).toEqual([]);
   });
 });

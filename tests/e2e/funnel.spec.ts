@@ -55,6 +55,28 @@ test("a typed town opens the kommune helper on that kommune and chooses nothing"
   expect(page.url()).not.toContain("#");
 });
 
+// A hyphenated kommune name typed as written, and a town in its postal form, found nothing and offered only the
+// generic helper with an empty kommune select (5 of 98 names, November 2026 data).
+test("a hyphenated kommune name or a postal town opens the helper on its kommune", async ({ page }) => {
+  const hyphen = kommuner.find((k) => k.name.includes("-"));
+  const city = kommuner.find((k) => k.name === "Aarhus") ?? kommuner.find((k) => k.name === "København");
+  test.skip(!hyphen || !city, "no hyphenated kommune or no Aarhus/København in this snapshot");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  for (const [typed, k] of [
+    [hyphen!.name, hyphen!],
+    [`${city!.name} C`, city!],
+  ] as const) {
+    await box.click();
+    await box.fill(typed);
+    await expect(page.getByTestId("no-match")).toHaveCount(0);
+    await page.getByRole("listbox").getByRole("option", { name: `Netselskaber i ${k.name}` }).click();
+    await expect(page.getByLabel("Kommune").locator("option:checked")).toHaveText(k.name);
+    await expect(page.getByTestId("kommune-result")).toBeVisible();
+  }
+  await expect(box).toHaveValue(defaultCompany.name);
+});
+
 test("a search that matches nothing offers the helper as its one option, and chooses nothing", async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
