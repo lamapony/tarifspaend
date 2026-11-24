@@ -77,6 +77,13 @@ export default function Leaderboard() {
           <p>
             <strong className="font-semibold">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
           </p>
+          {/* Only while two ranked companies publish the same price kl. 18–19 (src/lib/cost.ts): "12, 12, 14" explained once. */}
+          {lb.some((x) => x.tiedWith.length > 0) && (
+            <p data-testid="rank-shared-note">
+              <strong className="font-semibold">Samme nr.:</strong> samme nettarif kl.{" "}18–19 giver samme nr., og det næste nr.
+              springes over.
+            </p>
+          )}
           <p>
             <strong className="font-semibold">Søjlen:</strong> nettariffen kl.{"\u00a0"}18–19 på én skala for alle; stregen er kl.{"\u00a0"}02–03.
           </p>

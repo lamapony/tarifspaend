@@ -399,17 +399,24 @@ test("a method page link from outside names the company; the preset is never car
 test("the method page's worked example is worked for the visitor's company, so its total is the figure they saw", async ({ page }) => {
   const other = companies.find((c) => c.number !== defaultCompany.number && current(c.number))!;
   const peak = () => page.getByTestId("answer-figures").locator("dd").first();
+  // Under a loaded runner the figure can still be empty when read; wait for a printed price before reading it.
+  const figureOf = async () => {
+    await expect(peak()).toHaveText(/\d/);
+    return (await peak().innerText()).replace(/\s+/g, " ");
+  };
 
   // Without a company: the preset, the same figure the home page shows before a choice.
   await page.goto("/");
-  const presetFigure = (await peak().innerText()).replace(/\s+/g, " ");
+  const presetFigure = await figureOf();
   await page.goto("/metode");
   await expect(page.getByTestId("worked-example")).toContainText(`Eksempel: ${defaultCompany.name} kl.`);
   await expect(page.getByTestId("worked-total")).toHaveText(presetFigure);
 
   // With a company chosen on the home page: "Sådan regner vi" opens an example for that company.
   await page.goto(`/#selskab=${other.slug}`);
-  const figure = (await peak().innerText()).replace(/\s+/g, " ");
+  // The hash is read after hydration: wait until the panel is the chosen company's, not the preset's.
+  await expect(page.getByTestId("share")).toContainText(`Send prisen for ${other.name} til en anden.`);
+  const figure = await figureOf();
   await page.getByTestId("move").locator("..").getByRole("link", { name: "Sådan regner vi" }).click();
   await expect(page).toHaveURL(new RegExp(`/metode\\?selskab=${other.slug}$`));
   const example = page.getByTestId("worked-example");

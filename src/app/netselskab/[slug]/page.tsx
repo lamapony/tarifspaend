@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { AnswerFigures } from "@/components/AnswerFigures";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { CompanyKommuner } from "@/components/CompanyKommuner";
@@ -9,7 +10,7 @@ import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
-import { chargeDate, dayProfile, isChecked, leaderboard } from "@/lib/cost";
+import { chargeDate, dayProfile, isChecked, leaderboard, rankWords } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
 import { dateDa, periodDa, periodId, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
@@ -19,13 +20,6 @@ import { OUTLINE_BUTTON, PANEL } from "@/lib/ui";
 export const dynamicParams = false;
 export function generateStaticParams() {
   return data.companies.map((c) => ({ slug: c.slug }));
-}
-
-/** The rank in the words people use: "den 3. dyreste" in the dearer half, "den 4. billigste" in the cheaper half. */
-function rankWords(rank: number, of: number) {
-  if (rank === 1) return "den billigste";
-  if (rank === of) return "den dyreste";
-  return rank > of / 2 ? `den ${of - rank + 1}. dyreste` : `den ${rank}. billigste`;
 }
 
 /** The page title names no season: which season's row is in force depends on the date and the company. */
@@ -52,7 +46,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     // the plain sentence. "kl. 18–19" as on the page.
     description:
       me?.status === "ranked"
-        ? `${c.name} har ${rankWords(me.rank, ranked)} nettarif kl. 18–19 af de ${ranked} i ranglisten: ${published(me.peak as number)} kr./kWh ekskl. moms pr. ${dateDa(data.asOf)}. Alle 24 timer og hele prisen.`
+        ? `${c.name} har ${rankWords(me)} nettarif kl. 18–19 af de ${ranked} i ranglisten: ${published(me.peak as number)} kr./kWh ekskl. moms pr. ${dateDa(data.asOf)}. Alle 24 timer og hele prisen.`
         : `${c.name}: nettarif kl. 18–19 ${peak !== null ? `er ${published(peak)} kr./kWh ekskl. moms ` : ""}pr. ${dateDa(data.asOf)}. Alle 24 timer${seasonsText(c.rows)} og hele prisen.`,
     path: `/netselskab/${c.slug}`,
   });
@@ -94,11 +88,28 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <span className="font-semibold">
             Nr. <span data-figure="rank">{me.rank}</span> af {ranked}
           </span>{" "}
-          rangerede netselskaber kl.{"\u00a0"}18–19, {rankWords(me.rank, ranked)} (nr. 1 er billigst). Nettariffen kl.{"\u00a0"}18–19 er{" "}
+          rangerede netselskaber kl.{"\u00a0"}18–19, {rankWords(me)} (nr. 1 er billigst). Nettariffen kl.{"\u00a0"}18–19 er{" "}
           <span data-figure="peak-now" className="whitespace-nowrap">
             {published(me.peak)} kr./kWh
           </span>{" "}
           ekskl. moms{hi > 0 ? " (orange nedenfor)" : ""}.
+          {/* Equal prices share a rank (src/lib/cost.ts): say with whom, so "nr. 12" next to a sister company's "nr. 12"
+              reads as the same price, not as a typo. */}
+          {me.tiedWith.length > 0 && (
+            <span data-testid="rank-shared">
+              {" "}
+              Samme nettarif kl.{"\u00a0"}18–19 som{" "}
+              {me.tiedWith.map((t, i) => (
+                <Fragment key={t.number}>
+                  {i > 0 && (i === me.tiedWith.length - 1 ? " og " : ", ")}
+                  <Link href={`/netselskab/${t.slug}`} prefetch={false}>
+                    {t.name}
+                  </Link>
+                </Fragment>
+              ))}
+              , så de deler nr.{"\u00a0"}{me.rank}.
+            </span>
+          )}
         </p>
       ) : (
         <p className="mt-3 text-[1rem]">
