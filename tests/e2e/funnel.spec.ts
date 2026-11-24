@@ -867,3 +867,59 @@ test("a company published as 0 is not priced in the kommune helper, and the help
   await expect(row).toContainText("står som 0");
   await expect(page.getByTestId("kommune-spread")).not.toContainText("ændrer ikke prisen");
 });
+
+// Funnel 2026-11-24 (5): the ranking says "Nr. 1 er billigst" and invites "can I switch to nr. 1?". It cannot be done, so the
+// page says so in its first screen, with its source, and offers the one thing the reader can change: the calculator.
+test("the ranking says the grid company cannot be chosen and opens the preset's calculator as a preset", async ({ page }) => {
+  await page.goto("/netselskaber");
+  const block = page.getByTestId("grid-fixed");
+  await expect(block).toContainText("Du kan ikke selv vælge netselskab: der er kun ét, som ejer kablerne ved din bolig (forbrug.dk).");
+  await expect(block.getByRole("link", { name: "forbrug.dk" })).toHaveAttribute("href", "https://forbrug.dk/emner/bolig-og-byggeri/el");
+  const calc = page.getByTestId("grid-fixed-flyt");
+  await expect(calc).toBeInViewport();
+  await expect(calc).toHaveAccessibleName("Beregn, hvad du sparer");
+  await expect(calc).toHaveAttribute("href", "/#vis=flyt");
+  // Above the list's own controls, which stay in the first screen.
+  await expect(page.getByRole("combobox", { name: "Find dit netselskab i listen" })).toBeInViewport();
+
+  await calc.click();
+  await expect(page).toHaveURL(/\/#vis=flyt$/);
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(defaultCompany.name);
+  // The preset is still called a preset: the ranking named no company.
+  await expect(page.getByTestId("preset-note")).toBeAttached();
+  const flyt = page.locator("#flyt");
+  await expect(flyt).toBeFocused();
+  await expect(flyt).toBeInViewport();
+  await expect(page.getByTestId("move-saving")).toBeVisible();
+});
+
+test("the ranking opened on a company's row opens the calculator for that company", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number && current(c.number))!;
+  await page.goto(`/netselskaber#${other.slug}`);
+  const calc = page.getByTestId("grid-fixed-flyt");
+  await expect(calc).toHaveAttribute("href", `/#selskab=${other.slug}&vis=flyt`);
+  await expect(calc).toHaveAccessibleName(`Beregn, hvad du sparer hos ${other.name}`);
+  await calc.click();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+  await expect(page.locator("#flyt")).toBeFocused();
+});
+
+test("a company page says the grid company cannot be chosen next to its calculator button, not in its head", async ({ page }) => {
+  const c = companies.find((x) => current(x.number))!;
+  await page.goto(`/netselskab/${c.slug}`);
+  const text = page.getByTestId("grid-fixed-text");
+  await expect(text).toContainText("Du kan ikke selv vælge netselskab");
+  const t = (await text.boundingBox())!;
+  const button = (await page.getByRole("link", { name: "Beregn besparelsen" }).boundingBox())!;
+  const answer = (await page.getByTestId("answer-figures").boundingBox())!;
+  expect(t.y).toBeGreaterThan(answer.y);
+  expect(t.y).toBeLessThan(button.y);
+});
+
+test("the method page lists the grid-company statement with its source", async ({ page }) => {
+  await page.goto("/metode");
+  const row = page.getByTestId("constants").locator("li", { hasText: "Netselskabet" });
+  await expect(row).toContainText("Du kan ikke selv vælge netselskab");
+  await expect(row.getByRole("link", { name: "Kilde for Netselskabet" })).toHaveAttribute("href", "https://forbrug.dk/emner/bolig-og-byggeri/el");
+});

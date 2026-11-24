@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BackToPrice } from "@/components/BackToPrice";
 import { Dec, fracLen } from "@/components/Dec";
 import { FindRow } from "@/components/FindRow";
+import { GridFixed } from "@/components/GridFixed";
 import { Page } from "@/components/Site";
 import { RowNotes, SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
@@ -45,6 +46,9 @@ export default function Leaderboard() {
       <p className="mt-2 text-[1rem] text-muted">
         Husholdningstariffen pr. {dateDa(data.asOf)}, ekskl. moms, som offentliggjort. Nr.{"\u00a0"}1 er billigst.
       </p>
+      {/* Funnel 2026-11-24 (5): a ranking invites "can I switch to nr. 1?". It cannot be done, so say it before the list and
+          offer the one thing the reader can change, with the company they came with. */}
+      <GridFixed companies={data.companies.map((c) => ({ slug: c.slug, name: c.name }))} className="mt-3 text-[1rem]" />
       {/* Once the visitor's date passes a listed row's end, the notice names those companies (and their rows say so). */}
       <SnapshotNotice
         ended={lb

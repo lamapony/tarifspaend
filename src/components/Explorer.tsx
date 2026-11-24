@@ -50,8 +50,9 @@ function readHash(): { ours: boolean; slug?: string; season?: Season; show?: str
   const season = p.get("saeson");
   return {
     // A hash that names no company, season or calculation (the skip link's #indhold, an in-page anchor) is not ours to
-    // read. "Del linket" from the preset hands over `#flyt=…` without a company (see `shareHash`).
-    ours: p.has("selskab") || p.has("saeson") || p.has("flyt"),
+    // read. "Del linket" from the preset hands over `#flyt=…` without a company (see `shareHash`); the ranking's
+    // "Beregn, hvad du sparer" opens the preset's calculator with `#vis=flyt` when no company is named.
+    ours: p.has("selskab") || p.has("saeson") || p.has("flyt") || p.get("vis") === "flyt",
     slug: p.get("selskab")?.toLowerCase() ?? undefined,
     season: season === "sommer" || season === "vinter" ? season : undefined,
     show: p.get("vis") ?? undefined,

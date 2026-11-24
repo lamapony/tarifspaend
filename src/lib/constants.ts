@@ -131,3 +131,17 @@ export const DEFAULT_COMPANY = "791";
 
 export const FOOTER_DISCLAIMER = "Uafhængigt værktøj. Ikke tilknyttet Energinet eller netselskaberne.";
 export const ADDRESS_FINDER_URL = "https://elnet.dk/nettilslutning/find-netselskab";
+
+/**
+ * Funnel 2026-11-24 (5): the ranking and the company page say "den 2. dyreste", and a reader's next question is "can I
+ * switch to number 1?". No: the grid company is the one that owns the cables at the home. Said once, with its source,
+ * next to the one thing the reader can change (when the power is used).
+ */
+export const GRID_FIXED: Sourced<string> = {
+  value: "Du kan ikke selv vælge netselskab: der er kun ét, som ejer kablerne ved din bolig.",
+  label: "Netselskabet",
+  source:
+    "Konkurrence- og Forbrugerstyrelsen, forbrug.dk: «Som forbruger kan du frit vælge elselskab, men du kan ikke selv vælge et netselskab. Der er kun ét netselskab, som ejer kablerne ved din bolig.»",
+  url: "https://forbrug.dk/emner/bolig-og-byggeri/el",
+  verifiedOn: "2026-11-24",
+};
