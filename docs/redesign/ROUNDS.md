@@ -492,6 +492,9 @@ Measured task positions (bottom of the answer, viewport heights; before → afte
 5. The rank sentence and the spread strip sit outside a block with a Kilde line, as the rank sentence did before.
 6. From earlier rounds, still open: one shared OG card for all pages; the post-mount notice shifts on the leaderboard
    and company pages (CLS up to 0.045); expired rows sort before current ones in the toggle (a question for Dima).
+   (Funnel 2026-11-24 (6): the post-mount notice is fixed. The static HTML holds one hidden notice per date range and an
+   inline script shows the visitor's one before the first paint. CLS 0 on `/netselskaber` and the company pages at 375
+   and 1440 on a date with a notice.)
 
 ## Redesign v2 summary (v2-r1 + v2-r2)
 

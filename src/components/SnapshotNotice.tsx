@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { data } from "@/lib/data";
 import { dateDa, lastDayDa } from "@/lib/format";
-import { daysBetween, isStale } from "@/lib/today";
+import { inRange, noticeRanges, type NoticeProps, type NoticeState } from "@/lib/notice";
+import { daysBetween } from "@/lib/today";
 import { NOTICE } from "@/lib/ui";
 import { useToday } from "@/lib/useToday";
 
@@ -15,11 +16,13 @@ import { useToday } from "@/lib/useToday";
  *   after it), or else at the next one to start. The link opens "Flere perioder" when the row sits inside it.
  * - `ended`: the rows a list presents (leaderboard), one per company. Once some have ended, the notice names those
  *   companies with a link to their page, so a visitor can tell whether their own row is one of them.
- * Otherwise, when the snapshot is older than STALE_AFTER_DAYS, a plain "fetched N days ago" line. Nothing before mount.
+ * Otherwise, when the snapshot is older than STALE_AFTER_DAYS, a plain "fetched N days ago" line.
+ *
+ * The static HTML holds one hidden notice per date range (src/lib/notice.ts); DatedScript, placed after this, shows the
+ * visitor's one before the first paint, and the state below makes the same choice after mount. The test id and the
+ * live region sit only on the notice shown, so the hidden ones are not found by tests or read out.
  */
-export type ListedRow = { name: string; slug: string; validTo: string | null; nextFrom: string | null };
-/** A published row listed further down the company page, with the id of its block (periodId). */
-export type LaterRow = { validFrom: string; validTo: string | null; id: string };
+export type { LaterRow, ListedRow } from "@/lib/notice";
 
 /** An in-page link to a period block; opens the closed "Flere perioder" around it first, so the jump lands on it. */
 function PeriodLink({ id, children }: { id: string; children: React.ReactNode }) {
@@ -36,19 +39,20 @@ function PeriodLink({ id, children }: { id: string; children: React.ReactNode })
   );
 }
 
-const endedOn = (rows: ListedRow[] | undefined, today: string) => (rows ?? []).filter((r) => r.validTo !== null && r.validTo <= today);
+/** The snapshot's age in days: on the range's first day in the HTML, today's once known (the script writes it first). */
+function Days({ from, today }: { from: string; today: string | null }) {
+  return (
+    <span data-dated-days suppressHydrationWarning>
+      {daysBetween(data.asOf, today !== null && today >= from ? today : from)}
+    </span>
+  );
+}
 
-export function SnapshotNotice({ validTo, later, ended: listed }: { validTo?: string | null; later?: LaterRow[]; ended?: ListedRow[] }) {
-  const { today } = useToday(data.asOf);
-  if (today === null || today <= data.asOf) return null;
-  const cls = `mt-3 ${NOTICE}`;
-  if (validTo && today >= validTo) {
-    // Decided on the visitor's date, not on the first row after the one shown: with Aal's few-day slices that row may
-    // have ended as well, and the row in force may be the fourth one down.
-    const now = later?.find((r) => r.validFrom <= today && (r.validTo === null || today < r.validTo));
-    const next = later?.find((r) => r.validFrom > today);
+function Body({ state, from, today }: { state: NonNullable<NoticeState>; from: string; today: string | null }) {
+  if (state.kind === "row-ended") {
+    const { validTo, now, next } = state;
     return (
-      <p className={cls} data-testid="row-ended" role="status">
+      <>
         Tariffen i grafen gjaldt til og med {lastDayDa(validTo)}.{" "}
         {now ? (
           <>
@@ -58,53 +62,72 @@ export function SnapshotNotice({ validTo, later, ended: listed }: { validTo?: st
           <>
             Den næste offentliggjorte tarif gælder fra {dateDa(next.validFrom)}: <PeriodLink id={next.id}>se den under «Kommende» nedenfor</PeriodLink>.
           </>
-        ) : later && later.length > 0 ? (
+        ) : state.anyLater ? (
           `Prislisten hentet ${dateDa(data.asOf)} har ingen tarif, der gælder i dag. Tjek selskabets eget prisblad.`
         ) : (
           `Prislisten hentet ${dateDa(data.asOf)} har ingen nyere tarif for selskabet. Tjek selskabets eget prisblad.`
         )}
-      </p>
+      </>
     );
   }
-  const ended = endedOn(listed, today);
-  if (ended.length > 0) {
+  if (state.kind === "rows-ended") {
+    const { ended } = state;
     const one = ended.length === 1 ? ended[0] : null;
     // A published row after the ended one (in force already, or after a gap of a few days, as Aal's weekly slices).
     const newer = ended.every((r) => r.nextFrom !== null);
-    return (
-      <p className={cls} data-testid="rows-ended" role="status">
-        {one ? (
-          <>
-            Tariffen i listen for <Link href={`/netselskab/${one.slug}`} prefetch={false}>{one.name}</Link> gjaldt til og med {lastDayDa(one.validTo)}.{" "}
-            {one.nextFrom === null
-              ? `Prislisten hentet ${dateDa(data.asOf)} har ingen nyere tarif for selskabet.`
-              : one.nextFrom <= today
-                ? `Fra ${dateDa(one.nextFrom)} gælder en ny tarif; den står på selskabets side.`
-                : `Den næste offentliggjorte tarif gælder fra ${dateDa(one.nextFrom)}; den står på selskabets side.`}
-          </>
-        ) : (
-          <>
-            For {ended.length} selskaber er tariffen i listen ikke længere gældende:{" "}
-            {ended.map((r, i) => (
-              <Fragment key={r.slug}>
-                {i === 0 ? "" : i === ended.length - 1 ? " og " : ", "}
-                <Link href={`/netselskab/${r.slug}`} prefetch={false}>{r.name}</Link>
-              </Fragment>
-            ))}
-            . {newer ? "Selskabernes sider viser den næste offentliggjorte tarif." : "Selskabernes sider viser, om der er en nyere tarif."}
-          </>
-        )}
-      </p>
+    return one ? (
+      <>
+        Tariffen i listen for <Link href={`/netselskab/${one.slug}`} prefetch={false}>{one.name}</Link> gjaldt til og med {lastDayDa(one.validTo)}.{" "}
+        {one.nextFrom === null
+          ? `Prislisten hentet ${dateDa(data.asOf)} har ingen nyere tarif for selskabet.`
+          : one.started
+            ? `Fra ${dateDa(one.nextFrom)} gælder en ny tarif; den står på selskabets side.`
+            : `Den næste offentliggjorte tarif gælder fra ${dateDa(one.nextFrom)}; den står på selskabets side.`}
+      </>
+    ) : (
+      <>
+        For {ended.length} selskaber er tariffen i listen ikke længere gældende:{" "}
+        {ended.map((r, i) => (
+          <Fragment key={r.slug}>
+            {i === 0 ? "" : i === ended.length - 1 ? " og " : ", "}
+            <Link href={`/netselskab/${r.slug}`} prefetch={false}>{r.name}</Link>
+          </Fragment>
+        ))}
+        . {newer ? "Selskabernes sider viser den næste offentliggjorte tarif." : "Selskabernes sider viser, om der er en nyere tarif."}
+      </>
     );
   }
-  if (isStale(data.asOf, today)) {
-    return (
-      <p className={cls} data-testid="data-age" role="status">
-        Prislisten er {daysBetween(data.asOf, today)} dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
-      </p>
-    );
-  }
-  return null;
+  return (
+    <>
+      Prislisten er <Days from={from} today={today} /> dage gammel (hentet {dateDa(data.asOf)}). Nyere tariffer er ikke med.
+    </>
+  );
+}
+
+export function SnapshotNotice(props: NoticeProps) {
+  const { today } = useToday(data.asOf);
+  return (
+    <>
+      {noticeRanges(data.asOf, props).map(({ from, to, state }) => {
+        const shown = today !== null && inRange(today, from, to);
+        return (
+          // `hidden` may already be lifted by DatedScript when React hydrates: same choice, so the DOM is left as it is.
+          <p
+            key={from}
+            className={`mt-3 ${NOTICE}`}
+            hidden={!shown}
+            data-dated-from={from}
+            data-dated-to={to ?? undefined}
+            data-testid={shown ? state.kind : undefined}
+            role={shown ? "status" : undefined}
+            suppressHydrationWarning
+          >
+            <Body state={state} from={from} today={today} />
+          </p>
+        );
+      })}
+    </>
+  );
 }
 
 /**

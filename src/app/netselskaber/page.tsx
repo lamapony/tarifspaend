@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackToPrice } from "@/components/BackToPrice";
+import { DatedScript } from "@/components/DatedScript";
 import { Dec, fracLen } from "@/components/Dec";
 import { FindRow } from "@/components/FindRow";
 import { GridFixed } from "@/components/GridFixed";
@@ -60,6 +61,8 @@ export default function Leaderboard() {
             nextFrom: (x.row!.validTo && x.company.rows.find((r) => r.validFrom >= x.row!.validTo!)?.validFrom) || null,
           }))}
       />
+      {/* Shows the notice for the visitor's date before the first paint, so it does not push the list down after mount. */}
+      <DatedScript />
       <section aria-labelledby="liste" className={`mt-6 ${PANEL}`}>
         <h2 id="liste" className="sr-only">Rangliste</h2>
         {/* A direct visitor jumps to their own row instead of scrolling through every company. */}
