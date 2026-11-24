@@ -890,6 +890,31 @@ test("a company published as 0 is not priced in the kommune helper, and the help
   await expect(page.getByTestId("kommune-spread")).not.toContainText("ændrer ikke prisen");
 });
 
+// Funnel 2026-11-24 (r): in half the kommuner one company has every meter, and the helper left a list of one with "Vælg"
+// under "Den sikre vej er adressesøgningen". It now says which company the visitor has, and still lets them choose it.
+test("a kommune where one company has every meter names it as the visitor's company; a shared kommune does not", async ({ page }) => {
+  const sole = kommuner.find((k) => k.companies.filter((c) => c.mps > 0).length === 1);
+  const shared = kommuner.find((k) => k.companies.filter((c) => c.mps > 0).length > 1)!;
+  test.skip(!sole, "no kommune with one company in the current data");
+  const company = companies.find((c) => c.number === sole!.companies.find((x) => x.mps > 0)!.number)!;
+  await page.goto("/");
+  await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
+  await page.getByLabel("Kommune").selectOption({ label: sole!.name });
+  const line = page.getByTestId("kommune-sole");
+  await expect(line).toHaveText(`Kun ${company.name} har forbrugsmålere i ${sole!.name}, så bor du i kommunen, er det dit netselskab.`);
+  await expect(page.getByTestId("kommune-result").getByTestId("source")).toContainText("DatahubMeasuringPointStatistics");
+
+  await page.getByLabel("Kommune").selectOption({ label: shared.name });
+  await expect(page.getByTestId("kommune-result").getByTestId("kommune-company")).toHaveCount(shared.companies.filter((c) => c.mps > 0).length);
+  await expect(line).toHaveCount(0);
+
+  // Still the visitor's tap: nothing is chosen until "Vælg".
+  await page.getByLabel("Kommune").selectOption({ label: sole!.name });
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  await page.getByRole("button", { name: `Vælg ${company.name}` }).click();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(company.name);
+});
+
 // Funnel 2026-11-24 (5): the ranking says "Nr. 1 er billigst" and invites "can I switch to nr. 1?". It cannot be done, so the
 // page says so in its first screen, with its source, and offers the one thing the reader can change: the calculator.
 test("the ranking says the grid company cannot be chosen and opens the preset's calculator as a preset", async ({ page }) => {

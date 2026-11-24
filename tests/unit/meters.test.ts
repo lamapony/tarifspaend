@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { andList, kommunerFor, mostMeters, priceSpread, shareDa } from "@/lib/meters";
+import { andList, kommunerFor, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { data } from "@/lib/data";
 
 // Shaped like data/kommuner.json. The 791/740/016 counts are from the November 2026 snapshot (Cerius has one meter in
 // København, N1 016 a minority in Aalborg); the other counts are made up for the rules.
@@ -78,5 +79,24 @@ describe("priceSpread (kommune helper: does the choice matter?)", () => {
     expect(priceSpread([null, 2.5, 3.75])).toEqual({ low: 2.5, high: 3.75, gap: 1.25 });
     expect(priceSpread([null, 2.5])).toBeNull();
     expect(priceSpread([])).toBeNull();
+  });
+});
+
+describe("soleCompany (kommune helper: the kommune decides the company)", () => {
+  it("names the one company with meters, ignoring companies listed with none", () => {
+    expect(soleCompany(list[1])).toBe("791"); // Frederiksberg
+    expect(soleCompany(list[4])).toBe("085"); // Læsø
+    expect(soleCompany(list[5])).toBe("740"); // Greve: 791 listed with 0 meters
+  });
+  it("is null when several companies have meters, even one meter (København: Cerius has 1)", () => {
+    expect(soleCompany(list[0])).toBeNull();
+    expect(soleCompany(list[2])).toBeNull();
+    expect(soleCompany({ companies: [] })).toBeNull();
+  });
+  it("names a company the site knows, in every kommune of the snapshot where only one has meters", () => {
+    const known = new Set(data.companies.map((c) => c.number));
+    const sole = data.kommuner.list.map(soleCompany).filter((n): n is string => n !== null);
+    expect(sole.length).toBeGreaterThan(0);
+    for (const n of sole) expect(known.has(n)).toBe(true);
   });
 });

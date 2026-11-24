@@ -28,6 +28,16 @@ export function kommunerFor(number: string, list: KommuneList): KommuneMeters[] 
   return out.sort((a, b) => a.name.localeCompare(b.name, "da"));
 }
 
+/**
+ * The one company with consumption meters (E17) in a kommune, or null when none or several have any. Every household
+ * meter in such a kommune belongs to that company, so the kommune helper can name it as the visitor's grid company
+ * (if they live there) instead of leaving a list of one under "Den sikre vej er adressesøgningen".
+ */
+export function soleCompany(k: { companies: { number: string; mps: number }[] }): string | null {
+  const withMeters = k.companies.filter((c) => c.mps > 0);
+  return withMeters.length === 1 ? withMeters[0].number : null;
+}
+
 /** The kommuner with the most of the company's meters, most first (ties by name), at most `n`. */
 export function mostMeters(rows: KommuneMeters[], n = 3): KommuneMeters[] {
   return [...rows].sort((a, b) => b.mps - a.mps || a.name.localeCompare(b.name, "da")).slice(0, n);

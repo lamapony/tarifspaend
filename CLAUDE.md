@@ -240,3 +240,8 @@ No third-party requests, no cookies, no analytics.
   shows the very row the ranking ranked (asOf): the other season, a later tariff or an ended Aal slice gets no rank, and an
   unranked company (0 in every hour) none. The answer figures move down 0.02–0.03 viewports on a phone and stay in the
   first screen.
+- Funnel 2026-11-24 (r): in 50 of the 98 kommuner only one company has consumption meters (E17, November 2026), but the kommune
+  helper still showed a list of one with "Vælg" under "Den sikre vej er adressesøgningen", so a visitor who does not know
+  their company (T4) got no answer. The helper now says "Kun <navn> har forbrugsmålere i <kommune>, så bor du i kommunen, er
+  det dit netselskab." (`soleCompany` in `src/lib/meters.ts`), and `/metode` says when it does. The company is still chosen
+  by the visitor's own "Vælg"; a kommune with two companies, even one meter (København: Cerius 1), gets no such line.

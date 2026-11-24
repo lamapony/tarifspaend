@@ -9,6 +9,7 @@ import { chargesOn, dayProfile, isChecked, MAX_PER_WEEK } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, fixed, isoDatesDa, keepTogether, manifestPeriodDa, published } from "@/lib/format";
+import { soleCompany } from "@/lib/meters";
 import { pageMeta } from "@/lib/seo";
 import { PANEL } from "@/lib/ui";
 
@@ -130,7 +131,9 @@ export default function Metode() {
           En tarif gælder fra «gyldig fra» og til, men ikke med, «gyldig til». Dækker flere rækker samme dag, gælder den nyeste. Tariffer kan være startet i et tidligere år.
         </p>
         <p>
-          Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {isoDatesDa(data.kommuner.month)}). Den afgør ikke dit
+          Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {isoDatesDa(data.kommuner.month)}). Har kun ét
+          netselskab målere i kommunen, siger hjælperen, at det er dit, hvis du bor der (det gælder{" "}
+          {data.kommuner.list.filter((k) => soleCompany(k) !== null).length} af de {data.kommuner.list.length} kommuner). Ellers afgør den ikke dit
           netselskab; brug adressesøgningen hos Green Power Denmark.
         </p>
       </div>
