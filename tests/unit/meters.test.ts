@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andList, kommunerFor, mostMeters, shareDa } from "@/lib/meters";
+import { andList, kommunerFor, mostMeters, priceSpread, shareDa } from "@/lib/meters";
 
 // Shaped like data/kommuner.json. The 791/740/016 counts are from the November 2026 snapshot (Cerius has one meter in
 // København, N1 016 a minority in Aalborg); the other counts are made up for the rules.
@@ -63,5 +63,20 @@ describe("mostMeters, andList, shareDa", () => {
     expect(shareDa(99.6)).toBe("over 99");
     expect(shareDa(100)).toBe("100");
     expect(shareDa(42.4)).toBe("42");
+  });
+});
+
+describe("priceSpread (kommune helper: does the choice matter?)", () => {
+  it("is the gap between the printed figures, not the raw values", () => {
+    // 4,005 prints as 4,01 (rounded half up in øre) and 3,994 as 3,99: the stated gap is 0,02, as a reader subtracts.
+    expect(priceSpread([4.0051, 3.994])).toEqual({ low: 3.99, high: 4.01, gap: 0.02 });
+  });
+  it("is zero when every listed company prints the same price", () => {
+    expect(priceSpread([3.211, 3.208, 3.2104])?.gap).toBe(0);
+  });
+  it("skips missing prices and needs two known ones", () => {
+    expect(priceSpread([null, 2.5, 3.75])).toEqual({ low: 2.5, high: 3.75, gap: 1.25 });
+    expect(priceSpread([null, 2.5])).toBeNull();
+    expect(priceSpread([])).toBeNull();
   });
 });

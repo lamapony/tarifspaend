@@ -12,13 +12,13 @@ import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { shareDa } from "@/lib/meters";
+import { priceSpread, shareDa } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, runMove, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
-import { dateDa, hh, kr, periodDa } from "@/lib/format";
+import { dateDa, fixed, hh, kr, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
-import { currentRow } from "@/lib/tariff-core.mjs";
+import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 import { isStale, daysBetween } from "@/lib/today";
 import { useToday } from "@/lib/useToday";
 import type { Company } from "@/lib/types";
@@ -202,6 +202,18 @@ export function Explorer() {
   const nextRow = shown ? (company.rows.find((r) => r.validFrom > shown.row.validFrom) ?? null) : null;
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
+  // The helper's candidates with the whole price kl. 18–19 each would show once chosen ("Vælg" keeps the season), so a
+  // visitor who cannot tell which of them is theirs sees whether it matters for the answer. A row published as 0 in
+  // every hour is not priced (the explorer warns about it): its "price" would be spot alone and look cheapest.
+  const candidates = (kom?.companies ?? []).flatMap((x) => {
+    const c = byNumber.get(x.number);
+    if (!c) return [];
+    const r = shownRow(c, season, date);
+    const zero = !!r && hourlyPrices(r.row.prices).every((v) => v === 0);
+    const price = r && !zero ? (dayProfile(r.row, data.spot.zones[c.zone], data.energinet, date)[18]?.total ?? null) : null;
+    return [{ c, mps: x.mps, price, zero }];
+  });
+  const spread = priceSpread(candidates.map((x) => x.price));
 
   return (
     <div data-explorer>
@@ -275,17 +287,53 @@ export function Explorer() {
                 </select>
                 {kom && (
                   <div data-testid="kommune-result">
+                    {/* The decision first: does the choice change the price? Figures as printed in the rows below. */}
+                    {spread && (
+                      <p className="mb-2" data-testid="kommune-spread">
+                        {spread.gap === 0 ? (
+                          candidates.every((x) => x.price !== null) ? (
+                            <>
+                              Hele prisen kl. 18–19 er den samme, {fixed(spread.low)}&nbsp;kr./kWh inkl. moms, hos{" "}
+                              {candidates.length === 2 ? "begge" : "dem alle"}, så det ændrer ikke prisen, hvilket af dem du har.
+                            </>
+                          ) : (
+                            // An unpriced company may be the visitor's: no conclusion, only what the priced ones share.
+                            <>
+                              Hele prisen kl. 18–19 er den samme, {fixed(spread.low)}&nbsp;kr./kWh inkl. moms, hos de selskaber her, der har en pris.
+                            </>
+                          )
+                        ) : (
+                          <>
+                            Hele prisen kl. 18–19 ligger mellem {fixed(spread.low)} og {fixed(spread.high)}&nbsp;kr./kWh inkl. moms hos selskaberne her, en
+                            forskel på{" "}
+                            <span className="whitespace-nowrap font-semibold" data-figure="spread">
+                              {fixed(spread.gap)}&nbsp;kr./kWh
+                            </span>
+                            .
+                          </>
+                        )}
+                      </p>
+                    )}
+                    <p className="mb-1 text-[0.875rem] text-muted">
+                      Hele prisen kl. 18–19, inkl. moms{season ? ", i den valgte sæson" : ""}, og selskabets målere i kommunen:
+                    </p>
                     <ul className="space-y-1">
-                      {kom.companies.map((x) => {
-                        const c = byNumber.get(x.number);
-                        if (!c) return null;
-                        const share = (x.mps / komTotal) * 100;
+                      {candidates.map(({ c, mps, price, zero }) => {
+                        const share = (mps / komTotal) * 100;
                         return (
-                          <li key={x.number} className="flex items-center justify-between gap-3">
+                          <li key={c.number} className="flex items-center justify-between gap-3" data-testid="kommune-company">
                             <span>
                               {c.name}{" "}
-                              <span className="text-[0.875rem] text-muted">
-                                <span data-figure="mps">{x.mps.toLocaleString("da-DK")}</span> {x.mps === 1 ? "måler" : "målere"}{" "}
+                              <span className="block text-[0.875rem] text-muted">
+                                {price !== null ? (
+                                  <span className="whitespace-nowrap font-semibold text-foreground" data-figure="price">
+                                    {fixed(price)}&nbsp;kr./kWh
+                                  </span>
+                                ) : (
+                                  <span>{zero ? "nettariffen står som 0, ingen pris vist" : "pris mangler"}</span>
+                                )}
+                                ,{" "}
+                                <span data-figure="mps">{mps.toLocaleString("da-DK")}</span> {mps === 1 ? "måler" : "målere"}{" "}
                                 <span className="whitespace-nowrap">({shareDa(share)} %)</span>
                               </span>
                             </span>
@@ -312,7 +360,10 @@ export function Explorer() {
                         );
                       })}
                     </ul>
-                    <SourceLine kinds={["kommuner"]} note="Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik." />
+                    <SourceLine
+                      kinds={["pricelist", "spot", "kommuner"]}
+                      note="Prisen kl. 18–19 er regnet som resten af siden, med hvert selskabs egen tarif og spotgennemsnit. Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik."
+                    />
                   </div>
                 )}
               </div>

@@ -1,7 +1,7 @@
 // First visit: the preset company is named as a preset until the visitor (or their link) picks one.
 import { expect, test } from "./fixtures";
 import { hourlyPrices } from "../../src/lib/tariff-core.mjs";
-import { asOf, companies, current, defaultCompany, hasBothSeasons, kommuner, rowsOf } from "./live-data";
+import { asOf, companies, current, defaultCompany, hasBothSeasons, isZero, kommuner, rowsOf } from "./live-data";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -817,4 +817,53 @@ test("the per-run saving sits under the answer within one scroll, equals the cal
   await expect(page.locator("#flyt")).toBeFocused();
   await expect(page.locator("#flyt")).toBeInViewport();
   expect(page.url()).toBe(before);
+});
+
+test("the kommune helper prices each company kl. 18–19 as the answer shows it once chosen, and says if the choice matters", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
+  const k = kommuner[0]; // the kommune with the most companies
+  await page.getByLabel("Kommune").selectOption({ label: k.name });
+  const res = page.getByTestId("kommune-result");
+  const rows = res.getByTestId("kommune-company");
+  await expect(rows).toHaveCount(k.companies.length);
+  await expect(res.getByTestId("source")).toContainText("DatahubPricelist");
+  await expect(res.getByTestId("source")).toContainText("DayAheadPrices");
+
+  const printed: number[] = [];
+  for (let i = 0; i < k.companies.length; i++) {
+    const price = rows.nth(i).locator('[data-figure="price"]');
+    if ((await price.count()) === 0) continue; // a row published as 0 is not priced
+    printed.push(Number((await price.innerText()).replace(/\s*kr\.\/kWh$/, "").replace(",", ".")));
+  }
+  expect(printed.length).toBeGreaterThan(1);
+
+  // The verdict is the gap between the printed figures.
+  const gap = Math.round((Math.max(...printed) - Math.min(...printed)) * 100) / 100;
+  const spread = page.getByTestId("kommune-spread");
+  if (gap === 0) await expect(spread).toContainText("den samme");
+  else await expect(spread.locator('[data-figure="spread"]')).toHaveText(`${gap.toFixed(2).replace(".", ",")} kr./kWh`);
+
+  // The last listed company's printed price is the answer figure kl. 18–19 after "Vælg".
+  const last = rows.last();
+  const lastPrice = last.locator('[data-figure="price"]');
+  if ((await lastPrice.count()) > 0) {
+    const shown = (await lastPrice.innerText()).replace(/\s*kr\.\/kWh$/, "");
+    await last.getByRole("button", { name: /^Vælg / }).click();
+    await expect(page.getByTestId("answer-figures").locator("dd").first()).toContainText(shown);
+  }
+});
+
+test("a company published as 0 is not priced in the kommune helper, and the helper draws no conclusion over it", async ({ page }) => {
+  const k = kommuner.find((x) => x.companies.some((c) => isZero(c.number)) && x.companies.filter((c) => !isZero(c.number)).length >= 2);
+  test.skip(!k, "no kommune with a zero-priced company next to two priced ones in the current data");
+  await page.goto("/");
+  await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
+  await page.getByLabel("Kommune").selectOption({ label: k!.name });
+  const res = page.getByTestId("kommune-result");
+  const zero = companies.find((c) => k!.companies.some((x) => x.number === c.number) && isZero(c.number))!;
+  const row = res.getByTestId("kommune-company").filter({ hasText: zero.name });
+  await expect(row.locator('[data-figure="price"]')).toHaveCount(0);
+  await expect(row).toContainText("står som 0");
+  await expect(page.getByTestId("kommune-spread")).not.toContainText("ændrer ikke prisen");
 });
