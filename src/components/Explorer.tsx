@@ -13,7 +13,7 @@ import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { priceSpread, shareDa } from "@/lib/meters";
+import { priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
@@ -220,6 +220,8 @@ export function Explorer() {
     return [{ c, mps: x.mps, price, zero }];
   });
   const spread = priceSpread(candidates.map((x) => x.price));
+  // Funnel 2026-11-24 (r): in half the kommuner only one company has meters, so the kommune does decide the company.
+  const sole = kom ? byNumber.get(soleCompany(kom) ?? "") : undefined;
 
   return (
     <div data-explorer>
@@ -293,6 +295,13 @@ export function Explorer() {
                 </select>
                 {kom && (
                   <div data-testid="kommune-result">
+                    {/* One company with meters: the answer to "which company do I have?". Still a "Vælg", never a pick. */}
+                    {sole && (
+                      <p className="mb-2" data-testid="kommune-sole">
+                        Kun <span className="font-semibold">{sole.name}</span> har forbrugsmålere i {kom.name}, så bor du i kommunen, er det dit
+                        netselskab.
+                      </p>
+                    )}
                     {/* The decision first: does the choice change the price? Figures as printed in the rows below. */}
                     {spread && (
                       <p className="mb-2" data-testid="kommune-spread">
