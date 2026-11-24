@@ -9,7 +9,7 @@
 // src/lib/today.ts (the visitor's Danish date, never before the snapshot); on static pages it is the snapshot date.
 import { addDays, currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
 import { MOMS } from "./constants";
-import { dateDa } from "./format";
+import { dateDa, published } from "./format";
 import type { AppData, Company, HourStat, PriceRow } from "./types";
 
 export type Components = {
@@ -186,6 +186,24 @@ export function shownRow(company: Company, season: "vinter" | "sommer" | null, a
 export function isChecked(company: Company, row: PriceRow | null | undefined): boolean {
   const c = company.checked;
   return !!row && !!c && row.code === c.code && row.validFrom === c.validFrom && row.validTo === c.validTo;
+}
+
+/**
+ * T6 ("does it change in January?"): one sentence that says how the nettarif kl. 18–19 moves from `row` to `next`, with
+ * both values as published. Before this the Tarif note only named the next tariff's start date, so the reader had to find
+ * and compare two tables (on 18 November 2026, 19 of the 28 companies with a later row publish a dearer kl. 18–19, 7 a cheaper one, 1 the same).
+ * No sentence when either hour is missing or published as 0: a 0 is not a free grid (`zeroGrid`), so no rise or fall is
+ * drawn from or to it.
+ */
+export function nextPeakChange(row: PriceRow, next: PriceRow | null, hour = 18): string | null {
+  if (!next) return null;
+  const a = hourlyPrices(row.prices)[hour];
+  const b = hourlyPrices(next.prices)[hour];
+  if (a === null || b === null || a === 0 || b === 0) return null;
+  const at = `kl.\u00a0${String(hour).padStart(2, "0")}–${String(hour + 1).padStart(2, "0")}`;
+  const unit = "\u00a0kr./kWh ekskl. moms";
+  if (a === b) return `Da er nettariffen ${at} den samme, ${published(b)}${unit}.`;
+  return `Da ${b > a ? "stiger" : "falder"} nettariffen ${at} fra ${published(a)} til ${published(b)}${unit}.`;
 }
 
 /** Grid tariff at a clock hour for the row in force on asOf, or null. */

@@ -12,7 +12,7 @@ import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
-import { chargeDate, dayProfile, isChecked, leaderboard, rankWords } from "@/lib/cost";
+import { chargeDate, dayProfile, isChecked, leaderboard, nextPeakChange, rankWords } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
 import { dateDa, periodDa, periodId, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
@@ -68,6 +68,8 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const profile = cur ? dayProfile(cur, data.spot.zones[c.zone], data.energinet, data.asOf) : null;
   const upcoming = c.rows.filter((r) => r.validFrom > data.asOf);
   const past = c.rows.filter((r) => r !== cur && r.validFrom <= data.asOf).reverse();
+  // T6: how kl. 18–19 moves at the next published tariff, said in the Tarif note instead of left to two tables.
+  const nextChange = cur ? nextPeakChange(cur, upcoming[0] ?? null) : null;
   // The recorded cross-check result sits under the one period it was made for; if no listed period is that period any
   // more (re-priced or ended), it falls back to the end of the section, as before.
   const evidence = c.crosscheck?.result ?? null;
@@ -190,7 +192,12 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                   <span className="font-semibold">Tarif:</span> «{cur.note ?? cur.code}» ({cur.code}), gyldig {periodDa(cur.validFrom, cur.validTo)}.
                   {upcoming[0] && (
                     <>
-                      {" "}Næste offentliggjorte tarif gælder fra {dateDa(upcoming[0].validFrom)}: <a href="#perioder">se den under tariffen som offentliggjort</a>.
+                      {" "}Næste offentliggjorte tarif gælder fra {dateDa(upcoming[0].validFrom)}
+                      {nextChange ? (
+                        <>. {nextChange} <a href="#perioder">Se den under tariffen som offentliggjort</a>.</>
+                      ) : (
+                        <>: <a href="#perioder">se den under tariffen som offentliggjort</a>.</>
+                      )}
                     </>
                   )}
                 </p>

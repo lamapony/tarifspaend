@@ -14,7 +14,7 @@ import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { priceSpread, shareDa } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, runMove, shareHash, type MoveInputs } from "@/lib/moveLink";
-import { chargeDate, dayProfile, monthsLabel, rowForSeason, SHORT_MONTHS_DA, shownRow, zeroGrid } from "@/lib/cost";
+import { chargeDate, dayProfile, monthsLabel, nextPeakChange, rowForSeason, SHORT_MONTHS_DA, shownRow, zeroGrid } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, hh, kr, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
@@ -201,6 +201,7 @@ export function Explorer() {
   const setHour = (h: number) => setHourState({ key: rowKey, hour: h });
   // The next published row after the one shown (any season), so a January change is not hidden behind "Sommer (fra apr.)".
   const nextRow = shown ? (company.rows.find((r) => r.validFrom > shown.row.validFrom) ?? null) : null;
+  const nextChange = shown ? nextPeakChange(shown.row, nextRow) : null;
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
   // The helper's candidates with the whole price kl. 18–19 each would show once chosen ("Vælg" keeps the season), so a
@@ -477,7 +478,7 @@ export function Explorer() {
             <p data-testid="validity">
               <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {/* Before mount the visitor's date is unknown (static HTML, no JS): the snapshot date is named, never "nu". */}
               {today === null && shown.status === "current" ? `gælder pr. ${dateDa(data.asOf)}` : STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.
-              {nextRow && <> Næste offentliggjorte tarif gælder fra {dateDa(nextRow.validFrom)}.</>}{" "}
+              {nextRow && <> Næste offentliggjorte tarif gælder fra {dateDa(nextRow.validFrom)}.{nextChange && <> {nextChange}</>}</>}{" "}
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>.{" "}
               <CarryLink to="metode">Sådan regner vi</CarryLink>
             </p>
