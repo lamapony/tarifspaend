@@ -43,6 +43,27 @@ test("every page has a unique Danish title, description and canonical", async ({
   expect(await page.title()).toBe(`${defaultCompany.name}: nettarif time for time | Tarifspænd`);
 });
 
+test("a company page's search snippet states the rank its head states", async () => {
+  // Funnel 2026-11-24: a search for "<company> nettarif" asks "is mine dear?" (T5); the description answers it with the
+  // page's own rank, inside the first 100 characters so a truncated snippet keeps it.
+  const text = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\u00a0|&nbsp;/g, " ");
+  let rankedPages = 0;
+  for (const c of companies) {
+    const html = readFileSync(path.join(out, "netselskab", `${c.slug}.html`), "utf8");
+    const description = text(html.match(/<meta name="description" content="([^"]*)"/)![1]);
+    const head = text(html).match(/Nr\. (\d+) af (\d+) rangerede netselskaber kl\. 18–19, (den [^(]+?) \(nr\. 1 er billigst\)/);
+    if (!head) {
+      expect(description, c.slug).not.toContain("i ranglisten");
+      continue;
+    }
+    rankedPages++;
+    const claim = ` har ${head[3]} nettarif kl. 18–19 af de ${head[2]} i ranglisten: `;
+    expect(description, c.slug).toContain(claim);
+    expect(description.indexOf(claim) + claim.length, c.slug).toBeLessThanOrEqual(100);
+  }
+  expect(rankedPages).toBeGreaterThan(0);
+});
+
 test("header shows the approved mark and pages link the favicons", async ({ page }) => {
   await page.goto("/");
   const home = page.getByRole("link", { name: "Tarifspænd, forside" });

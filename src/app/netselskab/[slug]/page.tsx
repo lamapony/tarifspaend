@@ -42,10 +42,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const cur = currentRow(c.rows, data.asOf);
   const h = cur ? hourlyPrices(cur.prices) : null;
   const peak = h?.[18] ?? null;
+  const lb = leaderboard(data.companies, data.asOf);
+  const me = lb.find((x) => x.company.number === c.number);
+  const ranked = lb.filter((x) => x.status === "ranked").length;
   return pageMeta({
     title: companyTitle(c.name),
-    // Under about 155 characters, so search results show it whole; "kl. 18–19" as on the page.
-    description: `${c.name}: nettarif kl. 18–19 ${peak !== null ? `er ${published(peak)} kr./kWh ekskl. moms ` : ""}pr. ${dateDa(data.asOf)}. Alle 24 timer${seasonsText(c.rows)} og hele prisen.`,
+    // Funnel 2026-11-24: a search for "<company> nettarif" asks "is mine dear?" (T5). The snippet answers it with the
+    // page's own rank, first, so it survives truncation; the published value and date follow. Unranked companies keep
+    // the plain sentence. "kl. 18–19" as on the page.
+    description:
+      me?.status === "ranked"
+        ? `${c.name} har ${rankWords(me.rank, ranked)} nettarif kl. 18–19 af de ${ranked} i ranglisten: ${published(me.peak as number)} kr./kWh ekskl. moms pr. ${dateDa(data.asOf)}. Alle 24 timer og hele prisen.`
+        : `${c.name}: nettarif kl. 18–19 ${peak !== null ? `er ${published(peak)} kr./kWh ekskl. moms ` : ""}pr. ${dateDa(data.asOf)}. Alle 24 timer${seasonsText(c.rows)} og hele prisen.`,
     path: `/netselskab/${c.slug}`,
   });
 }
