@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { matchesCompany, norm } from "@/lib/search";
+import { matchesCompany, matchesPlace, norm } from "@/lib/search";
 import type { Company } from "@/lib/types";
 
 /** A kommune the box can hand over to the kommune helper ("Aarhus" names no company, but people type their town). */
@@ -54,18 +54,11 @@ export function CompanyPicker({
   }, [query, sorted, value.name]);
   // A visitor who does not know the company types the town (in the November 2026 data, 97 of 98 kommune names match no
   // company name). From three letters, kommuner whose name words start with every typed word follow the companies, as a
-  // way into the kommune helper.
+  // way into the kommune helper; the postal form of the town ("Aarhus C", "Kgs. Lyngby") counts (`matchesPlace`).
   const placeSearch = !!onPlace && norm((query ?? "").trim()).replace(/ /g, "").length >= 3 && query !== value.name;
   const placeMatches = useMemo(() => {
-    const q = norm((query ?? "").trim());
     if (!placeSearch) return [];
-    const words = q.split(" ");
-    return places
-      .filter((k) => {
-        const own = norm(k.name).split(/[\s-]+/);
-        return words.every((w) => own.some((x) => x.startsWith(w)));
-      })
-      .slice(0, MAX_PLACES);
+    return places.filter((k) => matchesPlace(query ?? "", k.name)).slice(0, MAX_PLACES);
   }, [query, places, placeSearch]);
   const searching = query !== null && query !== value.name && query.trim() !== "";
   // A search that finds nothing ("Norlys", "8000") gets one option: the helper (kommune list, address finder). The
