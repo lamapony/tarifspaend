@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, linkApplied, test } from "./fixtures";
 import { companies, current, dateDa, defaultCompany, hasBothSeasons, isZero, kommuner, pick } from "./live-data";
 
 const DEFAULT = defaultCompany;
@@ -95,6 +95,33 @@ test("kommune helper lists the companies with meters in the kommune and selects 
 });
 
 const linked = companies.find((c) => c.number !== DEFAULT.number)!;
+
+// A shared link hides the explorer until the bundle applies it. The explorer used to be shown again one render before the
+// linked company was on screen, so a friend's link could paint the preset's name and prices (Radius Elnet, 4,01 kr./kWh)
+// before their own. The observer reads the page at the moment the explorer is shown again, before the next render.
+test("a shared link shows the explorer again only with the linked company and its prices on screen", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { shownWith?: string[] };
+    new MutationObserver(() => {
+      if (w.shownWith || document.documentElement.hasAttribute("data-hash-pending")) return;
+      const explorer = document.querySelector("[data-explorer]");
+      const box = explorer?.querySelector<HTMLInputElement>('input[role="combobox"]');
+      const figures = [...(explorer?.querySelectorAll('[data-testid="answer-figures"] dd') ?? [])].map((d) => d.textContent ?? "");
+      w.shownWith = [box?.value ?? "", ...figures];
+      // The document, not <html>: the init script runs before the parser has made the <html> element.
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-hash-pending"] });
+  });
+  // A slow phone: React then yields between the render that applies the link and the next one, which is when it showed.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await page.goto(`/#selskab=${linked.slug}`);
+  await linkApplied(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  const settled = [await page.getByRole("combobox", { name: "Dit netselskab" }).inputValue(), ...(await page.getByTestId("answer-figures").locator("dd").allTextContents())];
+  expect(settled[0]).toBe(linked.name);
+  expect(await page.evaluate(() => (window as unknown as { shownWith?: string[] }).shownWith)).toEqual(settled);
+});
+
 test("hash restores the company on reload, in the heading and in the search box", async ({ page }) => {
   await page.goto(`/#selskab=${linked.slug}`);
   await expect(page.getByRole("heading", { level: 2, name: linked.name })).toBeVisible();

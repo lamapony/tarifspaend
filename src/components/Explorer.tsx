@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CarryLink } from "@/components/CarryLink";
 import { CompanyPicker } from "@/components/CompanyPicker";
 import { AnswerFigures, shareText } from "@/components/AnswerFigures";
@@ -94,12 +94,16 @@ export function Explorer() {
   // The visitor's Danish date (the snapshot date until mounted): "gælder nu" and "de næste N uger" are decided on it.
   const { date, today } = useToday(data.asOf);
 
+  // Bumped each time the link is applied; the explorer is shown again only once that render is on screen (below).
+  const [hashApplied, setHashApplied] = useState(0);
+
   // The link (#selskab=…&saeson=…) on load and on every hash change (back/forward, an edited URL, an in-page link).
   useEffect(() => {
     const apply = () => {
-      // Set by the inline script in app/page.tsx while the bundle loads.
-      document.documentElement.removeAttribute("data-hash-pending");
-      document.documentElement.removeAttribute("data-hash-slow");
+      applyLink();
+      setHashApplied((n) => n + 1);
+    };
+    const applyLink = () => {
       const h = readHash();
       if (!h.ours) {
         if (ownHash.current) history.replaceState(null, "", ownHash.current);
@@ -134,6 +138,16 @@ export function Explorer() {
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
   }, [byNumber]);
+
+  // The inline script in app/page.tsx hides the explorer while a shared link waits for the bundle. It used to be shown
+  // again inside apply(), before the render that puts the linked company on screen, so a friend's link could paint the
+  // preset's prices (Radius Elnet, 4,01 kr./kWh) for a frame before their own. A layout effect runs after that render
+  // is in the DOM and before the browser paints it.
+  useLayoutEffect(() => {
+    if (!hashApplied) return;
+    document.documentElement.removeAttribute("data-hash-pending");
+    document.documentElement.removeAttribute("data-hash-slow");
+  }, [hashApplied]);
 
   // Scroll the calculator into view once the hash's company and inputs are on screen (an effect runs after that render,
   // so the company's own notices above it are already laid out). A shared calculation scrolls only when its saving

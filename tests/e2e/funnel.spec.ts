@@ -1,5 +1,5 @@
 // First visit: the preset company is named as a preset until the visitor (or their link) picks one.
-import { expect, test } from "./fixtures";
+import { expect, linkApplied, test } from "./fixtures";
 import { hourlyPrices } from "../../src/lib/tariff-core.mjs";
 import { asOf, companies, current, defaultCompany, hasBothSeasons, isZero, kommuner, rowsOf } from "./live-data";
 
@@ -184,6 +184,7 @@ test("Del linket sends the two answer figures with a named company, and no messa
   };
   const sent = () => page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
   await page.goto(`/#selskab=${other.slug}`);
+  await linkApplied(page);
   await page.evaluate(stub);
   const figures = (await page.getByTestId("answer-figures").locator("dd").allInnerTexts()).map((t) => t.replace(/\s*kr\.\/kWh$/u, ""));
   await page.getByTestId("share").getByRole("button", { name: "Del linket" }).click();
@@ -699,6 +700,7 @@ test("Flyt forbruget starts from the hour the visitor names, and Del linket hand
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const other = companies.find((c) => c.number !== defaultCompany.number)!;
   await page.goto(`/#selskab=${other.slug}`);
+  await linkApplied(page);
   await page.evaluate(() => {
     delete (Navigator.prototype as { share?: unknown }).share;
   });
