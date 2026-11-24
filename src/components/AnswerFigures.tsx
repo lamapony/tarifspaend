@@ -33,6 +33,22 @@ export function gapTitle(profile: Components[]): string {
 }
 
 /**
+ * The message "Del linket" sends with the link when the visitor named a company: the two answer figures, as the panel
+ * shows them ("Hos Cerius A/S koster en kWh 4,11 kr. kl. 18–19 og 1,92 kr. kl. 02–03, hele prisen inkl. moms."). The
+ * link preview cannot name the company (the hash never reaches a server, so every shared home link gets the home card),
+ * so without this a friend's chat showed a bare address. `tariff` names a season the link carries ("sommertariffen").
+ * Null on a row published as 0 in every hour (the figures lack the nettarif, so they are not "hele prisen") or with a
+ * missing hour: the link then goes without a message.
+ */
+export function shareText(company: string, profile: Components[], tariff?: string | null): string | null {
+  if (zeroGrid(profile)) return null;
+  const peak = profile[18]?.total;
+  const night = profile[2]?.total;
+  if (peak == null || night == null) return null;
+  return `Hos ${company}${tariff ? ` med ${tariff}` : ""} koster en kWh ${fixed(peak)} kr. kl. ${hourRange(18)} og ${fixed(night)} kr. kl. ${hourRange(2)}, hele prisen inkl. moms.`;
+}
+
+/**
  * The answer: the whole price per kWh at 18–19 and at 02–03, incl. moms (computed totals, 2 decimals). With `finding`,
  * a title stating the gap sits above and a caption naming the nettarif share below; otherwise the plain label title.
  * On a row published as 0 in every hour the figures are labelled "Uden nettarif" under a plain title, with one caption.

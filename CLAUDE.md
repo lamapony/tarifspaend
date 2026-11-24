@@ -245,3 +245,8 @@ No third-party requests, no cookies, no analytics.
   their company (T4) got no answer. The helper now says "Kun <navn> har forbrugsmålere i <kommune>, så bor du i kommunen, er
   det dit netselskab." (`soleCompany` in `src/lib/meters.ts`), and `/metode` says when it does. The company is still chosen
   by the visitor's own "Vælg"; a kommune with two companies, even one meter (København: Cerius 1), gets no such line.
+- Funnel 2026-11-24 (s): T1 starts from a friend's link, but the link preview cannot name the company (the hash never reaches a
+  server, so every shared home link gets the home card) and the share sheet sent only a title and the address. With a named
+  company "Del linket" now sends the two answer figures as the message ("Hos Cerius A/S koster en kWh 4,11 kr. kl. 18–19 og
+  1,92 kr. kl. 02–03, hele prisen inkl. moms."), from the same row as the panel (`shareText`), with the season when the link
+  carries one. No message on the preset, a row published as 0 or a missing hour; the clipboard keeps the bare link.
