@@ -122,6 +122,9 @@ The critic fails a page that shows any of these. Named so they can be recognised
 - **Tiny muted prose for what matters:** the finding and its caption are 20/16 px ink; 14 px muted is for notes only.
 - **Layout shift under the finger:** content above an input that changes height while typing (the saving keeps two
   fixed lines; errors appear below the inputs).
+- **Post-mount notice (funnel 2026-11-24):** a static page that inserts a visitor-date notice after the bundle runs, above
+  the figures or the list, so the page jumps once it loads. Print one hidden notice per date range and pick the visitor's
+  before the first paint (`DatedScript`).
 - **Narrow table in a wide panel / wide table crushed:** readout and period tables max 32 rem; the 24-hour table 12 px
   so it fits 320 px.
 - **Share without its basis:** a percentage a reader cannot rebuild from the figures on screen (v2-r1: "50 %" next to an

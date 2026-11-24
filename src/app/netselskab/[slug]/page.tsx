@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { AnswerFigures } from "@/components/AnswerFigures";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { CompanyKommuner } from "@/components/CompanyKommuner";
+import { DatedScript } from "@/components/DatedScript";
 import { GridFixedText } from "@/components/GridFixed";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
@@ -171,6 +172,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby="nu" className={`mt-6 ${PANEL}`}>
           {/* The block is headed by the finding (the evening–night gap), with the nettarif share as its caption. */}
           <SnapshotNotice validTo={cur.validTo} later={upcoming.map((r) => ({ validFrom: r.validFrom, validTo: r.validTo, id: periodId(r) }))} />
+          <DatedScript />
           <AnswerFigures profile={profile} finding as="h2" id="nu" />
           <TariffChart
             profile={profile}
@@ -207,6 +209,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <>
           <p className="mt-6">Ingen C-tarif gælder pr. {dateDa(data.asOf)} i prislisten.</p>
           <SnapshotNotice />
+          <DatedScript />
         </>
       )}
 

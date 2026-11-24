@@ -158,3 +158,60 @@ test("the elafgift note prints the EA-001 row from the price list, not a typed n
   await expect(note.locator('[data-figure="elafgift"]')).toHaveText(published(hourlyPrices(ea.prices)[0]));
   await expect(note).toContainText(new RegExp(escape(periodDa(ea.validFrom, ea.validTo))));
 });
+
+// Funnel 2026-11-24 (6): the notice used to be inserted after mount, above the list, and pushed it down (CLS 0.042 at
+// 375 on the leaderboard). The static HTML now holds one hidden notice per date range and an inline script shows the
+// visitor's one before the first paint; with the bundle blocked it must still be there, and nothing may shift.
+test("leaderboard: the notice for the visitor's date is in the first paint, before the bundle runs, and shifts nothing", async ({ page }) => {
+  test.skip(!firstEnd, "no listed row ends");
+  await page.clock.setFixedTime(danishNoon(firstEnd));
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  await page.goto("/netselskaber");
+  const shown = page.locator("[data-dated-from]:visible");
+  await expect(shown).toHaveCount(1);
+  for (const { c } of lbRows.filter((x) => x.row.validTo !== null && x.row.validTo <= firstEnd)) {
+    await expect(shown.getByRole("link", { name: c.name, exact: true })).toBeVisible();
+  }
+  await page.unroute("**/_next/static/chunks/**");
+});
+
+// Chromium reports no layout-shift entries under mobile emulation (isMobile), so this one test runs without it.
+test.describe("layout shift", () => {
+  test.use({ isMobile: false });
+  test("company page and leaderboard: the dated notice causes no layout shift once the bundle runs", async ({ page }) => {
+    test.skip(!rollover || !firstEnd, "no row in force ends inside the snapshot window");
+    await page.clock.setFixedTime(danishNoon(rollover!.on > firstEnd! ? rollover!.on : firstEnd!));
+    await page.addInitScript(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+          if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    // Hold the bundle back, so the static HTML is painted before React mounts (as on a phone on a slow line).
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      await new Promise((r) => setTimeout(r, 400));
+      await route.continue();
+    });
+    for (const path of ["/netselskaber", `/netselskab/${rollover!.c.slug}`]) {
+      await page.goto(path);
+      await expect(page.getByTestId(path === "/netselskaber" ? "rows-ended" : "row-ended")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls), path).toBe(0);
+    }
+  });
+});
+
+test("leaderboard: after a client-side move from another page, which runs no inline script, the notice still shows", async ({ page }) => {
+  test.skip(!firstEnd, "no listed row ends");
+  await page.clock.setFixedTime(danishNoon(firstEnd));
+  await page.goto("/metode");
+  await page.evaluate(() => ((window as unknown as { __same: boolean }).__same = true));
+  await page.getByRole("navigation").getByRole("link", { name: "Netselskaber" }).click();
+  await expect(page).toHaveURL(/\/netselskaber$/);
+  // Still the same document: the move was client-side, so only SnapshotNotice's own state can have chosen the notice.
+  expect(await page.evaluate(() => (window as unknown as { __same?: boolean }).__same)).toBe(true);
+  await expect(page.getByTestId("rows-ended")).toBeVisible();
+  await expect(page.locator("[data-dated-from]:visible")).toHaveCount(1);
+});
