@@ -218,3 +218,9 @@ No third-party requests, no cookies, no analytics.
   company as the page they meant. The company folder with no company ("/netselskab", "/netselskab/", "/netselskaber/",
   `LIST_PATH`) now offers "Alle netselskaber" (the ranking, which lists every company) and no company, in the static HTML
   and the inline script alike. A company under the folder keeps its own guess.
+- Funnel 2026-11-24 (11): T6 ("does it change in January?") had no answer in words. The Tarif note on home and on the company
+  page only said "Næste offentliggjorte tarif gælder fra 1. januar 2027", so a reader had to find two tables and compare
+  them; on asOf 19 of the 28 companies with a later row publish a dearer kl. 18–19 (TREFOR El-net Øst 0,852 to 1,26 from
+  1 December, Elektrus 0,3263 to 0,668 from 1 January), 7 a cheaper one, 1 the same, and Kimbrer goes from a published 0. The note now adds "Da stiger
+  nettariffen kl. 18–19 fra X til Y kr./kWh ekskl. moms" (or "falder", or "Da er … den samme, X"), both values as published
+  (`nextPeakChange` in `src/lib/cost.ts`). No sentence over a missing hour or a published 0 (a 0 is not a free grid).

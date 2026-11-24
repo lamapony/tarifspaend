@@ -215,7 +215,7 @@ New test ids: `chart-notes`, `move-assumptions`; attribute `data-zero-grid`.
 | Gap caption | none | `gap`: "Med moms står nettariffen for N % af forskellen, resten er spotgennemsnittet." (or the flat / lower / dominant sentences in `gapCaption`) |
 | Two answer figures | `dl` | same text, now `answer-figures` inside `answer` |
 | Home: notes (Spot, Tarif, Krydstjek, Elafgift, data age) | beside the readout from 640 px | own block "Om tallene" after the calculator (`chart-notes`, same lines); beside the readout from 1024 px |
-| Tarif note (home) | "… gyldig <period>. Alle perioder for …" | adds "Næste offentliggjorte tarif gælder fra <dato>." when a later row is published (any season) |
+| Tarif note (home) | "… gyldig <period>. Alle perioder for …" | adds "Næste offentliggjorte tarif gælder fra <dato>." when a later row is published (any season), then "Da stiger/falder nettariffen kl. 18–19 fra X til Y kr./kWh ekskl. moms." (or "Da er … den samme, X"); no such sentence over a missing hour or a published 0 |
 | Flyt forbruget | own panel with its own H2 and Kilde | inside the result panel (`move`, `role=region`, H3 "Flyt forbruget væk fra kl. 18"); its caveat text moved into the panel's one Kilde line (same words) |
 | Flyt lead | "Hvad koster det samme forbrug, startet kl. 18 eller på døgnets billigste starttid? Regnet med <tarif> hos <navn> ovenfor." | "Hvad koster samme forbrug kl. 18 og på døgnets billigste starttid? Regnet med <tarif> ovenfor." |
 | Flyt order | presets → inputs → assumptions → result → period | presets → result (`move-result`: `move-saving`, `move-costs`, `flat-grid-note`; fixed height) → inputs → errors → assumptions → period (`year`, `year-note`) |
@@ -262,7 +262,7 @@ New test ids: `answer`, `answer-title`, `answer-figures`, `gap`, `move`, `move-s
 | Shared link while the bundle loads | after 3 s the default company was revealed | stays hidden; `data-hash-slow-note` offers the company's own page |
 | Hash handling | the skip link's `#indhold` reset the season; picking added no history entry; "CERIUS" unknown | foreign hashes are ignored and the state hash restored; a new company is a history entry (Back works); slugs case-insensitive; `vis=flyt` scrolls to the calculator; a loaded link with `&flyt=` scrolls there when the saving is below the first screen |
 | Company head | rank sentence, zone line with "Se ranglisten" and "tariffen som offentliggjort" inline | rank sentence; new `rank-spread` strip (all ranked companies' 18–19 nettarif on one scale, this one orange, caption with min and max); zone line; 44 px links "Se <navn> i ranglisten" (`/netselskaber#<slug>`) and, below 1024 px, "Tariffen som offentliggjort" |
-| Company Tarif note | validity only | adds "Næste offentliggjorte tarif gælder fra <dato>: se den under tariffen som offentliggjort." |
+| Company Tarif note | validity only | adds "Næste offentliggjorte tarif gælder fra <dato>. Da stiger/falder nettariffen kl. 18–19 fra X til Y kr./kWh ekskl. moms. Se den under tariffen som offentliggjort." (without the kl. 18–19 sentence, over a missing hour or a published 0: "…fra <dato>: se den under …") |
 | Company "Beregn besparelsen" | `/#selskab=<slug>` (top of home) | `/#selskab=<slug>&vis=flyt` (the calculator, focused) |
 | Company "Flere perioder" marker | did not turn | turns like the other disclosures |
 | Leaderboard H1 | "Nettarif kl. 18–19 hos alle netselskaber" | the finding "Kl. 18–19 spænder nettariffen fra <min> til <max> kr./kWh" (falls back to the label) |

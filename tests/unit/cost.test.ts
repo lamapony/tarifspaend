@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, nextPeakChange, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -394,5 +394,50 @@ describe("zeroGrid: a row published as 0 in every hour", () => {
       const p = dayProfile(x.row, data.spot.zones[x.company.zone], data.energinet, data.asOf);
       expect(zeroGrid(p), x.company.name).toBe(x.status === "zero");
     }
+  });
+});
+
+describe("nextPeakChange (T6: does kl. 18–19 change with the next tariff?)", () => {
+  const row = (prices: (number | null)[]): PriceRow => ({ code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices });
+  it("names the rise with both published values, all decimals, unit kept with the number", () => {
+    expect(nextPeakChange(row(shaped(0.106175, 0.318524, 0.955573)), row(shaped(0.115933, 0.3478, 1.043399)))).toBe(
+      "Da stiger nettariffen kl.\u00a018–19 fra 0,955573 til 1,043399\u00a0kr./kWh ekskl. moms.",
+    );
+  });
+  it("names a fall and an unchanged hour", () => {
+    expect(nextPeakChange(row(shaped(0.1, 0.3, 0.7604)), row(shaped(0.1, 0.3, 0.6626)))).toContain("Da falder nettariffen kl.\u00a018–19 fra 0,7604 til 0,6626");
+    expect(nextPeakChange(row(shaped(0.1, 0.3, 0.6468)), row(shaped(0.2, 0.3, 0.6468)))).toBe(
+      "Da er nettariffen kl.\u00a018–19 den samme, 0,6468\u00a0kr./kWh ekskl. moms.",
+    );
+  });
+  it("reads a flat tariff stored in Price1 only", () => {
+    const flat = row([0.25, ...Array(23).fill(null)]);
+    expect(nextPeakChange(flat, row(shaped(0.1, 0.3, 0.5)))).toContain("fra 0,25 til 0,5");
+  });
+  it("says nothing without a next row, with a missing hour, or over a published 0", () => {
+    const peak = row(shaped(0.1, 0.3, 0.8));
+    expect(nextPeakChange(peak, null)).toBeNull();
+    expect(nextPeakChange(row(Array(24).fill(null)), peak)).toBeNull();
+    expect(nextPeakChange(row(Array(24).fill(0)), peak)).toBeNull(); // Kimbrer Sep.–dec. 2026 to January
+    expect(nextPeakChange(peak, row(Array(24).fill(0)))).toBeNull();
+  });
+  it("on the live data, every company with a later row and a priced kl. 18–19 gets a sentence that matches its tables", () => {
+    let said = 0;
+    for (const c of data.companies) {
+      const cur = currentRow(c.rows, data.asOf);
+      const next = c.rows.find((r) => r.validFrom > data.asOf) ?? null;
+      if (!cur) continue;
+      const s = nextPeakChange(cur, next);
+      const a = hourlyPrices(cur.prices)[18];
+      const b = next ? hourlyPrices(next.prices)[18] : null;
+      if (!next || !a || !b) {
+        expect(s, c.name).toBeNull();
+        continue;
+      }
+      said++;
+      expect(s, c.name).toContain(String(b).replace(".", ","));
+      expect(s, c.name).toMatch(b > a ? /stiger/ : b < a ? /falder/ : /den samme/);
+    }
+    expect(said).toBeGreaterThan(0);
   });
 });

@@ -945,3 +945,39 @@ test("the method page lists the grid-company statement with its source", async (
   await expect(row).toContainText("Du kan ikke selv vælge netselskab");
   await expect(row.getByRole("link", { name: "Kilde for Netselskabet" })).toHaveAttribute("href", "https://forbrug.dk/emner/bolig-og-byggeri/el");
 });
+
+// T6: the Tarif note said only when the next tariff starts; how kl. 18–19 moves was left to two tables on another page.
+const peakChange = (number: string) => {
+  const rows = rowsOf(number);
+  const cur = current(number);
+  const next = cur ? (rows.find((r) => r.validFrom > cur.validFrom) ?? null) : null;
+  const a = cur ? hourlyPrices(cur.prices)[18] : null;
+  const b = next ? hourlyPrices(next.prices)[18] : null;
+  return { next, a, b };
+};
+const da = (v: number) => String(v).replace(".", ",");
+const changing = companies.find((c) => {
+  const { a, b } = peakChange(c.number);
+  return a !== null && b !== null && a !== 0 && b !== 0 && a !== b;
+});
+
+test("the Tarif note says how the nettarif kl. 18–19 moves at the next tariff, on home and company page", async ({ page }) => {
+  test.skip(!changing, "no company whose next tariff moves kl. 18–19 in the current data");
+  const c = changing!;
+  const { a, b } = peakChange(c.number);
+  const said = new RegExp(`Da ${b! > a! ? "stiger" : "falder"} nettariffen kl\\.\\s18–19 fra ${da(a!)} til ${da(b!)}\\skr\\./kWh ekskl\\. moms\\.`);
+
+  await page.goto(`/#selskab=${c.slug}`);
+  await expect(page.getByTestId("validity")).toContainText(said);
+
+  await page.goto(`/netselskab/${c.slug}`);
+  await expect(page.getByTestId("validity")).toContainText(said);
+});
+
+test("the Tarif note draws no rise or fall over a nettarif published as 0", async ({ page }) => {
+  const z = companies.find((c) => isZero(c.number) && peakChange(c.number).next);
+  test.skip(!z, "no zero-priced company with a later row in the current data");
+  await page.goto(`/netselskab/${z!.slug}`);
+  await expect(page.getByTestId("validity")).toContainText("Næste offentliggjorte tarif gælder fra");
+  await expect(page.getByTestId("validity")).not.toContainText(/stiger|falder|den samme/);
+});
