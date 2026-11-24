@@ -40,6 +40,9 @@ No third-party requests, no cookies, no analytics.
 - Company page titles name no season ("<navn>: nettarif time for time").
 - Equal nettarif kl. 18–19 shares one rank (1, 2, 2, 4) on the ranking, the company page and its snippet; the company page
   names the companies it shares the rank with, and the ranking explains "Samme nr." once, only while a tie exists.
+- The kommune helper prices each listed company with the whole price kl. 18–19 inkl. moms it shows once chosen (same season),
+  and opens with the range across them ("ligger mellem X og Y kr./kWh ..., en forskel på Z"), or "den samme ... så det ændrer
+  ikke prisen" only when every listed company is priced. A row published as 0 gets no price and no conclusion is drawn over it.
 - A ranked company page's meta description leads with its rank, in the head's words ("<navn> har den 7. dyreste nettarif
   kl. 18–19 af de 34 i ranglisten: …"), within the first 100 characters; unranked pages keep the plain sentence.
 - Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):

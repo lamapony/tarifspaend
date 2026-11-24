@@ -41,3 +41,16 @@ export function andList(names: string[]): string {
 /** A share as the kommune helper prints it: "under 1", "over 99", else whole percent. */
 export const shareDa = (share: number): string =>
   share < 1 ? "under 1" : share > 99 && share < 100 ? "over 99" : fixed(share, 0);
+
+/**
+ * The kommune helper's price spread: the gap between the dearest and the cheapest of the listed whole prices kl. 18–19,
+ * taken from the figures as printed (rounded to øre), so the gap a reader can check by subtraction is the one stated.
+ * Missing prices (null) do not count. Null when fewer than two prices are known: there is nothing to compare.
+ */
+export function priceSpread(prices: (number | null)[]): { low: number; high: number; gap: number } | null {
+  const known = prices.filter((p): p is number => p !== null).map((p) => Math.round(p * 100));
+  if (known.length < 2) return null;
+  const low = Math.min(...known);
+  const high = Math.max(...known);
+  return { low: low / 100, high: high / 100, gap: (high - low) / 100 };
+}
