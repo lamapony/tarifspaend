@@ -107,6 +107,7 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 ## 404 (`not-found.tsx`)
 - H1 "Siden findes ikke", links to `/` and `/netselskaber`. `noindex`.
 - `guess` (funnel, 2026-11-22): every equally close company page from the typed address, one outlined link each ("/netselskab/trefor" → both TREFORs); the first word is compared on its own, so "cerius-elnet" offers Cerius, not Radius. Funnel 2026-11-24 (7): the row and one hidden link per company are in the static HTML, and an inline script (`GUESS_SCRIPT`, `src/lib/guess.ts`) shows the guessed ones before the first paint, so the row no longer pushes the two links and the list down after load (CLS at 375: "trefor" 0.1045 → 0, "radius-elnt" 0.0623 → 0). Without JavaScript the row stays hidden, as before; a far miss shows nothing.
+- Company folder (funnel, 2026-11-24 (10)): "/netselskab", "/netselskab/" and "/netselskaber/" (`LIST_PATH`) are the folder of the company pages with no company in it, where a visitor lands who cuts a company address short. The guess row offers "Mente du **Alle netselskaber**" → `/netselskaber` and no company; before, it offered "Netselskabet Elværk A/S", whose slug starts with "netselskab". Same rule in `GUESS_SCRIPT` and `GuessCompany`, shown before the first paint (CLS 0).
 
 ## States checklist (data-testid; plus the ids `kwh-error`, `perweek-error`)
 `source`, `verified`, `unverified`, `zero`, `short-validity`, `no-current`, `season-note`, `validity`, `data-age`,

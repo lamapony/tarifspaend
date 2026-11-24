@@ -61,6 +61,14 @@ export function typedFromPath(pathname: string): string {
   return last;
 }
 
+/**
+ * The company pages' own folder with no company in it ("/netselskab", "/netselskab/", "/netselskaber/"): a visitor who cut
+ * a company address short to go up one level, or typed the folder. They want the list of companies, and the plain guess
+ * named the one company whose slug starts with "netselskab" (Netselskabet Elværk A/S) as the page they meant. The 404
+ * offers the ranking instead, and no company. Also read by GUESS_SCRIPT (as its source), so both test the same paths.
+ */
+export const LIST_PATH = /^\/netselskab(?:er)?\/*$/i;
+
 // The 404 guess used to be added after the bundle mounted, above the two ways back and the company list, so on a phone
 // everything under it jumped down (CLS 0.10 for "/netselskab/trefor" at 375 px) just as the visitor reached for a link.
 // Now the static 404 prints the "Mente du" row with one hidden link per company (GuessCompany), and this inline script,
@@ -71,6 +79,9 @@ export function typedFromPath(pathname: string): string {
 // the last pieces in the HTML. The e2e test with the bundle blocked catches that.
 export const GUESS_SCRIPT = [
   `(function(){var r=document.querySelector("[data-guess-row]");if(!r)return;`,
+  `if(/`,
+  LIST_PATH.source,
+  `/i.test(location.pathname)){var a=r.querySelector("[data-guess-list]");if(a){a.hidden=false;r.hidden=false}return}`,
   `var l=r.querySelectorAll("[data-guess-slug]"),s=location.pathname.replace(/\\/+$/,"").split("/").pop()||"";`,
   `try{s=decodeURIComponent(s)}catch(e){}`,
   `var t=s.toLowerCase().trim().replace(/[\\s_]+/g,"-").replace(/\\u00e6/g,"ae").replace(/\\u00f8/g,"oe").replace(/\\u00e5/g,"aa").replace(/[^a-z0-9-]/g,"");`,

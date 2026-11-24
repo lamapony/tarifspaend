@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { data } from "@/lib/data";
-import { GUESS_SCRIPT, guessCompanies, typedFromPath } from "@/lib/guess";
+import { GUESS_SCRIPT, LIST_PATH, guessCompanies, typedFromPath } from "@/lib/guess";
 
 // Pinned slugs and numbers from the November 2026 data (a subset is enough for the rules).
 const list = [
@@ -50,13 +50,16 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
   const companies = [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "da"));
   const run = (pathname: string) => {
     const links = companies.map((c) => el({ "data-guess-slug": c.slug, "data-guess-number": c.number }));
-    const row = { ...el(), querySelectorAll: () => links };
+    const listLink = el();
+    const row = { ...el(), querySelectorAll: () => links, querySelector: (q: string) => (q === "[data-guess-list]" ? listLink : null) };
     const document = { querySelector: (q: string) => (q === "[data-guess-row]" ? row : null) };
     new Function("document", "location", GUESS_SCRIPT)(document, { pathname });
     const shown = companies.filter((_, i) => !links[i].hidden).map((c) => c.slug);
-    return { rowShown: !row.hidden, shown };
+    return { rowShown: !row.hidden, shown, list: !listLink.hidden };
   };
-  const expected = (pathname: string) => guessCompanies(typedFromPath(pathname), companies).map((c) => c.slug);
+  // What GuessCompany decides after mount: the folder offers the ranking and no company, anything else the company guess.
+  const expected = (pathname: string) =>
+    LIST_PATH.test(pathname) ? [] : guessCompanies(typedFromPath(pathname), companies).map((c) => c.slug);
 
   // Every slug, its prefixes, every one-letter deletion and replacement, its first word, its number, and some odd input.
   const inputs = new Set<string>(["", "a", "ab", "abc", "findesikke", "%E6", "%zz", "Radius%20Elnet", "l%C3%A6s%C3%B8", "TREFOR", "trefor_el", "n1-", "n1"]);
@@ -78,7 +81,9 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
         const want = expected(pathname);
         const got = run(pathname);
         expect(got.shown, pathname).toEqual(want);
-        expect(got.rowShown, pathname).toBe(want.length > 0);
+        // The empty input is the folder itself ("/netselskab/"): the ranking, not a company.
+        expect(got.list, pathname).toBe(LIST_PATH.test(pathname));
+        expect(got.rowShown, pathname).toBe(want.length > 0 || got.list);
       }
       if (expected(`/netselskab/${typed}`).length > 0) guessed++;
     }
@@ -89,7 +94,22 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
 
   it("the trefor case shows both TREFOR pages, a far miss shows nothing", () => {
     expect(run("/netselskab/trefor").shown.filter((s) => s.startsWith("trefor")).length).toBe(2);
-    expect(run("/netselskab/xyzxyzxyz")).toEqual({ rowShown: false, shown: [] });
+    expect(run("/netselskab/xyzxyzxyz")).toEqual({ rowShown: false, shown: [], list: false });
+  });
+
+  it("the company folder with no company offers the ranking, not Netselskabet Elværk", () => {
+    // The plain guess on the folder's own name is the company whose slug starts with it: the fault this rule fixes.
+    expect(guessCompanies("netselskab", companies).map((c) => c.slug)).toEqual(["netselskabet-elvaerk"]);
+    for (const pathname of ["/netselskab", "/netselskab/", "/netselskaber/", "/Netselskab", "/netselskab//"]) {
+      expect(LIST_PATH.test(pathname), pathname).toBe(true);
+      expect(run(pathname), pathname).toEqual({ rowShown: true, shown: [], list: true });
+    }
+    // A company under either folder name and a look-alike word keep the company guess.
+    for (const pathname of ["/netselskab/radius", "/netselskaber/radius-elnet", "/netselskabet", "/x/netselskab"]) {
+      expect(LIST_PATH.test(pathname), pathname).toBe(false);
+    }
+    expect(run("/netselskaber/radius-elnet")).toEqual({ rowShown: true, shown: ["radius-elnet"], list: false });
+    expect(run("/netselskabet").list).toBe(false);
   });
 
   it("typedFromPath takes the last segment, decoded, and keeps a malformed escape as typed", () => {

@@ -213,3 +213,8 @@ No third-party requests, no cookies, no analytics.
   the answer is titled "Pris pr. kWh uden nettarif, time for time", the figures say "Uden nettarif kl. …", one caption says
   it is not the whole price, the saving line under the answer is not shown, the calculator's note says its per-run figure
   lacks the nettarif's part, and the snippet says what the price list shows. Figures, chart and readout stay as published.
+- Funnel 2026-11-24 (10): a visitor who cuts a company address short ("/netselskab/radius-elnet" to "/netselskab") lands on the
+  404, and its guess offered "Mente du Netselskabet Elværk A/S" (the one slug that starts with "netselskab"), naming another
+  company as the page they meant. The company folder with no company ("/netselskab", "/netselskab/", "/netselskaber/",
+  `LIST_PATH`) now offers "Alle netselskaber" (the ranking, which lists every company) and no company, in the static HTML
+  and the inline script alike. A company under the folder keeps its own guess.
