@@ -92,3 +92,32 @@ test("method page prints formula, constants with sources and the manifest", asyn
   await expect(rows).toHaveCount(5);
   await expect(page.getByText(/Contains data used pursuant to 'Conditions for use of Danish public-sector data'/).first()).toBeVisible();
 });
+
+test("equal nettarif kl. 18–19 shares one rank on the ranking and on both company pages", async ({ page }) => {
+  // Funnel 2026-11-24: two companies on the same price were one place apart ("nr. 12" and "nr. 13", "den 9." and "den 8.
+  // dyreste"), so a searcher comparing sister companies read a difference that is not in the price list.
+  await page.goto("/netselskaber");
+  const rows = (await page.locator('[data-testid="leaderboard"] tbody tr').evaluateAll((trs) =>
+    trs
+      .filter((r) => r.querySelector("td")?.textContent !== "–")
+      .map((r) => ({
+        rank: Number(r.querySelector("td")!.textContent),
+        peak: r.querySelector('[data-figure="peak"]')!.textContent!.trim(),
+        slug: r.id,
+        name: r.querySelector("a")!.textContent!.replace(/\s+/g, " ").trim(),
+      })),
+  )) as { rank: number; peak: string; slug: string; name: string }[];
+  // Competition ranking: 1 + the rows strictly cheaper. Rows run cheapest first and the cells print every published decimal,
+  // so the first row with the same text is the shared rank.
+  rows.forEach((r) => expect(r.rank, r.name).toBe(1 + rows.findIndex((x) => x.peak === r.peak)));
+  const tied = rows.filter((r) => rows.some((x) => x !== r && x.peak === r.peak));
+  await expect(page.getByTestId("rank-shared-note")).toHaveCount(tied.length > 0 ? 1 : 0);
+  test.skip(tied.length === 0, "no two ranked companies share a price in this snapshot");
+  for (const r of tied.slice(0, 2)) {
+    await page.goto(`/netselskab/${r.slug}`);
+    await expect(page.locator('[data-figure="rank"]')).toHaveText(String(r.rank));
+    const shared = page.getByTestId("rank-shared");
+    for (const o of tied.filter((x) => x !== r && x.peak === r.peak)) await expect(shared.getByRole("link", { name: o.name, exact: true })).toBeVisible();
+    await expect(shared).toContainText(`deler nr. ${r.rank}.`);
+  }
+});

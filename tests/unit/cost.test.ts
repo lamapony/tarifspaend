@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -99,10 +99,20 @@ describe("committed data", () => {
     }
   });
 
-  it("leaderboard: zero rows are not ranked; ranks are 1..n by the 18:00 price", () => {
+  it("leaderboard: zero rows are not ranked; ranks follow the 18:00 price and equal prices share one", () => {
     const lb = leaderboard(data.companies, data.asOf);
     const ranked = lb.filter((x) => x.status === "ranked");
-    expect(ranked.map((x) => x.rank)).toEqual(ranked.map((_, i) => i + 1));
+    // Competition ranking (1, 2, 2, 4): a rank is 1 + the companies strictly cheaper, and a tie names every other company on it.
+    for (const x of ranked) {
+      const others = ranked.filter((y) => y !== x);
+      expect(x.rank, x.company.name).toBe(1 + others.filter((y) => (y.peak as number) < (x.peak as number)).length);
+      expect(x.dearRank, x.company.name).toBe(1 + others.filter((y) => (y.peak as number) > (x.peak as number)).length);
+      expect(x.tiedWith.map((c) => c.number).sort(), x.company.name).toEqual(others.filter((y) => y.peak === x.peak).map((y) => y.company.number).sort());
+    }
+    // Without ties the ranks are still 1..n in row order.
+    ranked.forEach((x, i) => {
+      if (x.tiedWith.length === 0) expect(x.rank).toBe(i + 1);
+    });
     for (let i = 1; i < ranked.length; i++) expect(ranked[i].peak as number).toBeGreaterThanOrEqual(ranked[i - 1].peak as number);
     const kimbrer = lb.find((x) => x.company.number === "084");
     if (kimbrer && kimbrer.row && hourlyPrices(kimbrer.row.prices).every((v) => v === 0)) expect(kimbrer.status).toBe("zero");
@@ -241,6 +251,24 @@ describe("shown row and cross-check (pinned November 2026 fixtures)", () => {
   });
   it("zero rows are not ranked", () => {
     expect(leaderboard([kimbrer], "2026-11-18")[0].status).toBe("zero");
+  });
+  it("equal 18:00 prices share a rank and the next rank is skipped; the words count from the nearer end", () => {
+    const flat = (number: string, name: string, p: number): Company => ({
+      ...kimbrer, number, name, slug: name.toLowerCase(), rows: [{ ...row("2026-09-01", null, p), prices: Array(24).fill(p) }],
+    });
+    const lb = leaderboard([flat("1", "D", 0.9), flat("2", "B", 0.5), flat("3", "C", 0.5), flat("4", "A", 0.2), flat("5", "E", 0.9)], "2026-11-18");
+    expect(lb.map((x) => [x.company.name, x.rank, x.dearRank])).toEqual([["A", 1, 5], ["B", 2, 3], ["C", 2, 3], ["D", 4, 1], ["E", 4, 1]]);
+    expect(lb[1].tiedWith.map((c) => c.name)).toEqual(["C"]);
+    expect(lb[0].tiedWith).toEqual([]);
+    expect(lb.map((x) => rankWords(x))).toEqual(["den billigste", "den 2. billigste", "den 2. billigste", "den dyreste", "den dyreste"]);
+  });
+  it("rank words: the cheaper half counts from the cheapest, the dearer half from the dearest", () => {
+    // 34 ranked without ties, as the leaderboard had on 18 November 2026.
+    expect(rankWords({ rank: 1, dearRank: 34 })).toBe("den billigste");
+    expect(rankWords({ rank: 17, dearRank: 18 })).toBe("den 17. billigste");
+    expect(rankWords({ rank: 18, dearRank: 17 })).toBe("den 17. dyreste");
+    expect(rankWords({ rank: 32, dearRank: 3 })).toBe("den 3. dyreste");
+    expect(rankWords({ rank: 34, dearRank: 1 })).toBe("den dyreste");
   });
   it("a check covers exactly its own period", () => {
     const c: Company = { ...kimbrer, checked: { code: "C-Tarif", validFrom: "2026-09-01", validTo: "2027-01-01" } };

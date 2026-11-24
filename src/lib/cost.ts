@@ -187,7 +187,12 @@ export function gridAt(company: Company, asOf: string, hour: number): number | n
 
 export type RankStatus = "ranked" | "zero" | "missing";
 
-/** Leaderboard: companies with a real (non-zero) current tariff are ranked by the 18:00 price, lowest (rank 1) first. */
+/**
+ * Leaderboard: companies with a real (non-zero) current tariff are ranked by the 18:00 price, lowest (rank 1) first.
+ * Equal prices share a rank (1, 2, 2, 4): two companies that publish the same nettarif kl. 18–19 are not one place apart.
+ * `rank` counts from the cheapest, `dearRank` from the dearest (1 + companies strictly dearer), `tiedWith` names the others
+ * on the same price. Rows keep a stable order (price, then name).
+ */
 export function leaderboard(companies: Company[], asOf: string) {
   const rows = companies.map((c) => {
     const r = currentRow(c.rows, asOf);
@@ -196,11 +201,22 @@ export function leaderboard(companies: Company[], asOf: string) {
     const night = h ? h[2] : null;
     const status: RankStatus = !h || peak === null ? "missing" : h.every((v) => v === 0) ? "zero" : "ranked";
     const flat = h ? h.every((v) => v === h[0]) : false;
-    return { company: c, row: r, peak, night, status, flat, rank: 0 };
+    return { company: c, row: r, peak, night, status, flat, rank: 0, dearRank: 0, tiedWith: [] as Company[] };
   });
   const ranked = rows.filter((x) => x.status === "ranked").sort((a, b) => (a.peak as number) - (b.peak as number) || a.company.name.localeCompare(b.company.name, "da"));
-  ranked.forEach((x, i) => (x.rank = i + 1));
+  for (const x of ranked) {
+    x.rank = 1 + ranked.filter((y) => (y.peak as number) < (x.peak as number)).length;
+    x.dearRank = 1 + ranked.filter((y) => (y.peak as number) > (x.peak as number)).length;
+    x.tiedWith = ranked.filter((y) => y !== x && y.peak === x.peak).map((y) => y.company);
+  }
   return [...ranked, ...rows.filter((x) => x.status !== "ranked")];
+}
+
+/** The rank in the words people use: "den 3. dyreste" in the dearer half, "den 4. billigste" in the cheaper half. */
+export function rankWords({ rank, dearRank }: { rank: number; dearRank: number }) {
+  if (rank === 1) return "den billigste";
+  if (dearRank === 1) return "den dyreste";
+  return rank <= dearRank ? `den ${rank}. billigste` : `den ${dearRank}. dyreste`;
 }
 
 export type YearSaving = {

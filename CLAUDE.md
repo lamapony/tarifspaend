@@ -38,6 +38,8 @@ No third-party requests, no cookies, no analytics.
 - Validity wording: closed rows "X til og med Y"; open rows "fra X, uden slutdato" (never "til og med indtil videre").
 - The elafgift sentence is read from EA-001 with its period; no rate is typed into component text.
 - Company page titles name no season ("<navn>: nettarif time for time").
+- Equal nettarif kl. 18–19 shares one rank (1, 2, 2, 4) on the ranking, the company page and its snippet; the company page
+  names the companies it shares the rank with, and the ranking explains "Samme nr." once, only while a tie exists.
 - A ranked company page's meta description leads with its rank, in the head's words ("<navn> har den 7. dyreste nettarif
   kl. 18–19 af de 34 i ranglisten: …"), within the first 100 characters; unranked pages keep the plain sentence.
 - Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):
