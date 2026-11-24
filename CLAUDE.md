@@ -51,6 +51,9 @@ No third-party requests, no cookies, no analytics.
   ranking's heading and in a ranked company page's head, which also says how far its own value is from it ("0,359 kr./kWh
   højere"); the strip marks it with a long ink tick ("den lange streg"). An odd count prints the published value, an even
   count the mean of the two middle values with 3 decimals.
+- The per-run saving line under the answer (Elbil, 18 kWh, from kl. 18; `AnswerSaving`) is on the home page and on every
+  company page whose row is not published as 0, from the same row as the figures above it; on the company page its link
+  opens the home calculator for that company, and the panel's Kilde names the Elbil kWh source (FDM).
 - The 404's "Mente du" guess is in the static HTML (row and one hidden link per company); `GUESS_SCRIPT` shows the guessed
   ones before the first paint and must give the same result as `guessCompanies` (unit test over every slug's near misses).
 - Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):

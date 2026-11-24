@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { AnswerFigures } from "@/components/AnswerFigures";
+import { AnswerSaving, answerRun } from "@/components/AnswerSaving";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { CompanyKommuner } from "@/components/CompanyKommuner";
 import { DatedScript } from "@/components/DatedScript";
@@ -17,6 +18,7 @@ import { companyBySlug, data } from "@/lib/data";
 import { dateDa, periodDa, periodId, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 import { pageMeta } from "@/lib/seo";
+import { PRESETS } from "@/lib/constants";
 import { OUTLINE_BUTTON, PANEL } from "@/lib/ui";
 
 export const dynamicParams = false;
@@ -205,6 +207,17 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           <SnapshotNotice validTo={cur.validTo} later={upcoming.map((r) => ({ validFrom: r.validFrom, validTo: r.validTo, id: periodId(r) }))} />
           <DatedScript />
           <AnswerFigures profile={profile} finding as="h2" id="nu" />
+          {/* Funnel 2026-11-24 (p): T5 → T2. A searcher read the two prices here but had no saving on the page: one tap to
+              the home page and a scroll to "Flyt forbruget". The home page's line under the answer, from the same row as
+              the figures above; the link opens the calculator with this company. */}
+          <AnswerSaving
+            profile={profile}
+            link={
+              <Link href={`/#selskab=${c.slug}&vis=flyt`} className="inline-flex min-h-11 items-center">
+                Regn med dine egne tal
+              </Link>
+            }
+          />
           <TariffChart
             profile={profile}
             spot={data.spot.zones[c.zone]}
@@ -230,7 +243,13 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </>
             }
           />
-          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets tillæg og abonnementer er ikke med.`} />
+          <SourceLine
+            kinds={["pricelist", "spot"]}
+            note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets tillæg og abonnementer er ikke med.${
+              // The saving line names an Elbil charge: its kWh source, as the calculator states it, and the spot caveat.
+              answerRun(profile) ? ` ${PRESETS[0].kwhSource} Kilde: ${PRESETS[0].kwhSourceName}. Den faktiske spotpris skifter fra dag til dag.` : ""
+            }`}
+          />
           {/* Funnel 2026-11-24 (5): "den 2. dyreste" invites "can I switch?". It cannot be done, so the calculator's row says
               so first. Here, not in the head: there it pushed the answer figures below the first screen (1.04 at 375 × 812). */}
           <GridFixedText className="mt-6 max-w-[62ch] text-[1rem]" />

@@ -981,3 +981,28 @@ test("the Tarif note draws no rise or fall over a nettarif published as 0", asyn
   await expect(page.getByTestId("validity")).toContainText("Næste offentliggjorte tarif gælder fra");
   await expect(page.getByTestId("validity")).not.toContainText(/stiger|falder|den samme/);
 });
+
+// T5 → T2: a searcher on a company page read the two prices but found no saving there; it took a tap to the home page
+// and a scroll to "Flyt forbruget". The company page states the home page's line under its answer, with the same figure.
+test("a company page states the per-run saving under its answer, the figure the home calculator opens with for that company", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const other = companies.find((c) => c.number !== defaultCompany.number && current(c.number) && !isZero(c.number))!;
+  await page.goto(`/netselskab/${other.slug}`);
+  const line = page.getByTestId("answer-saving");
+  await expect(line).toBeVisible();
+  // Under the two answer figures, within one scroll on the primary phone, and above the chart.
+  expect(await line.evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(await page.getByTestId("answer").evaluate((e) => e.getBoundingClientRect().bottom - 1));
+  expect(await line.evaluate((e) => (e.getBoundingClientRect().bottom + scrollY) / innerHeight)).toBeLessThanOrEqual(2);
+  // The panel's Kilde names the charge the line assumes.
+  await expect(page.locator("section[aria-labelledby=nu]").getByTestId("source")).toContainText("FDM");
+  const text = await line.innerText();
+
+  // "Regn med dine egne tal" opens the home calculator for this company, and it opens on the same figure.
+  await line.getByRole("link", { name: "Regn med dine egne tal" }).click();
+  await expect(page).toHaveURL(new RegExp(`/#selskab=${other.slug}&vis=flyt$`));
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
+  await expect(page.locator("#flyt")).toBeInViewport();
+  const amountOf = (t: string) => t.match(/(\d[\d.]*,\d\d)\skr\./)![1];
+  expect(amountOf(await page.getByTestId("move-saving").innerText())).toBe(amountOf(text));
+  await expect(page.getByTestId("answer-saving")).toHaveText(text);
+});
