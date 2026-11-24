@@ -104,6 +104,55 @@ test("404 offers every equally close company page, not one of them", async ({ pa
     await expect(guess.getByRole("link", { name: c.name, exact: true })).toHaveAttribute("href", `/netselskab/${c.slug}`);
 });
 
+// The guess used to be added after mount above the two ways back and the company list, so on a phone they jumped down
+// (CLS 0.10 on "/netselskab/trefor" at 375 px). The static 404 now holds the row hidden and an inline script shows it
+// before the first paint.
+test("404: the guess is there with the bundle blocked, and only the guessed company is offered", async ({ page }) => {
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  const resp = await page.goto(`/netselskab/${defaultCompany.slug.slice(0, -2)}`);
+  expect(resp?.status()).toBe(404);
+  const guess = page.getByTestId("guess");
+  await expect(guess).toBeVisible();
+  await expect(guess.getByRole("link")).toHaveCount(1);
+  await expect(guess.getByRole("link", { name: defaultCompany.name, exact: true })).toHaveAttribute("href", `/netselskab/${defaultCompany.slug}`);
+});
+
+test("404: a far miss shows no guess row, with or without the bundle", async ({ page }) => {
+  await page.goto("/netselskab/xyzxyzxyz");
+  await expect(page.getByRole("heading", { name: "Siden findes ikke" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("guess")).toBeHidden();
+  await expect(page.getByText("Mente du")).toBeHidden();
+});
+
+// Chromium reports no layout-shift entries under mobile emulation (isMobile), so this one test runs without it.
+test.describe("404 layout shift", () => {
+  test.use({ isMobile: false });
+  test("the guess pushes nothing down once the bundle runs", async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+          if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    // Hold the bundle back, so the static HTML is painted before React mounts (as on a phone on a slow line).
+    await page.route("**/_next/static/chunks/**", async (route) => {
+      await new Promise((r) => setTimeout(r, 400));
+      await route.continue();
+    });
+    const first = (c: { slug: string }) => c.slug.split("-")[0];
+    const shared = companies.find((c) => first(c).length >= 3 && companies.filter((x) => first(x) === first(c)).length === 2);
+    for (const path of [`/netselskab/${defaultCompany.slug.slice(0, -2)}`, ...(shared ? [`/netselskab/${first(shared)}`] : [])]) {
+      await page.goto(path);
+      await expect(page.getByTestId("guess")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls), path).toBe(0);
+    }
+  });
+});
+
 test("the company page links to its own row in the ranking, which is marked", async ({ page }) => {
   await page.goto(`/netselskab/${defaultCompany.slug}`);
   await page.getByRole("link", { name: "Se ranglisten", exact: true }).click();

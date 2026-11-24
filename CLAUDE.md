@@ -47,6 +47,8 @@ No third-party requests, no cookies, no analytics.
   kl. 18–19 af de 34 i ranglisten: …"), within the first 100 characters; unranked pages keep the plain sentence.
 - A notice that depends on the visitor's date is never inserted after mount above content: the static page prints one hidden
   notice per date range and `DatedScript` shows the visitor's one before the first paint (src/lib/notice.ts, src/lib/dated.ts).
+- The 404's "Mente du" guess is in the static HTML (row and one hidden link per company); `GUESS_SCRIPT` shows the guessed
+  ones before the first paint and must give the same result as `guessCompanies` (unit test over every slug's near misses).
 - Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):
   - The answer figures say "Hele prisen kl. 18–19, inkl. moms"; nettarif-only figures always say "ekskl. moms".
   - Company page: name, rank line, nettarif figure, zone, then the chart block opens with its title and the two figures. Netselskab nr. and GLN

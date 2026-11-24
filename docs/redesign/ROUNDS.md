@@ -494,7 +494,9 @@ Measured task positions (bottom of the answer, viewport heights; before → afte
    and company pages (CLS up to 0.045); expired rows sort before current ones in the toggle (a question for Dima).
    (Funnel 2026-11-24 (6): the post-mount notice is fixed. The static HTML holds one hidden notice per date range and an
    inline script shows the visitor's one before the first paint. CLS 0 on `/netselskaber` and the company pages at 375
-   and 1440 on a date with a notice.)
+   and 1440 on a date with a notice.) (Funnel 2026-11-24 (7): the 404 guess, which mounted late above the two links and
+   the list (CLS 0.1045 on "/netselskab/trefor" at 375), is printed hidden and shown by an inline script before the first
+   paint. CLS 0 at 375 and 1440.)
 
 ## Redesign v2 summary (v2-r1 + v2-r2)
 
