@@ -9,7 +9,7 @@
 // src/lib/today.ts (the visitor's Danish date, never before the snapshot); on static pages it is the snapshot date.
 import { addDays, currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
 import { MOMS } from "./constants";
-import { dateDa, published } from "./format";
+import { dateDa, fixed, published } from "./format";
 import type { AppData, Company, HourStat, PriceRow } from "./types";
 
 export type Components = {
@@ -247,6 +247,27 @@ export function leaderboard(companies: Company[], asOf: string) {
     x.tiedWith = ranked.filter((y) => y !== x && y.peak === x.peak).map((y) => y.company);
   }
   return [...ranked, ...rows.filter((x) => x.status !== "ranked")];
+}
+
+/**
+ * The middle of the ranked nettariffs kl. 18–19 (the median), so "nr. 32 af 34" also says by how much (T5). With an odd
+ * count it is one published value (printed with all its decimals); with an even count it is the mean of the two
+ * middle values, a computed figure (printed with 3 decimals, like other computed components).
+ */
+export function medianPeak(peaks: number[]): { value: number; text: string } | null {
+  if (peaks.length === 0) return null;
+  const s = [...peaks].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  if (s.length % 2 === 1) return { value: s[m], text: published(s[m]) };
+  const value = (s[m - 1] + s[m]) / 2;
+  return { value, text: s[m - 1] === s[m] ? published(value) : fixed(value, 3) };
+}
+
+/** "0,359 kr./kWh højere" / "lavere" than the middle, or null when the two round to the same 3-decimal figure. */
+export function fromMiddle(peak: number, median: number): string | null {
+  const d = Math.round((peak - median) * 1000) / 1000;
+  if (d === 0) return null;
+  return `${fixed(Math.abs(d), 3)} kr./kWh ${d > 0 ? "højere" : "lavere"}`;
 }
 
 /** The rank in the words people use: "den 3. dyreste" in the dearer half, "den 4. billigste" in the cheaper half. */

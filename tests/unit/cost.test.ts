@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, nextPeakChange, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -451,5 +451,37 @@ describe("extraCharges (which extra charges the company page's head names)", () 
   it("a positive charge or a negative rebate in any hour does", () => {
     expect(extraCharges(row([0.0375, ...Array(23).fill(null)]))).toBe(true);
     expect(extraCharges(row(shaped(0, 0, -0.0996)))).toBe(true);
+  });
+});
+
+describe("medianPeak and fromMiddle (funnel 2026-11-24 n)", () => {
+  it("an odd count is one published value with all its decimals", () => {
+    expect(medianPeak([0.3, 0.955573, 0.1864])).toEqual({ value: 0.3, text: "0,3" });
+    expect(medianPeak([0.955573])).toEqual({ value: 0.955573, text: "0,955573" });
+  });
+  it("an even count is the mean of the two middle values, printed with 3 decimals", () => {
+    const m = medianPeak([0.5986, 0.1864, 0.5947, 1.5803]);
+    expect(m?.value).toBeCloseTo(0.59665, 12);
+    expect(m?.text).toBe("0,597");
+  });
+  it("two equal middle values stay the published value", () => {
+    expect(medianPeak([0.1, 0.7907, 0.7907, 0.9])).toEqual({ value: 0.7907, text: "0,7907" });
+  });
+  it("no ranked values give no median", () => {
+    expect(medianPeak([])).toBeNull();
+  });
+  it("says how far above or below, or nothing when it rounds to the middle", () => {
+    expect(fromMiddle(0.955573, 0.59665)).toBe("0,359 kr./kWh højere");
+    expect(fromMiddle(0.1864, 0.59665)).toBe("0,410 kr./kWh lavere");
+    expect(fromMiddle(0.5966, 0.59665)).toBeNull();
+    expect(fromMiddle(0.3, 0.3)).toBeNull();
+  });
+  it("the live ranking's median sits between its cheapest and dearest", () => {
+    const peaks = leaderboard(data.companies, data.asOf).filter((x) => x.status === "ranked").map((x) => x.peak as number);
+    const m = medianPeak(peaks)!;
+    expect(m.value).toBeGreaterThanOrEqual(Math.min(...peaks));
+    expect(m.value).toBeLessThanOrEqual(Math.max(...peaks));
+    expect(peaks.filter((p) => p < m.value).length).toBeLessThanOrEqual(peaks.length / 2);
+    expect(peaks.filter((p) => p > m.value).length).toBeLessThanOrEqual(peaks.length / 2);
   });
 });
