@@ -183,6 +183,16 @@ export function shownRow(company: Company, season: "vinter" | "sommer" | null, a
 }
 
 /** True when `row` is the period a manual price-sheet check certifies (and DataHub has not re-priced it since). */
+/**
+ * Whether an extra charge in the price list (`Company.extras`) moves the price at all: some published hour is not 0.
+ * Five companies list a "Rabat Nettarif C" row of 0 kr. in every hour (Cerius, Sunds, Tarm, Netselskabet Elværk,
+ * Grindsted on 18 November 2026); naming it in the company page's head as a charge "not added" cast doubt on a price it
+ * does not change.
+ */
+export function extraCharges(row: PriceRow): boolean {
+  return row.prices.some((v) => v !== null && v !== 0);
+}
+
 export function isChecked(company: Company, row: PriceRow | null | undefined): boolean {
   const c = company.checked;
   return !!row && !!c && row.code === c.code && row.validFrom === c.validFrom && row.validTo === c.validTo;

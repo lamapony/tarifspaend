@@ -1,4 +1,4 @@
-import { isChecked } from "@/lib/cost";
+import { extraCharges, isChecked } from "@/lib/cost";
 import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, periodDa } from "@/lib/format";
@@ -37,7 +37,10 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
   const cur = row === undefined ? currentRow(company.rows, date) : row;
   const zero = cur ? hourlyPrices(cur.prices).every((v) => v === 0) : false;
   const days = cur?.validTo ? (Date.parse(cur.validTo) - Date.parse(cur.validFrom)) / 86_400_000 : null;
-  const extras = !compact && company.extras.length > 0;
+  // Only extras that change some hour's price are named here; a row of 0 kr. in every hour stays in the list at the foot
+  // of the company page, marked as not changing the price.
+  const charged = compact ? [] : company.extras.filter(extraCharges);
+  const extras = charged.length > 0;
   if (!zero && !(cur && days !== null && days <= 14) && !extras && company.issues.length === 0) return null;
   return (
     <div className="mt-3 space-y-2 text-[0.875rem]">
@@ -55,14 +58,15 @@ export function CompanyFlags({ company, row, date = data.asOf, compact = false }
         </p>
       )}
       {extras && (
-        <p className="text-muted">
+        <p className="text-muted" data-testid="extras-note">
           Prislisten har også{" "}
-          {company.extras.map((e, i) => (
+          {charged.map((e, i) => (
             <span key={e.code + e.validFrom}>
-              {i > 0 ? (i === company.extras.length - 1 ? " og " : ", ") : ""}«{e.note ?? e.code}»
+              {i > 0 ? (i === charged.length - 1 ? " og " : ", ") : ""}«{e.note ?? e.code}»
             </span>
           ))}{" "}
-          for selskabet. {company.extras.length > 1 ? "De er" : "Den er"} ikke lagt til her; se selskabets side.
+          for selskabet. {charged.length > 1 ? "De er" : "Den er"} ikke lagt til her; se{" "}
+          <a href="#andre-takster">listen nederst</a>.
         </p>
       )}
       {company.issues.map((i) => (
