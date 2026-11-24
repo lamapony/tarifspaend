@@ -206,3 +206,10 @@ No third-party requests, no cookies, no analytics.
   ranking and every company page opened with a two-line header (89 px, not 45) and a search visitor's answer figures ended
   at 0.989 of the first screen (0.93 after). Each nav label reserves its semibold width (an aria-hidden copy), the last
   link's padding hangs into the page margin, and the header is one line from 347 px on every page. Below that it wraps.
+- Funnel 2026-11-24 (9): a row published as 0 in every hour (Kimbrer Elnet, Sep.–dec. 2026, 4.661 meters in Vesthimmerland)
+  got no price in the kommune helper and no rank, but "Vælg", the company page and its snippet still said "Hele prisen
+  kl. 18–19, inkl. moms 2,71", "koster en kWh 0,96 kr. mere end kl. 02–03", "Nettariffen er den samme i de to timer" and
+  "du sparer 16,70 kr. pr. gang", conclusions over a 0 the page itself says is not a free grid. On such a row (`zeroGrid`)
+  the answer is titled "Pris pr. kWh uden nettarif, time for time", the figures say "Uden nettarif kl. …", one caption says
+  it is not the whole price, the saving line under the answer is not shown, the calculator's note says its per-run figure
+  lacks the nettarif's part, and the snippet says what the price list shows. Figures, chart and readout stay as published.
