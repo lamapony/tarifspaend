@@ -26,11 +26,13 @@ const NAV: { id: Section; label: string }[] = [
 export function Header({ current, wide = false }: { current?: Section; wide?: boolean }) {
   return (
     <header className="border-b border-border bg-surface">
-      <div className={`mx-auto flex ${wide ? WIDE : NARROW} flex-wrap items-center justify-between gap-x-4 px-4`}>
+      {/* One line from about 346 px (the primary phone is 360): the nav's last link hangs its padding into the page margin
+          (its text ends on the content edge), and the gap only counts when the two halves meet. */}
+      <div className={`mx-auto flex ${wide ? WIDE : NARROW} flex-wrap items-center justify-between gap-x-2 px-4`}>
         <CarryLink to="home" className="flex min-h-11 items-center no-underline" aria-label="Tarifspænd, forside">
           <Wordmark />
         </CarryLink>
-        <nav aria-label="Hovedmenu" className="flex text-[1rem]">
+        <nav aria-label="Hovedmenu" className="-mr-2 flex text-[1rem]">
           {/* The current section: semibold with a petrol underline (aria-current), so the visitor knows where they are. */}
           {NAV.map((n) => (
             <CarryLink
@@ -41,7 +43,15 @@ export function Header({ current, wide = false }: { current?: Section; wide?: bo
                 current === n.id ? "font-semibold underline decoration-accent decoration-2 underline-offset-[6px]" : "no-underline"
               }`}
             >
-              {n.label}
+              {/* Each label keeps its semibold width on every page, so marking the current page never widens the nav:
+                  at 360 px the semibold "Netselskaber" pushed the nav onto a second line on the ranking and every
+                  company page (44 px of the first screen). The hidden copy is aria-hidden, so the name is read once. */}
+              <span className="grid justify-items-center">
+                <span className="col-start-1 row-start-1">{n.label}</span>
+                <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-semibold">
+                  {n.label}
+                </span>
+              </span>
             </CarryLink>
           ))}
         </nav>

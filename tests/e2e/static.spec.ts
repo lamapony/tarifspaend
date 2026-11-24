@@ -81,6 +81,24 @@ test("header shows the approved mark and pages link the favicons", async ({ page
   }
 });
 
+// At 360 px the semibold current link ("Netselskaber") made the nav 3 px too wide, so the ranking and every company page
+// opened with a two-line header (89 px instead of 45) and the company page's answer figures ended on the screen's edge.
+test("the header is one line on every page type at 360 px, and the current link does not widen the nav", async ({ page }) => {
+  expect(page.viewportSize()?.width).toBe(360);
+  const widths = new Set<number>();
+  for (const p of ["/", "/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, `/netselskab/${last.slug}`, "/findes-ikke"]) {
+    await page.goto(p);
+    const header = page.getByRole("banner");
+    const box = await header.boundingBox();
+    expect(box!.height, p).toBeLessThanOrEqual(48);
+    widths.add(Math.round((await header.getByRole("navigation").boundingBox())!.width));
+    // The hidden semibold copy that reserves the width is not read: each link keeps its one-word name.
+    await expect(header.getByRole("link", { name: "Netselskaber", exact: true })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Metode", exact: true })).toBeVisible();
+  }
+  expect([...widths]).toHaveLength(1);
+});
+
 test("unknown path shows the Danish 404 page", async ({ page }) => {
   const res = await page.goto("/findes-ikke");
   expect(res?.status()).toBe(404);
