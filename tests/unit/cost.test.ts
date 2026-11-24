@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, nextPeakChange, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, hourComponents, isChecked, leaderboard, loadCost, monthsLabel, moveSaving, nextPeakChange, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -439,5 +439,17 @@ describe("nextPeakChange (T6: does kl. 18–19 change with the next tariff?)", (
       expect(s, c.name).toMatch(b > a ? /stiger/ : b < a ? /falder/ : /den samme/);
     }
     expect(said).toBeGreaterThan(0);
+  });
+});
+
+describe("extraCharges (which extra charges the company page's head names)", () => {
+  const row = (prices: (number | null)[]): PriceRow => ({ code: "R", note: "Rabat Nettarif C", validFrom: "2026-01-01", validTo: null, prices });
+  it("a row of 0 in every hour, or a flat 0 in Price1 only, changes no price", () => {
+    expect(extraCharges(row(Array(24).fill(0)))).toBe(false);
+    expect(extraCharges(row([0, ...Array(23).fill(null)]))).toBe(false);
+  });
+  it("a positive charge or a negative rebate in any hour does", () => {
+    expect(extraCharges(row([0.0375, ...Array(23).fill(null)]))).toBe(true);
+    expect(extraCharges(row(shaped(0, 0, -0.0996)))).toBe(true);
   });
 });

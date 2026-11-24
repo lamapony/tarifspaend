@@ -12,7 +12,7 @@ import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
-import { chargeDate, dayProfile, isChecked, leaderboard, nextPeakChange, rankWords } from "@/lib/cost";
+import { chargeDate, dayProfile, extraCharges, isChecked, leaderboard, nextPeakChange, rankWords } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
 import { dateDa, periodDa, periodId, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
@@ -253,7 +253,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           </details>
         )}
         {c.extras.length > 0 && (
-          <div className="mt-6">
+          <div id="andre-takster" className="mt-6 scroll-mt-4" data-testid="extras">
             <h3 className="text-[1rem] font-semibold">Andre takster i selskabets prisliste, som ikke er lagt til</h3>
             <p className="text-[0.875rem] text-muted">
               Vi ved ikke, om alle husholdninger betaler dem. Tjek selskabets eget prisblad.
@@ -262,10 +262,16 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               {c.extras.map((e) => (
                 <li key={e.code + e.validFrom}>
                   «{e.note ?? e.code}» ({e.code}), {periodDa(e.validFrom, e.validTo)}:{" "}
-                  {runs(e.prices)
-                    .map((r) => `${String(r.from).padStart(2, "0")}–${r.to === 24 ? "24" : String(r.to).padStart(2, "0")} ${published(r.price)}`)
-                    .join("; ")}{" "}
-                  kr./kWh
+                  {extraCharges(e) ? (
+                    <>
+                      {runs(e.prices)
+                        .map((r) => `${String(r.from).padStart(2, "0")}–${r.to === 24 ? "24" : String(r.to).padStart(2, "0")} ${published(r.price)}`)
+                        .join("; ")}{" "}
+                      kr./kWh
+                    </>
+                  ) : (
+                    <span data-testid="extra-zero">0 kr./kWh i alle timer, så den ændrer ikke prisen.</span>
+                  )}
                 </li>
               ))}
             </ul>
