@@ -292,6 +292,31 @@ export function rankLine(board: ReturnType<typeof leaderboard>, company: Company
   return `Nettariffen kl.\u00a018–19 er ${rankWords(me)} af ${ranked}.`;
 }
 
+/**
+ * The ranking's search snippet (meta description). A searcher asking "which grid company is cheapest?" gets the page's
+ * own finding (the H1's range) and the companies at its two ends, first, so it survives truncation. The count is the
+ * ranked count the page uses, not every company: a row published as 0, or no row in force, is listed but not ranked.
+ * An end shared by several companies says how many share it instead of naming one. Fewer than two ranked rows keep a
+ * plain sentence with no range.
+ */
+export function leaderboardSnippet(board: ReturnType<typeof leaderboard>, asOf: string): string {
+  const ranked = board.filter((x) => x.status === "ranked");
+  const date = dateDa(asOf);
+  if (ranked.length < 2) {
+    return `Netselskaberne efter nettariffen kl. 18–19 pr. ${date}, med kl. 02–03 ved siden af. Fra Energinets DataHub-prisliste.`;
+  }
+  const lo = ranked[0].peak as number;
+  const hi = ranked[ranked.length - 1].peak as number;
+  const at = (v: number) => {
+    const xs = ranked.filter((x) => x.peak === v);
+    return xs.length === 1 ? `hos ${xs[0].company.name}` : `hos ${xs.length} selskaber`;
+  };
+  return (
+    `Kl. 18–19 spænder nettariffen fra ${published(lo)} kr./kWh ${at(lo)} til ${published(hi)} ${at(hi)}, ` +
+    `blandt de ${ranked.length} rangerede netselskaber, ekskl. moms pr. ${date}. Find dit selskabs nr. og kl. 02–03.`
+  ).replace(/\s+/g, " ");
+}
+
 export type YearSaving = {
   total: number;
   /** Days out of the next 364 with a published tariff (and a computable saving). */

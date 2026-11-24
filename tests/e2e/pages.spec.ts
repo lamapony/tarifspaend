@@ -104,6 +104,13 @@ test("leaderboard ranks by the 18:00 tariff and explains flat tariffs", async ({
   for (let i = 1; i < peaks.length; i++) expect(peaks[i]).toBeGreaterThanOrEqual(peaks[i - 1]);
   if (ranked.some((c) => isFlat(current(c.number)!.prices))) await expect(page.getByText(/Flad tarif/).first()).toBeVisible();
   await expect(page.getByTestId("source")).toContainText("ElectricitySupplierChangePerGridArea");
+  // The search snippet states the H1's range and the ranked count, not "Alle 35 netselskaber rangeret".
+  const description = (await page.locator('meta[name="description"]').getAttribute("content"))!;
+  const fig = (v: number) => String(v).replace(".", ",");
+  expect(description).toContain(`fra ${fig(peaks[0])} kr./kWh hos `);
+  expect(description).toContain(`til ${fig(peaks[peaks.length - 1])} hos `);
+  expect(description).toContain(`blandt de ${ranked.length} rangerede netselskaber`);
+  await expect(page.locator("h1")).toContainText(`blandt de ${ranked.length} rangerede`);
 });
 
 test("method page prints formula, constants with sources and the manifest", async ({ page }) => {
