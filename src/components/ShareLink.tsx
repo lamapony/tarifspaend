@@ -15,15 +15,18 @@ import { OUTLINE_BUTTON } from "@/lib/ui";
  * `what`: what else the link opens besides the company, named in the caption ("vintertariffen", "din beregning (…)").
  * `company`: null while the panel shows the preset (no company chosen, or an unknown link). The link then names no
  * company and the caption says the friend chooses their own, so the preset never reaches them as the sender's choice.
+ * `text`: the message the share sheet sends with the link (the two answer figures, `shareText`), only with a company.
+ * The clipboard gets the bare link, so it still works when pasted into an address bar.
  */
-export function ShareLink({ hash, company, what = [] }: { hash: string; company: string | null; what?: string[] }) {
+export function ShareLink({ hash, company, what = [], text = null }: { hash: string; company: string | null; what?: string[]; text?: string | null }) {
   // Keyed on the hash by the caller, so "kopieret" never outlives the link it was said about.
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = `${window.location.origin}/${hash}`;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: company ? `${company}: nettarif time for time` : "Hvad koster en kWh hos dit netselskab?", url });
+        const title = company ? `${company}: nettarif time for time` : "Hvad koster en kWh hos dit netselskab?";
+        await navigator.share(company && text ? { title, text, url } : { title, url });
         return;
       } catch (e) {
         // The visitor closed the share sheet: nothing to do. Any other failure falls through to copying.

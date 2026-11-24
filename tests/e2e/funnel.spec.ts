@@ -170,6 +170,48 @@ test("Del linket hands over the link with the company", async ({ page, context }
   await expect(row).toContainText(`Send prisen for ${defaultCompany.name} til en anden.`);
 });
 
+// The link preview cannot name the company (the hash never reaches a server, so every home link gets the home card), so
+// a friend's chat showed a bare address. The share sheet now sends the two answer figures as the message, only with a
+// named company; the preset is never described as the sender's.
+test("Del linket sends the two answer figures with a named company, and no message on the preset", async ({ page }) => {
+  const other = companies.find((c) => c.number !== defaultCompany.number && !isZero(c.number))!;
+  const stub = () => {
+    (window as unknown as { shared: ShareData[] }).shared = [];
+    Object.defineProperty(Navigator.prototype, "share", {
+      configurable: true,
+      value: async (d: ShareData) => void (window as unknown as { shared: ShareData[] }).shared.push(d),
+    });
+  };
+  const sent = () => page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
+  await page.goto(`/#selskab=${other.slug}`);
+  await page.evaluate(stub);
+  const figures = (await page.getByTestId("answer-figures").locator("dd").allInnerTexts()).map((t) => t.replace(/\s*kr\.\/kWh$/u, ""));
+  await page.getByTestId("share").getByRole("button", { name: "Del linket" }).click();
+  expect(await sent()).toEqual([
+    {
+      title: `${other.name}: nettarif time for time`,
+      text: `Hos ${other.name} koster en kWh ${figures[0]} kr. kl. 18–19 og ${figures[1]} kr. kl. 02–03, hele prisen inkl. moms.`,
+      url: new URL(`/#selskab=${other.slug}`, page.url()).href,
+    },
+  ]);
+
+  // The preset: the title asks the question, and no message names the preset's prices.
+  await page.goto("/");
+  await page.reload();
+  await page.evaluate(stub);
+  await page.getByTestId("share").getByRole("button", { name: "Del linket" }).click();
+  expect(await sent()).toEqual([{ title: "Hvad koster en kWh hos dit netselskab?", url: new URL("/", page.url()).href }]);
+
+  // A row published as 0 in every hour: its figures lack the nettarif, so they are not sent as "hele prisen".
+  const zero = companies.find((c) => isZero(c.number));
+  if (!zero) return;
+  await page.goto(`/#selskab=${zero.slug}`);
+  await page.reload();
+  await page.evaluate(stub);
+  await page.getByTestId("share").getByRole("button", { name: "Del linket" }).click();
+  expect(await sent()).toEqual([{ title: `${zero.name}: nettarif time for time`, url: new URL(`/#selskab=${zero.slug}`, page.url()).href }]);
+});
+
 // A first visit that never chose a company shared "#selskab=<preset>": the friend's page took the preset for a choice,
 // dropped the "Forvalgt" note, and showed another company's prices as the friend's own. The preset is never handed over.
 test("Del linket from the preset names no company, and the friend still sees the preset note", async ({ page, context }) => {

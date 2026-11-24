@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CarryLink } from "@/components/CarryLink";
 import { CompanyPicker } from "@/components/CompanyPicker";
-import { AnswerFigures } from "@/components/AnswerFigures";
+import { AnswerFigures, shareText } from "@/components/AnswerFigures";
 import { AnswerSaving } from "@/components/AnswerSaving";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { MOVE_SOURCE_NOTE, MoveBlock } from "@/components/MoveBlock";
@@ -565,7 +565,9 @@ export function Explorer() {
         const named = picked && !badSlug;
         const hashToShare = shareHash(named ? company.slug : null, season, move);
         const shareWhat = [season ? tariffName : null, moveWhat(move)].filter((x): x is string => x !== null);
-        const shareEl = <ShareLink key={hashToShare} hash={hashToShare} company={named ? company.name : null} what={shareWhat} />;
+        // The message names the figures above (same row), never the preset's: without a named company there is none.
+        const shareMsg = named ? shareText(company.name, profile, season ? tariffName : null) : null;
+        const shareEl = <ShareLink key={hashToShare} hash={hashToShare} company={named ? company.name : null} what={shareWhat} text={shareMsg} />;
 
         // Reader order (redesign v2-r1, variant A): the finding and the two figures, the chart and its readout, the
         // calculator, then the notes and one Kilde. From 1024 px three columns (the two-column idea adopted from variant
