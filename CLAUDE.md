@@ -193,3 +193,8 @@ No third-party requests, no cookies, no analytics.
   states the calculator's opening figure with its inputs named ("Elbil (18 kWh) startet kl. 03 i stedet for kl. 18: du
   sparer 37,16 kr. pr. gang. Regn med dine egne tal"), from the same `runMove` as the big figure. It is a fixed scenario,
   not a mirror of the inputs: a line above the inputs that changes height on typing would move the box under the finger.
+- Funnel 2026-11-24 (5): the ranking says "Nr. 1 er billigst" and the company page "den 2. dyreste", and nothing said the grid
+  company cannot be chosen, so a reader could leave to "switch to nr. 1". The ranking now says it under its lead, with its
+  source (forbrug.dk, `GRID_FIXED`), and offers "Beregn, hvad du sparer" (the named company's calculator, else `#vis=flyt`
+  on the preset, still called a preset). The company page says it after the chart, above its calculator button, never in
+  the head (it pushed the answer figures below the first screen). Nothing stored.

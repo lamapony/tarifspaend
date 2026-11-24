@@ -4,7 +4,7 @@ import { BackToPrice } from "@/components/BackToPrice";
 import { Page } from "@/components/Site";
 import { SourceLine } from "@/components/SourceLine";
 import { WorkedExample, type Example } from "@/components/WorkedExample";
-import { CHARGER_KW, DEFAULT_COMPANY, ELAFGIFT_2026, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
+import { CHARGER_KW, DEFAULT_COMPANY, ELAFGIFT_2026, GRID_FIXED, MOMS_C, PRESETS, SEASONS, TIME_BANDS } from "@/lib/constants";
 import { chargesOn, dayProfile, isChecked, MAX_PER_WEEK } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
@@ -167,7 +167,7 @@ export default function Metode() {
         className="-mx-4 mt-3 divide-y divide-border border-y border-border bg-surface px-4 sm:mx-0 sm:rounded-[10px] sm:border sm:px-6"
         data-testid="constants"
       >
-        {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS].map((c) => (
+        {[MOMS_C, ELAFGIFT_2026, TIME_BANDS, SEASONS, GRID_FIXED].map((c) => (
           <li key={c.label} className="py-3">
             <p className="text-[1rem]">
               <strong className="font-semibold">{c.label}</strong>

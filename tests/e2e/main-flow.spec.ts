@@ -182,6 +182,8 @@ test("tap targets are at least 44 px and nothing overflows at 375 px", async ({ 
   await page.goto("/netselskaber");
   const first = page.getByTestId("leaderboard").locator("tbody tr").first();
   const href = await first.locator("td a").first().getAttribute("href");
+  // Mouse coordinates only reach what is on screen; the list starts below the first screen on a phone.
+  await first.scrollIntoViewIfNeeded();
   const box = (await first.locator("td a + span").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(new RegExp(`${href}/?$`));

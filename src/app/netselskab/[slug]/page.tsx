@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { AnswerFigures } from "@/components/AnswerFigures";
 import { CheckLine, CompanyFlags } from "@/components/CompanyFlags";
 import { CompanyKommuner } from "@/components/CompanyKommuner";
+import { GridFixedText } from "@/components/GridFixed";
 import { Page } from "@/components/Site";
 import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
@@ -192,7 +193,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             }
           />
           <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Elselskabets tillæg og abonnementer er ikke med.`} />
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* Funnel 2026-11-24 (5): "den 2. dyreste" invites "can I switch?". It cannot be done, so the calculator's row says
+              so first. Here, not in the head: there it pushed the answer figures below the first screen (1.04 at 375 × 812). */}
+          <GridFixedText className="mt-6 max-w-[62ch] text-[1rem]" />
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="text-[1rem]">Hvad sparer du ved at flytte elbil, opvask eller vask væk fra kl. 18?</p>
             <Link href={`/#selskab=${c.slug}&vis=flyt`} className={OUTLINE_BUTTON}>
               Beregn besparelsen
