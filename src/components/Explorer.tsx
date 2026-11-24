@@ -14,7 +14,7 @@ import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { priceSpread, shareDa } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, runMove, shareHash, type MoveInputs } from "@/lib/moveLink";
-import { chargeDate, dayProfile, monthsLabel, nextPeakChange, rowForSeason, SHORT_MONTHS_DA, shownRow, zeroGrid } from "@/lib/cost";
+import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow, zeroGrid } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, hh, kr, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
@@ -63,6 +63,8 @@ function readHash(): { ours: boolean; slug?: string; season?: Season; show?: str
 
 export function Explorer() {
   const byNumber = useMemo(() => new Map(data.companies.map((c) => [c.number, c])), []);
+  // The ranking's own ranks (pr. asOf), for the rank sentence beside "Sammenlign med de andre".
+  const board = useMemo(() => leaderboard(data.companies, data.asOf), []);
   const [company, setCompany] = useState<Company>(byNumber.get(DEFAULT_COMPANY) ?? data.companies[0]);
   // null = no explicit choice: show the row in force now, whatever season its start date falls in.
   const [season, setSeason] = useState<Season | null>(null);
@@ -202,6 +204,7 @@ export function Explorer() {
   // The next published row after the one shown (any season), so a January change is not hidden behind "Sommer (fra apr.)".
   const nextRow = shown ? (company.rows.find((r) => r.validFrom > shown.row.validFrom) ?? null) : null;
   const nextChange = shown ? nextPeakChange(shown.row, nextRow) : null;
+  const rank = rankLine(board, company, shown?.row);
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
   // The helper's candidates with the whole price kl. 18–19 each would show once chosen ("Vælg" keeps the season), so a
@@ -376,6 +379,7 @@ export function Explorer() {
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <p className="text-[0.875rem] text-muted">
                 {company.zone}, {company.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}.{" "}
+                {rank && <span data-testid="home-rank">{rank} </span>}
                 {/* The chosen company opens the ranking on its row. The preset opens the plain ranking: its marked row
                     and the ways back would name the preset as the visitor's own and carry it home as a choice, and the
                     "Forvalgt" note would be gone after one round trip without the visitor ever choosing. */}

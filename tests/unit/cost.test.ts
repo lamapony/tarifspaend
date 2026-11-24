@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, priceGap, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, priceGap, rankLine, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -261,6 +261,22 @@ describe("shown row and cross-check (pinned November 2026 fixtures)", () => {
     expect(lb[1].tiedWith.map((c) => c.name)).toEqual(["C"]);
     expect(lb[0].tiedWith).toEqual([]);
     expect(lb.map((x) => rankWords(x))).toEqual(["den billigste", "den 2. billigste", "den 2. billigste", "den dyreste", "den dyreste"]);
+  });
+  it("the home rank sentence is the ranking's rank, said only for the row the ranking ranked", () => {
+    const flat = (number: string, name: string, p: number): Company => ({
+      ...kimbrer, number, name, slug: name.toLowerCase(), rows: [{ ...row("2026-09-01", "2027-01-01", p), prices: Array(24).fill(p) }, { ...row("2027-01-01", null, p + 1), prices: Array(24).fill(p + 1) }],
+    });
+    const cos = [flat("1", "D", 0.9), flat("2", "B", 0.5), flat("3", "C", 0.5), flat("4", "A", 0.2), kimbrer];
+    const lb = leaderboard(cos, "2026-11-18");
+    expect(rankLine(lb, cos[0], cos[0].rows[0])).toBe("Nettariffen kl.\u00a018–19 er den dyreste af 4.");
+    // A tie shares the rank, as on the ranking.
+    expect(rankLine(lb, cos[1], cos[1].rows[0])).toBe(rankLine(lb, cos[2], cos[2].rows[0]));
+    expect(rankLine(lb, cos[1], cos[1].rows[0])).toContain("den 2. billigste af 4.");
+    // Another row (a later tariff, the other season, an ended slice) was not ranked: no sentence under its figures.
+    expect(rankLine(lb, cos[0], cos[0].rows[1])).toBeNull();
+    expect(rankLine(lb, cos[0], null)).toBeNull();
+    // A row published as 0 in every hour is not ranked.
+    expect(rankLine(lb, kimbrer, kimbrer.rows[0])).toBeNull();
   });
   it("rank words: the cheaper half counts from the cheapest, the dearer half from the dearest", () => {
     // 34 ranked without ties, as the leaderboard had on 18 November 2026.
