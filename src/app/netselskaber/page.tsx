@@ -8,7 +8,7 @@ import { GridFixed } from "@/components/GridFixed";
 import { Page } from "@/components/Site";
 import { RowNotes, SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
-import { isChecked, leaderboard } from "@/lib/cost";
+import { isChecked, leaderboard, medianPeak } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
@@ -31,6 +31,8 @@ export default function Leaderboard() {
   const rankedPeaks = lb.filter((x) => x.status === "ranked").map((x) => x.peak as number);
   const lo = Math.min(...rankedPeaks);
   const hi = Math.max(...rankedPeaks);
+  // Funnel 2026-11-24 (n): the middle of the ranking, so a row can be read as above or below a typical company.
+  const median = ranked > 2 ? medianPeak(rankedPeaks) : null;
   return (
     <Page current="netselskaber">
       {/* The finding, built from the ranked rows below (v2-r2: the label H1 left "by how much" to mental arithmetic). */}
@@ -46,6 +48,12 @@ export default function Leaderboard() {
       </h1>
       <p className="mt-2 text-[1rem] text-muted">
         Husholdningstariffen pr. {dateDa(data.asOf)}, ekskl. moms, som offentliggjort. Nr.{"\u00a0"}1 er billigst.
+        {median && (
+          <span data-testid="leaderboard-median">
+            {" "}
+            Midten (medianen) er <span className="whitespace-nowrap" data-figure="median">{median.text} kr./kWh</span>.
+          </span>
+        )}
       </p>
       {/* Funnel 2026-11-24 (5): a ranking invites "can I switch to nr. 1?". It cannot be done, so say it before the list and
           offer the one thing the reader can change, with the company they came with. */}

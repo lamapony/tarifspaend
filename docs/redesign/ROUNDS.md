@@ -488,7 +488,9 @@ Measured task positions (bottom of the answer, viewport heights; before → afte
 3. Company page on phones: the published table is still at 2.95 viewports, behind the readout, notes and Kilde (a 44 px
    link in the head jumps there). Moving the current period's table up would mean a second order for phones.
 4. Leaderboard: a direct visitor still scrolls to find their row. A "find your company" jump and a median tick were
-   suggested. (Funnel 2026-11-23: the jump is "Find dit netselskab i listen"; the median tick is still open.)
+   suggested. (Funnel 2026-11-23: the jump is "Find dit netselskab i listen"; the median tick is still open.) (Funnel 2026-11-24 (n): the median
+   is named under the ranking's heading and in each ranked company head with the distance from it, and marked on the
+   company strip as a long tick.)
 5. The rank sentence and the spread strip sit outside a block with a Kilde line, as the rank sentence did before.
 6. From earlier rounds, still open: one shared OG card for all pages; the post-mount notice shifts on the leaderboard
    and company pages (CLS up to 0.045); expired rows sort before current ones in the toggle (a question for Dima).

@@ -12,7 +12,7 @@ import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
-import { chargeDate, dayProfile, extraCharges, isChecked, leaderboard, nextPeakChange, rankWords } from "@/lib/cost";
+import { chargeDate, dayProfile, extraCharges, fromMiddle, isChecked, leaderboard, medianPeak, nextPeakChange, rankWords } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
 import { dateDa, periodDa, periodId, published } from "@/lib/format";
 import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
@@ -78,6 +78,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const rankedPeaks = lb.filter((x) => x.status === "ranked").map((x) => x.peak as number);
   const lo = Math.min(...rankedPeaks);
   const hi = Math.max(...rankedPeaks);
+  // Funnel 2026-11-24 (n): the middle of the ranking, so the rank also says by how much (T5: "is mine dear?").
+  const median = medianPeak(rankedPeaks);
+  const offMiddle = median && me?.status === "ranked" ? fromMiddle(me.peak as number, median.value) : null;
   // The strip runs from the cheapest to the dearest, labelled at its ends.
   const at = (v: number) => `${hi > lo ? ((v - lo) / (hi - lo)) * 100 : 0}%`;
 
@@ -101,6 +104,24 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             {published(me.peak)} kr./kWh
           </span>{" "}
           ekskl. moms{hi > 0 ? " (orange nedenfor)" : ""}.
+          {/* The middle of the ranking (the long tick on the strip below): "nr. 32" alone does not say whether that is a
+              few øre or half a krone above a typical company. */}
+          {median && ranked > 2 && (
+            <span data-testid="rank-median">
+              {" "}
+              Midten af de {ranked} (medianen{hi > 0 ? ", den lange streg" : ""}) er{" "}
+              <span className="whitespace-nowrap" data-figure="median">
+                {median.text} kr./kWh
+              </span>
+              {offMiddle ? (
+                <>
+                  ; nettariffen her er <span className="whitespace-nowrap" data-figure="from-middle">{offMiddle}</span>.
+                </>
+              ) : (
+                <>; nettariffen her ligger på midten.</>
+              )}
+            </span>
+          )}
           {/* Equal prices share a rank (src/lib/cost.ts): say with whom, so "nr. 12" next to a sister company's "nr. 12"
               reads as the same price, not as a typo. */}
           {me.tiedWith.length > 0 && (
@@ -135,6 +156,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             {rankedPeaks.map((v, i) => (
               <span key={i} className="absolute top-1.5 h-3 w-px bg-muted" style={{ left: at(v) }} />
             ))}
+            {/* The middle of the ranking: a long ink tick, named "den lange streg" in the sentence above. */}
+            {median && ranked > 2 && (
+              <span className="absolute inset-y-0 w-[2px] -translate-x-1/2 bg-foreground" style={{ left: at(median.value) }} data-median-tick />
+            )}
             <span className="absolute inset-y-0 w-1 -translate-x-1/2 rounded-[2px]" style={{ left: at(me.peak as number), background: "var(--s-grid)" }} />
           </div>
           <figcaption className="flex justify-between gap-3 text-[0.875rem] text-muted">

@@ -47,6 +47,10 @@ No third-party requests, no cookies, no analytics.
   kl. 18–19 af de 34 i ranglisten: …"), within the first 100 characters; unranked pages keep the plain sentence.
 - A notice that depends on the visitor's date is never inserted after mount above content: the static page prints one hidden
   notice per date range and `DatedScript` shows the visitor's one before the first paint (src/lib/notice.ts, src/lib/dated.ts).
+- The middle of the ranking (median of the ranked nettariffs kl. 18–19, `medianPeak` in src/lib/cost.ts) is named under the
+  ranking's heading and in a ranked company page's head, which also says how far its own value is from it ("0,359 kr./kWh
+  højere"); the strip marks it with a long ink tick ("den lange streg"). An odd count prints the published value, an even
+  count the mean of the two middle values with 3 decimals.
 - The 404's "Mente du" guess is in the static HTML (row and one hidden link per company); `GUESS_SCRIPT` shows the guessed
   ones before the first paint and must give the same result as `guessCompanies` (unit test over every slug's near misses).
 - Redesign round 1 (2026-11-20, reference: OWID chart page, docs/redesign/REFERENCE.md):
