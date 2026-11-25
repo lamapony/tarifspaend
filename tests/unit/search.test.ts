@@ -85,6 +85,17 @@ describe("matchesPlace (a town typed in the company box)", () => {
     expect(addressTown("8000 ")).toBeNull();
     expect(addressTown("Vestergade 12")).toBeNull();
   });
+  it('"Kbh", its postal form and an address with it find København', () => {
+    // Before: "Kbh" found nothing and was told the grid company is not the supplier, though København has the most meters
+    // of any kommune (November 2026).
+    expect(places("Kbh")).toEqual(["København"]);
+    expect(places("kbh.")).toEqual(["København"]);
+    expect(places("Kbh. NV")).toEqual(["København"]);
+    expect(places("Kbh Ø")).toEqual(["København"]);
+    expect(places("Nørrebrogade 1, 2200 Kbh N")).toEqual(["København"]);
+    // Only as a whole word: "Kb" asks for no town, and "Kbhx" is no short form.
+    expect(places("Kbhx")).toEqual([]);
+  });
   it("district letters or Kgs. alone, or a town not in the list, name no kommune", () => {
     expect(places("Kgs.")).toEqual([]);
     expect(places("kongens")).toEqual([]);
