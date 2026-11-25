@@ -43,6 +43,9 @@ No third-party requests, no cookies, no analytics.
 - Company page titles name no season ("<navn>: nettarif time for time").
 - Equal nettarif kl. 18–19 shares one rank (1, 2, 2, 4) on the ranking, the company page and its snippet; the company page
   names the companies it shares the rank with, and the ranking explains "Samme nr." once, only while a tie exists.
+- An address typed in the company box ("Vestergade 12, 8000 Aarhus C") is read by its postal town, the words after the last
+  postnummer (`addressTown` in src/lib/search.ts), so it offers that kommune; a postal town that is no kommune name says so
+  ("Postbyen «Hellerup» er ikke navnet på en kommune."), never the supplier note. A postnummer alone still names no kommune.
 - The kommune helper prices each listed company with the whole price kl. 18–19 inkl. moms it shows once chosen (same season),
   and opens with the range across them ("ligger mellem X og Y kr./kWh ..., en forskel på Z"), or "den samme ... så det ændrer
   ikke prisen" only when every listed company is priced. A row published as 0 gets no price and no conclusion is drawn over it.

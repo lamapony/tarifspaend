@@ -77,6 +77,29 @@ test("a hyphenated kommune name or a postal town opens the helper on its kommune
   await expect(box).toHaveValue(defaultCompany.name);
 });
 
+// A new mover knows the address, not the company, and types it whole: "Vestergade 12, 8000 Aarhus C" found nothing and
+// was told the grid company is not the supplier, though "Aarhus C" alone opened the helper on Aarhus (November 2026).
+test("a typed address opens the helper on the kommune of its postal town, and an unknown postal town says so", async ({ page }) => {
+  const city = kommuner.find((k) => k.name === "Aarhus");
+  test.skip(!city, "no Aarhus in this snapshot");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("Vestergade 12, 8000 Aarhus C");
+  await expect(page.getByTestId("no-match")).toHaveCount(0);
+  await page.getByRole("listbox").getByRole("option", { name: "Netselskaber i Aarhus" }).click();
+  await expect(page.getByLabel("Kommune").locator("option:checked")).toHaveText("Aarhus");
+  await expect(page.getByTestId("kommune-result")).toBeVisible();
+  await expect(box).toHaveValue(defaultCompany.name);
+  // A postal town that is not a kommune name (Hellerup lies in Gentofte) is named as such, not as the supplier's name.
+  await box.click();
+  await box.fill("Strandvejen 100, 2900 Hellerup");
+  const status = page.getByRole("status").filter({ hasText: "Intet netselskab" });
+  await expect(status).toContainText("Postbyen «Hellerup» er ikke navnet på en kommune.");
+  await expect(status).not.toContainText("du køber strøm af");
+  await expect(page.getByRole("listbox").getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" })).toBeVisible();
+});
+
 test("a search that matches nothing offers the helper as its one option, and chooses nothing", async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });
