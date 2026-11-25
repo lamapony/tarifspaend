@@ -266,3 +266,8 @@ No third-party requests, no cookies, no analytics.
   ... en forskel på 0,30 kr./kWh" in bold, as if the visitor's company were a toss-up. The helper now leads with "<navn> har N af
   de M forbrugsmålere i <kommune> (over 99 %), så bor du i kommunen, er det næsten sikkert dit netselskab." (`mainCompany` in
   `src/lib/meters.ts`); the gap stays, unbolded, and every row stays. `/metode` counts these kommuner. Still the visitor's "Vælg".
+- Funnel 2026-11-25 (f): the ranking says "der er kun ét, som ejer kablerne ved din bolig" and asks "Find dit netselskab i listen",
+  a select by name, so a reader who does not know which company is theirs (T4) had no way from the ranking to find out. Under the
+  select, "Ved du ikke, hvilket du har? Find det ud fra kommune eller adresse" opens `/#vis=kommune`: the home page's kommune
+  helper on the preset (still called a preset), focus on the kommune select, as a typed town opens it. With `selskab` in the
+  hash `vis=kommune` is ignored. The visitor still chooses with "Vælg"; nothing stored.

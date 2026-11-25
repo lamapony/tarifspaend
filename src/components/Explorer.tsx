@@ -52,8 +52,9 @@ function readHash(): { ours: boolean; slug?: string; season?: Season; show?: str
   return {
     // A hash that names no company, season or calculation (the skip link's #indhold, an in-page anchor) is not ours to
     // read. "Del linket" from the preset hands over `#flyt=…` without a company (see `shareHash`); the ranking's
-    // "Beregn, hvad du sparer" opens the preset's calculator with `#vis=flyt` when no company is named.
-    ours: p.has("selskab") || p.has("saeson") || p.has("flyt") || p.get("vis") === "flyt",
+    // "Beregn, hvad du sparer" opens the preset's calculator with `#vis=flyt` when no company is named, and the ranking's
+    // "Find det ud fra kommune eller adresse" opens the kommune helper with `#vis=kommune`.
+    ours: p.has("selskab") || p.has("saeson") || p.has("flyt") || p.get("vis") === "flyt" || p.get("vis") === "kommune",
     slug: p.get("selskab")?.toLowerCase() ?? undefined,
     season: season === "sommer" || season === "vinter" ? season : undefined,
     show: p.get("vis") ?? undefined,
@@ -88,8 +89,9 @@ export function Explorer() {
   const [hourState, setHourState] = useState<{ key: string; hour: number }>({ key: "", hour: 18 });
   // "Flyt forbruget" inputs live here, not in the calculator, so the share row can hand them over with the company.
   const [move, setMove] = useState<MoveInputs>(DEFAULT_MOVE);
-  // Set by the link on load: "flyt" (vis=flyt from a company page) or "calc" (a shared calculation); see the effect below.
-  const [reveal, setReveal] = useState<"flyt" | "calc" | null>(null);
+  // Set by the link on load: "flyt" (vis=flyt from a company page), "calc" (a shared calculation) or "kommune" (vis=kommune
+  // from the ranking); see the effect below.
+  const [reveal, setReveal] = useState<"flyt" | "calc" | "kommune" | null>(null);
 
   // The visitor's Danish date (the snapshot date until mounted): "gælder nu" and "de næste N uger" are decided on it.
   const { date, today } = useToday(data.asOf);
@@ -127,6 +129,8 @@ export function Explorer() {
       if (h.move) setMove(h.move);
       // "Beregn besparelsen" on a company page links here with vis=flyt: bring the calculator into view.
       if (h.show === "flyt") setReveal("flyt");
+      // The ranking's visitor who does not know their company: open the kommune helper on the preset, still called a preset.
+      else if (h.show === "kommune" && !h.slug) setReveal("kommune");
       // A "Del linket" link that carries a calculation (&flyt=…) was sent for that saving, which opened 1.94 screens down
       // on a phone (1.42 at 768, 1.05 at 1440): open on it. Only on load, so Back to such an entry never jumps, and not
       // under the unknown-link notice, which the visitor must read first.
@@ -155,6 +159,13 @@ export function Explorer() {
   useEffect(() => {
     if (!reveal) return;
     setReveal(null);
+    if (reveal === "kommune") {
+      // As a typed town does (openHelper): the helper line at the top, its address-finder caveat in view, focus on the select.
+      if (helper.current) helper.current.open = true;
+      helper.current?.scrollIntoView({ block: "start" });
+      document.getElementById("kommune")?.focus({ preventScroll: true });
+      return;
+    }
     const t = document.getElementById("flyt");
     const saving = document.querySelector('[data-testid="move-saving"]');
     if (!t) return;
