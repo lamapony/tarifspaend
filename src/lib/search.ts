@@ -23,13 +23,77 @@ const squash = (s: string) => norm(s).replace(/[^a-z0-9]/g, "");
 export function matchesCompany(query: string, c: { name: string; slug: string; number: string }): boolean {
   const q = norm(query.trim());
   if (!q) return true;
-  const hay = `${norm(c.name)} ${c.slug.replace(/-/g, " ")} ${c.number}`;
+  const hay = `${norm(c.name)} ${c.slug} ${c.slug.replace(/-/g, " ")} ${c.number}`;
   const flat = squash(c.name);
   // A word of punctuation only ("-", "/") asks for nothing.
   return q
     .split(" ")
     .filter((w) => squash(w) !== "")
     .every((w) => hay.includes(w) || flat.includes(squash(w)));
+}
+
+// Generic grid-company words visitors add to a company's name ("N1 Elnet", "N1 Net", "Cerius Elnet", "Dinel Elnet",
+// "Konstant Elnet", "Radius netselskab"). Half of Denmark's meters belong to companies whose official DataHub name has
+// no "Elnet" (N1 alone has 833,383 of 3,652,249 meters, 22.8 %, and "N1" is too short for boxGuesses), so "N1 Elnet"
+// and "N1 Net" matched nothing and told the visitor the grid company is not the supplier.
+const COMPANY_GENERIC = new Set(["elnet", "net", "netselskab", "netselskabet"]);
+// Legal forms and fragments that never identify a company on their own once generic words are dropped.
+const NON_COMPANY_WORD = new Set(["as", "amba", "el"]);
+
+function stripGenericCompanyWords(query: string): string[] | null {
+  const raw = norm(query.trim())
+    .split(" ")
+    .filter((w) => squash(w) !== "");
+  if (raw.length < 2) return null;
+  const out: string[] = [];
+  let dropped = false;
+  for (let i = 0; i < raw.length; i++) {
+    const cur = squash(raw[i]);
+    const next = i + 1 < raw.length ? squash(raw[i + 1]) : "";
+    if (cur === "el" && next === "net") {
+      dropped = true;
+      i++;
+      continue;
+    }
+    if (COMPANY_GENERIC.has(cur)) {
+      dropped = true;
+      continue;
+    }
+    out.push(raw[i]);
+  }
+  if (!dropped || out.length === 0) return null;
+  const meaningful = out.map(squash).filter((w) => !NON_COMPANY_WORD.has(w));
+  if (meaningful.length === 0 || meaningful.join("").length < 2) return null;
+  return out;
+}
+
+/**
+ * The companies a search typed in the company box names. Strict `matchesCompany` runs first, so exact queries
+ * ("Elnet", "Forsyning Elnet", "Elnet Midt", "Nord Net") keep their exact matches. Only when nothing matches as typed
+ * are generic grid-company words ("elnet", "el-net", "el net", "net", "netselskab", "netselskabet") dropped, so "N1
+ * Elnet", "N1 Net", "Cerius Elnet", "Dinel Elnet", "Konstant Elnet" and "Radius netselskab" find their company. A lone
+ * two-character stem ("N1") must match a whole word of the company's name or slug and cannot be digits only, so short
+ * fragments and suppliers ("Norlys Elnet", "Aarhus Elnet", "8000 elnet") still match nothing.
+ */
+export function searchCompanies<C extends { name: string; slug: string; number: string }>(query: string, companies: C[]): C[] {
+  const direct = companies.filter((c) => matchesCompany(query, c));
+  if (direct.length > 0) return direct;
+  const rest = stripGenericCompanyWords(query);
+  if (!rest) return [];
+  const meaningful = rest.map(squash).filter((w) => !NON_COMPANY_WORD.has(w));
+  const restQuery = rest.join(" ");
+  if (meaningful.length === 1 && meaningful[0].length === 2) {
+    const stem = meaningful[0];
+    if (/^\d+$/.test(stem)) return [];
+    return companies.filter((c) => {
+      const words = `${norm(c.name)} ${c.slug.replace(/-/g, " ")}`
+        .split(/[\s-]+/)
+        .map(squash)
+        .filter(Boolean);
+      return words.includes(stem) && matchesCompany(restQuery, c);
+    });
+  }
+  return companies.filter((c) => matchesCompany(restQuery, c));
 }
 
 // Words a postal address adds to a town that are not part of the kommune's name: the district letters after the town

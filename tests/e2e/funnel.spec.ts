@@ -794,6 +794,47 @@ test('"trefor elnet" finds both TREFOR companies instead of the no-match helper'
   expect(page.url()).toContain(`#selskab=${trefor[0].slug}`);
 });
 
+// Companies whose DataHub name has no "Elnet" or "Netselskab" (N1, Cerius, Dinel, Konstant, Radius netselskab) missed in
+// the box: "N1 Elnet" and "N1 Net" (22.8 % of Danish meters) got no guess either and were told N1 is the supplier.
+test('"N1 Elnet", "Cerius Elnet" and "Radius netselskab" match directly in the box, while a supplier still gets the helper', async ({ page }) => {
+  const n1 = companies.filter((c) => c.name.startsWith("N1 "));
+  const cerius = companies.find((c) => c.slug === "cerius");
+  test.skip(n1.length === 0 || !cerius, "missing N1 or Cerius in this snapshot");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  const list = page.getByRole("listbox");
+
+  for (const typed of ["N1 Elnet", "N1 Net", "N1 netselskab"]) {
+    await box.click();
+    await box.fill(typed);
+    await expect(page.getByTestId("no-match")).toHaveCount(0);
+    for (const c of n1) await expect(list.getByRole("option", { name: c.name })).toBeVisible();
+    await box.press("Escape");
+  }
+
+  await box.click();
+  await box.fill("Radius netselskab");
+  await expect(page.getByTestId("no-match")).toHaveCount(0);
+  await expect(list.getByRole("option", { name: defaultCompany.name })).toBeVisible();
+  await box.press("Escape");
+
+  // Nothing is chosen until the visitor taps an option.
+  await box.click();
+  await box.fill("Cerius Elnet");
+  await expect(page.getByTestId("no-match")).toHaveCount(0);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  expect(page.url()).not.toContain("#");
+  await list.getByRole("option", { name: cerius!.name }).click();
+  await expect(box).toHaveValue(cerius!.name);
+  expect(page.url()).toContain(`#selskab=${cerius!.slug}`);
+
+  // A supplier with "Elnet" still matches nothing and offers the helper with the supplier sentence.
+  await box.click();
+  await box.fill("Norlys Elnet");
+  await expect(page.getByTestId("no-match")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Intet netselskab" })).toContainText("du køber strøm af");
+});
+
 // A direct visitor (header, search) had to scroll up to four phone screens to find their row among the companies.
 test("the ranking's company select jumps to the visitor's row, marks it, and names the rank for screen readers", async ({ page }) => {
   await page.goto("/netselskaber");

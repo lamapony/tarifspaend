@@ -297,3 +297,10 @@ No third-party requests, no cookies, no analytics.
   køber strøm af". `matchesPlace` and `townWords` (`src/lib/search.ts`) now skip a trailing "kommune" / "regionskommune" (with a
   genitive "-s" right before it allowed as an exact word match, and at least three letters before the suffix), so all 98 open
   the kommune helper like the bare name and a misspelt town with "kommune" still offers "Mente du". Nothing chosen or stored.
+- Funnel 2026-11-25 (o): typing a grid company with a generic word not in its DataHub name ("N1 Elnet", "N1 Net", "N1
+  netselskab", "Cerius Elnet", "Dinel Elnet", "Konstant Elnet", "Radius netselskab") missed in the box — for N1 (833,383 of
+  3,652,249 meters, 22.8 %, too short for `boxGuesses`), it matched nothing and gave the false supplier message.
+  `searchCompanies` (`src/lib/search.ts`) runs strict `matchesCompany` first (now also matching the hyphenated slug like
+  "N1-131"), and only on zero matches drops generic grid-company words ("elnet", "el-net", "el net", "net", "netselskab",
+  "netselskabet"); a lone two-character stem ("N1") must match a whole name/slug word and cannot be digits only, so suppliers
+  ("Norlys Elnet") and towns ("Aarhus Elnet") still match nothing. Nothing chosen or stored.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import companiesJson from "../../data/companies.json";
 import kommunerJson from "../../data/kommuner.json";
-import { addressTown, matchesCompany, matchesPlace } from "@/lib/search";
+import { addressTown, matchesCompany, matchesPlace, searchCompanies } from "@/lib/search";
 
 type C = { name: string; slug: string; number: string };
 const raw = companiesJson as unknown as { companies?: C[] } | C[];
@@ -36,6 +36,80 @@ describe("matchesCompany (the company box)", () => {
     const k = Object.values((kommunerJson as unknown as { kommuner: Record<string, { name: string }> }).kommuner);
     const hits = k.filter((x) => names(x.name).length > 0).map((x) => x.name);
     expect(hits.length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe("searchCompanies (generic grid-company words in the company box)", () => {
+  const found = (q: string) => searchCompanies(q, all).map((c) => c.name);
+
+  it('"N1 elnet", "N1 net" and "N1 netselskab" find all N1 companies instead of a dead end', () => {
+    // Before: N1 A/S (833,383 of 3,652,249 meters, 22.8 %) matched nothing with "elnet", "net" or "netselskab" and was
+    // too short for boxGuesses, so it was told the grid company is not the supplier.
+    const n1 = ["N1 A/S - 016", "N1 A/S - 131", "N1 A/S - 344"];
+    for (const q of ["N1 elnet", "N1 el-net", "N1 el net", "N1 net", "N1 netselskab", "N1 netselskabet", "Netselskabet N1", "N1 Elnet A/S"]) {
+      expect(found(q), q).toEqual(n1);
+    }
+    expect(found("N1 131 elnet")).toEqual(["N1 A/S - 131"]);
+    expect(found("N1 elnet 131")).toEqual(["N1 A/S - 131"]);
+    expect(found("N1-131")).toEqual(["N1 A/S - 131"]);
+  });
+
+  it('companies without "Elnet" or "Netselskab" in their DataHub name still match directly', () => {
+    expect(found("Cerius elnet")).toEqual(["Cerius A/S"]);
+    expect(found("Cerius net")).toEqual(["Cerius A/S"]);
+    expect(found("Cerius netselskab")).toEqual(["Cerius A/S"]);
+    expect(found("Cerius Elnet A/S")).toEqual(["Cerius A/S"]);
+    expect(found("Dinel elnet")).toEqual(["Dinel A/S"]);
+    expect(found("Dinel net")).toEqual(["Dinel A/S"]);
+    expect(found("Konstant elnet")).toEqual(["Konstant Net A/S - 151", "Konstant Net A/S - 245"]);
+    expect(found("Konstant elnet 151")).toEqual(["Konstant Net A/S - 151"]);
+    expect(found("Nord Energi elnet")).toEqual(["Nord Energi Net A/S"]);
+    expect(found("RAH elnet")).toEqual(["RAH Net A/S"]);
+    expect(found("NOE elnet")).toEqual(["NOE Net A/S"]);
+    expect(found("Zeanet elnet")).toEqual(["Zeanet A/S"]);
+    expect(found("Elinord elnet")).toEqual(["Elinord A/S"]);
+    expect(found("Elektrus elnet")).toEqual(["Elektrus A/S"]);
+    expect(found("Ravdex elnet")).toEqual(["Ravdex A/S"]);
+    expect(found("Veksel elnet")).toEqual(["Veksel A/S"]);
+    expect(found("Radius netselskab")).toEqual(["Radius Elnet A/S"]);
+    expect(found("Vores netselskab")).toEqual(["Vores Elnet A/S"]);
+    expect(found("TREFOR netselskab")).toEqual(["TREFOR El-net A/S", "TREFOR El-net Øst A/S"]);
+    expect(found("Netselskabet Cerius")).toEqual(["Cerius A/S"]);
+  });
+
+  it("strict matches stay untouched so narrower queries never widen", () => {
+    expect(found("Forsyning elnet")).toEqual(["Forsyning Elnet A/S"]);
+    expect(found("Elnet Midt")).toEqual(["Elnet Midt A/S"]);
+    expect(found("Midt elnet")).toEqual(["Elnet Midt A/S"]);
+    expect(found("Nord net")).toEqual(["Nord Energi Net A/S"]);
+    expect(found("netselskab")).toEqual(["Netselskabet Elværk A/S"]);
+    expect(found("elnet")).not.toContain("N1 A/S - 131");
+    expect(found("net")).not.toContain("Cerius A/S");
+  });
+
+  it("suppliers, towns, postcodes and short fragments with generic words still match nothing", () => {
+    for (const q of [
+      "Norlys elnet",
+      "Norlys net",
+      "Norlys netselskab",
+      "Andel elnet",
+      "Andel Energi elnet",
+      "EWII elnet",
+      "OK elnet",
+      "Ørsted elnet",
+      "NRGi elnet",
+      "Aarhus elnet",
+      "København elnet",
+      "København netselskab",
+      "8000 elnet",
+      "16 elnet",
+      "z elnet",
+      "x netselskab",
+      "Mit netselskab",
+      "Dit netselskab",
+    ]) {
+      expect(found(q), q).toEqual([]);
+    }
   });
 });
 

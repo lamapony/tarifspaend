@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { boxGuesses, placeGuesses } from "@/lib/guess";
-import { addressTown, matchesCompany, matchesPlace, norm } from "@/lib/search";
+import { addressTown, matchesPlace, norm, searchCompanies } from "@/lib/search";
 import type { Company } from "@/lib/types";
 
 /** A kommune the box can hand over to the kommune helper ("Aarhus" names no company, but people type their town). */
@@ -50,8 +50,9 @@ export function CompanyPicker({
     const q = norm((query ?? "").trim());
     if (!q || query === value.name) return sorted;
     // Every word must match somewhere in the name, the URL name or the number ("trefor øst", "radius 791"), with
-    // "El-net", "Elnet" and "El Net" as one spelling.
-    return sorted.filter((c) => matchesCompany(query ?? "", c));
+    // "El-net", "Elnet" and "El Net" as one spelling; if nothing matches as typed, generic words like "elnet", "net"
+    // and "netselskab" are ignored ("N1 elnet", "Cerius elnet", "Radius netselskab").
+    return searchCompanies(query ?? "", sorted);
   }, [query, sorted, value.name]);
   // A visitor who does not know the company types the town (in the November 2026 data, 97 of 98 kommune names match no
   // company name). From three letters, kommuner whose name words start with every typed word follow the companies, as a
