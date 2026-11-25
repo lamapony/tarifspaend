@@ -51,6 +51,10 @@ test("axe: picker with no match and the helper option", async ({ page }) => {
   await box.fill("Norlys");
   await expect(page.getByTestId("no-match")).toBeVisible();
   await axe(page);
+  // A misspelt company: the guesses sit above the helper option in the same listbox.
+  await box.fill("Cerus");
+  await expect(page.getByRole("listbox").locator("[data-guess]").first()).toBeVisible();
+  await axe(page);
 });
 
 test("axe: an unknown link with guesses, and the 404 with guesses", async ({ page }) => {

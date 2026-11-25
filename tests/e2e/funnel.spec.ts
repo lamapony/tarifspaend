@@ -668,6 +668,39 @@ test("a company page with no tariff in force offers no calculator link in its he
   await expect(page.getByTestId("head-flyt")).toHaveCount(0);
 });
 
+// A misspelt company ("Radus" for Radius) matched nothing and was told "Netselskabet er ikke det selskab, du køber strøm af",
+// while the 404 and a link's "Mente du" already guessed the same near miss.
+test("a misspelt company in the box is offered as a guess above the helper, and chosen only by the visitor", async ({ page }) => {
+  const c = companies.find((x) => x.slug.split("-")[0].length >= 5 && x.number !== defaultCompany.number)!;
+  // One letter dropped from the first word of the name ("Cerus"), so no company matches it as typed.
+  const first = c.name.split(" ")[0];
+  const typo = first.slice(0, 2) + first.slice(3);
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill(typo);
+  const status = page.getByRole("status").filter({ hasText: "Intet netselskab" });
+  await expect(status).toContainText(`Mente du ${c.name}`);
+  await expect(status).not.toContainText("du køber strøm af");
+  const noMatch = page.getByTestId("no-match");
+  await expect(noMatch).toContainText("Mente du:");
+  const list = page.getByRole("listbox");
+  const guess = list.getByRole("option", { name: c.name });
+  await expect(guess).toBeVisible();
+  await expect(list.getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" })).toBeVisible();
+  // Nothing is chosen until the visitor taps the guess.
+  await expect(box).toHaveValue(typo);
+  expect(page.url()).not.toContain("#");
+  await guess.click();
+  await expect(box).toHaveValue(c.name);
+  expect(page.url()).toContain(`#selskab=${c.slug}`);
+  // A supplier name still gets the supplier sentence and the helper only.
+  await box.click();
+  await box.fill("Norlys");
+  await expect(status).toContainText("du køber strøm af");
+  await expect(list.locator("[data-guess]")).toHaveCount(0);
+});
+
 // A company typed the way people write it: "Elnet" for "El-net" found nothing and was told it was the supplier.
 test('"trefor elnet" finds both TREFOR companies instead of the no-match helper', async ({ page }) => {
   const trefor = companies.filter((c) => c.name.startsWith("TREFOR El-net"));

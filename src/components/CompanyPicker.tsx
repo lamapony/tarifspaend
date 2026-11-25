@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { boxGuesses } from "@/lib/guess";
 import { addressTown, matchesCompany, matchesPlace, norm } from "@/lib/search";
 import type { Company } from "@/lib/types";
 
@@ -64,12 +65,18 @@ export function CompanyPicker({
   // A search that finds nothing ("Norlys", "8000") gets one option: the helper (kommune list, address finder). The
   // no-match line used to point to it ("Se hjælpen under feltet") while covering it, and leaving the box wiped the search.
   const help = !!onHelp && searching && matches.length + placeMatches.length === 0;
-  const total = matches.length + placeMatches.length + (help ? 1 : 0);
+  // A misspelt company ("Radus", "Cerus") was told it was the supplier's name. With nothing matched, the companies the
+  // first typed word most likely meant are offered above the helper, the same near-miss rule as the 404 and a link's
+  // "Mente du"; they are options to tap, never chosen for the visitor.
+  const guesses = useMemo(() => (help ? boxGuesses(query ?? "", companies) : []), [help, query, companies]);
+  const total = help ? guesses.length + 1 : matches.length + placeMatches.length;
   const optId = (i: number) =>
-    i < matches.length
-      ? `${id}-opt-${matches[i].number}`
-      : help
-        ? `${id}-help`
+    help
+      ? i < guesses.length
+        ? `${id}-guess-${guesses[i].number}`
+        : `${id}-help`
+      : i < matches.length
+        ? `${id}-opt-${matches[i].number}`
         : `${id}-kom-${placeMatches[i - matches.length]?.code}`;
   const activeId = open && active < total ? optId(active) : undefined;
   // Opening without a search starts on the company already chosen, so Enter keeps it.
@@ -101,8 +108,10 @@ export function CompanyPicker({
   };
   // Enter or a tap on the option at index i.
   const choose = (i: number) => {
-    if (i < matches.length) pick(matches[i]);
-    else if (help) openHelp();
+    if (help) {
+      if (i < guesses.length) pick(guesses[i]);
+      else openHelp();
+    } else if (i < matches.length) pick(matches[i]);
     else if (placeMatches[i - matches.length]) pickPlace(placeMatches[i - matches.length]);
   };
   // What a search that matches nothing most likely was: a postcode, an address whose postal town is not a kommune name
@@ -110,7 +119,7 @@ export function CompanyPicker({
   const typed = (query ?? "").trim();
   const town = addressTown(typed);
   const noMatch = `Intet netselskab${placeSearch ? " eller kommune" : ""} matcher «${text}».${
-    !onHelp
+    !onHelp || guesses.length > 0
       ? ""
       : /^\d{4}$/.test(typed)
         ? " Postnummeret afgør ikke netselskabet."
@@ -204,18 +213,39 @@ export function CompanyPicker({
         <div className="absolute z-20 mt-1 w-full rounded-[10px] border border-border bg-surface" data-testid="no-match">
           <p aria-hidden="true" className="px-3 pt-3 text-[1rem] text-muted">
             {noMatch}
+            {guesses.length > 0 && " Mente du:"}
           </p>
           <ul {...listProps} className="py-1">
+            {guesses.map((c, i) => (
+              <li
+                key={c.number}
+                id={`${id}-guess-${c.number}`}
+                role="option"
+                aria-selected={false}
+                data-guess={c.slug}
+                data-active={i === active || undefined}
+                className={`flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-[1rem] ${i === active ? "bg-accent-soft" : ""}`}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  pick(c);
+                }}
+                onMouseEnter={() => setActive(i)}
+              >
+                <span>{c.name}</span>
+                <span className="text-[0.875rem] text-muted">{c.zone}</span>
+              </li>
+            ))}
             <li
               id={`${id}-help`}
               role="option"
               aria-selected={false}
-              data-active={active === 0 || undefined}
-              className={`flex min-h-11 cursor-pointer items-center px-3 text-[1rem] text-accent ${active === 0 ? "bg-accent-soft" : ""}`}
+              data-active={active === guesses.length || undefined}
+              className={`flex min-h-11 cursor-pointer items-center px-3 text-[1rem] text-accent ${guesses.length > 0 ? "border-t border-border" : ""} ${active === guesses.length ? "bg-accent-soft" : ""}`}
               onMouseDown={(e) => {
                 e.preventDefault();
                 openHelp();
               }}
+              onMouseEnter={() => setActive(guesses.length)}
             >
               Find dit netselskab ud fra kommune eller adresse
             </li>
@@ -271,7 +301,9 @@ export function CompanyPicker({
       <p role="status" className={open && searching && total === 0 ? "absolute z-20 mt-1 w-full rounded-[10px] border border-border bg-surface px-3 py-3 text-[1rem] text-muted" : "sr-only"}>
         {open && searching
           ? help
-            ? `${noMatch} Tryk Enter for at finde dit netselskab ud fra kommune eller adresse.`
+            ? guesses.length > 0
+              ? `${noMatch} Mente du ${guesses.map((c) => c.name).join(" eller ")}? Vælg med pilene og Enter, eller find dit netselskab ud fra kommune eller adresse.`
+              : `${noMatch} Tryk Enter for at finde dit netselskab ud fra kommune eller adresse.`
             : total === 0
               ? noMatch
               : `${matches.length} ${matches.length === 1 ? "netselskab matcher" : "netselskaber matcher"}${
