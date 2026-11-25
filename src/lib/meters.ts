@@ -1,0 +1,82 @@
+import { fixed } from "./format";
+import type { AppData } from "./types";
+
+type KommuneList = AppData["kommuner"]["list"];
+
+/** Another company with meters in the same kommune: its number, count and share of the kommune's meters (0–100). */
+export type OtherMeters = { number: string; mps: number; share: number };
+export type KommuneMeters = { code: string; name: string; mps: number; share: number; others: OtherMeters[] };
+
+/**
+ * Every kommune where a company has consumption metering points (E17), with its count and its share of the kommune's
+ * meters (0–100), and the other companies with meters there (most meters first), so a visitor whose kommune is shared
+ * can see who else it might be. Sorted by name (Danish order), so a visitor can find their own kommune in the list.
+ * Empty when the metering data names the company nowhere.
+ */
+export function kommunerFor(number: string, list: KommuneList): KommuneMeters[] {
+  const out: KommuneMeters[] = [];
+  for (const k of list) {
+    const mine = k.companies.find((c) => c.number === number);
+    if (!mine || mine.mps <= 0) continue;
+    const total = k.companies.reduce((a, c) => a + c.mps, 0);
+    const others = k.companies
+      .filter((c) => c.number !== number && c.mps > 0)
+      .map((c) => ({ number: c.number, mps: c.mps, share: (c.mps / total) * 100 }))
+      .sort((a, b) => b.mps - a.mps || a.number.localeCompare(b.number));
+    out.push({ code: k.code, name: k.name, mps: mine.mps, share: (mine.mps / total) * 100, others });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name, "da"));
+}
+
+/**
+ * The one company with consumption meters (E17) in a kommune, or null when none or several have any. Every household
+ * meter in such a kommune belongs to that company, so the kommune helper can name it as the visitor's grid company
+ * (if they live there) instead of leaving a list of one under "Den sikre vej er adressesøgningen".
+ */
+export function soleCompany(k: { companies: { number: string; mps: number }[] }): string | null {
+  const withMeters = k.companies.filter((c) => c.mps > 0);
+  return withMeters.length === 1 ? withMeters[0].number : null;
+}
+
+/**
+ * The company with over 99 % of the consumption meters (E17) in a kommune that has other companies with meters, with its
+ * count and the kommune's total; null otherwise (a sole company is `soleCompany`). In København Radius has 381,347 of
+ * 381,348 meters and Cerius 1, in Randers N1 131 has 62,337 and Konstant 1, yet the helper opened on "ligger mellem ... en
+ * forskel på" the two prices, as if the visitor's company were a toss-up. Over 99 % is the share printed as "over 99 %".
+ */
+export function mainCompany(k: {
+  companies: { number: string; mps: number }[];
+}): { number: string; mps: number; total: number } | null {
+  const withMeters = k.companies.filter((c) => c.mps > 0);
+  if (withMeters.length < 2) return null;
+  const total = withMeters.reduce((a, c) => a + c.mps, 0);
+  const top = withMeters.reduce((a, c) => (c.mps > a.mps ? c : a));
+  return top.mps / total > 0.99 ? { number: top.number, mps: top.mps, total } : null;
+}
+
+/** The kommuner with the most of the company's meters, most first (ties by name), at most `n`. */
+export function mostMeters(rows: KommuneMeters[], n = 3): KommuneMeters[] {
+  return [...rows].sort((a, b) => b.mps - a.mps || a.name.localeCompare(b.name, "da")).slice(0, n);
+}
+
+/** "A", "A og B", "A, B og C". */
+export function andList(names: string[]): string {
+  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} og ${names[names.length - 1]}`;
+}
+
+/** A share as the kommune helper prints it: "under 1", "over 99", else whole percent. */
+export const shareDa = (share: number): string =>
+  share < 1 ? "under 1" : share > 99 && share < 100 ? "over 99" : fixed(share, 0);
+
+/**
+ * The kommune helper's price spread: the gap between the dearest and the cheapest of the listed whole prices kl. 18–19,
+ * taken from the figures as printed (rounded to øre), so the gap a reader can check by subtraction is the one stated.
+ * Missing prices (null) do not count. Null when fewer than two prices are known: there is nothing to compare.
+ */
+export function priceSpread(prices: (number | null)[]): { low: number; high: number; gap: number } | null {
+  const known = prices.filter((p): p is number => p !== null).map((p) => Math.round(p * 100));
+  if (known.length < 2) return null;
+  const low = Math.min(...known);
+  const high = Math.max(...known);
+  return { low: low / 100, high: high / 100, gap: (high - low) / 100 };
+}

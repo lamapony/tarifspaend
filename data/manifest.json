@@ -1,0 +1,111 @@
+{
+ "asOf": "2026-11-18",
+ "generatedAt": "2026-11-18T13:18:34.795Z",
+ "sample": false,
+ "licence": {
+  "name": "Conditions for use of Danish public-sector data (Energi Data Service)",
+  "url": "https://www.energidataservice.dk/Conditions_for_use_of_Danish_public_sector_data-License_for_use_of_data_in_ED.pdf",
+  "attribution": "Contains data used pursuant to 'Conditions for use of Danish public-sector data' from the Energi Data Service portal (www.energidataservice.dk)."
+ },
+ "sources": [
+  {
+   "id": "companies",
+   "publisher": "Energinet, Energi Data Service",
+   "dataset": "ElectricitySupplierChangePerGridArea",
+   "title": "Change of Electricity Suppliers per Grid Area",
+   "url": "https://www.energidataservice.dk/tso-electricity/ElectricitySupplierChangePerGridArea",
+   "apiUrl": "https://api.energidataservice.dk/dataset/ElectricitySupplierChangePerGridArea?start=2026-06-21&end=2026-11-19&limit=0&sort=Month+DESC",
+   "licence": {
+    "name": "Conditions for use of Danish public-sector data (Energi Data Service)",
+    "url": "https://www.energidataservice.dk/Conditions_for_use_of_Danish_public_sector_data-License_for_use_of_data_in_ED.pdf",
+    "attribution": "Contains data used pursuant to 'Conditions for use of Danish public-sector data' from the Energi Data Service portal (www.energidataservice.dk)."
+   },
+   "fetchedAt": "2026-11-18T13:18:34.795Z",
+   "lastDataUpdate": "2026-11-01T09:08:14",
+   "period": "2026-10",
+   "rows": 71,
+   "kept": 35,
+   "note": "Grid company number and name for 2026-10. Test entries excluded: none."
+  },
+  {
+   "id": "pricelist",
+   "publisher": "Energinet, Energi Data Service",
+   "dataset": "DatahubPricelist",
+   "title": "DataHub Price List (subscriptions, tariffs, and fees)",
+   "url": "https://www.energidataservice.dk/tso-electricity/DatahubPricelist",
+   "apiUrl": "https://api.energidataservice.dk/dataset/DatahubPricelist?start=2014-01-01&end=2027-12-24&filter=%7B%22ChargeType%22%3A%5B%22D03%22%5D%7D&limit=0&sort=ValidFrom",
+   "licence": {
+    "name": "Conditions for use of Danish public-sector data (Energi Data Service)",
+    "url": "https://www.energidataservice.dk/Conditions_for_use_of_Danish_public_sector_data-License_for_use_of_data_in_ED.pdf",
+    "attribution": "Contains data used pursuant to 'Conditions for use of Danish public-sector data' from the Energi Data Service portal (www.energidataservice.dk)."
+   },
+   "fetchedAt": "2026-11-18T13:18:34.795Z",
+   "lastDataUpdate": "2026-11-18T05:42:19",
+   "period": "ValidFrom 2014-01-01 til 2027-12-23, status pr. 2026-11-18",
+   "rows": 115599,
+   "kept": 388,
+   "note": "ChargeType D03 (tarif). Household C tariff per grid company (whitelisted codes), Energinet 40000/41000 and elafgift EA-001 (GLN 5790000432752). Prices DKK/kWh excl. VAT."
+  },
+  {
+   "id": "spot",
+   "publisher": "Energinet, Energi Data Service",
+   "dataset": "DayAheadPrices",
+   "title": "Day-Ahead Prices",
+   "url": "https://www.energidataservice.dk/tso-electricity/DayAheadPrices",
+   "apiUrl": "https://api.energidataservice.dk/dataset/DayAheadPrices?start=2026-10-19&end=2026-11-18&filter=%7B%22PriceArea%22%3A%5B%22DK1%22%2C%22DK2%22%5D%7D&sort=TimeUTC+ASC&limit=0",
+   "licence": {
+    "name": "Conditions for use of Danish public-sector data (Energi Data Service)",
+    "url": "https://www.energidataservice.dk/Conditions_for_use_of_Danish_public_sector_data-License_for_use_of_data_in_ED.pdf",
+    "attribution": "Contains data used pursuant to 'Conditions for use of Danish public-sector data' from the Energi Data Service portal (www.energidataservice.dk)."
+   },
+   "fetchedAt": "2026-11-18T13:18:34.795Z",
+   "lastDataUpdate": "2026-11-18T13:08:10",
+   "period": "2026-10-19 til 2026-11-17",
+   "rows": 5768,
+   "kept": 5768,
+   "note": "Quarter-hour day-ahead prices, DKK/MWh, DK1 and DK2. Aggregated at build time to an average per Danish clock hour."
+  },
+  {
+   "id": "kommuner",
+   "publisher": "Energinet, Energi Data Service",
+   "dataset": "DatahubMeasuringPointStatistics",
+   "title": "DataHub Measuring Point Statistics",
+   "url": "https://www.energidataservice.dk/tso-electricity/DatahubMeasuringPointStatistics",
+   "apiUrl": "https://api.energidataservice.dk/dataset/DatahubMeasuringPointStatistics?start=2026-09-17&end=2026-11-19&filter=%7B%22MP_Type%22%3A%5B%22E17%22%5D%7D&columns=Month%2CPriceArea%2CMunicipalityNo%2CGridCompany%2CGridCompanyName%2CNumber_MP&limit=0",
+   "licence": {
+    "name": "Conditions for use of Danish public-sector data (Energi Data Service)",
+    "url": "https://www.energidataservice.dk/Conditions_for_use_of_Danish_public_sector_data-License_for_use_of_data_in_ED.pdf",
+    "attribution": "Contains data used pursuant to 'Conditions for use of Danish public-sector data' from the Energi Data Service portal (www.energidataservice.dk)."
+   },
+   "fetchedAt": "2026-11-18T13:18:34.795Z",
+   "lastDataUpdate": "2026-11-18T09:44:34",
+   "period": "2026-11",
+   "rows": 7024,
+   "kept": 3524,
+   "note": "MP_Type E17 (forbrug), latest month. Also gives each company's elspot zone. 247 metering points skipped (unknown kommune code or company outside the list)."
+  },
+  {
+   "id": "kommunenavne",
+   "publisher": "Danmarks Statistik",
+   "dataset": "FOLK1A (variabel OMRÅDE)",
+   "title": "Kommunekoder og -navne",
+   "url": "https://www.statistikbanken.dk/FOLK1A",
+   "apiUrl": "https://api.statbank.dk/v1/tableinfo/FOLK1A?lang=da&format=JSON",
+   "licence": {
+    "name": "Danmarks Statistik: vilkår for brug af data",
+    "url": "https://www.dst.dk/da/presse/Brug-af-data"
+   },
+   "fetchedAt": "2026-11-18T13:18:34.795Z",
+   "period": "Gældende kodeliste",
+   "rows": 105,
+   "kept": 99,
+   "note": "Kun navne på kommuner."
+  }
+ ],
+ "counts": {
+  "companies": 35,
+  "withCurrentTariff": 35,
+  "excludedTest": []
+ },
+ "review": []
+}
