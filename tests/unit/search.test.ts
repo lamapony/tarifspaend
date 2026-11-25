@@ -96,6 +96,30 @@ describe("matchesPlace (a town typed in the company box)", () => {
     // Only as a whole word: "Kb" asks for no town, and "Kbhx" is no short form.
     expect(places("Kbhx")).toEqual([]);
   });
+  it('a kommune name written with "kommune" or "regionskommune" finds its kommune', () => {
+    // Before: all 98 kommuner matched nothing when "kommune" followed their name ("Aarhus kommune", "Københavns Kommune",
+    // "Bornholms Regionskommune") and were told the grid company is not the supplier.
+    const lost = k.filter((n) => !places(`${n} kommune`).includes(n));
+    expect(lost).toEqual([]);
+    expect(places("Københavns Kommune")).toEqual(["København"]);
+    expect(places("København kommune")).toEqual(["København"]);
+    expect(places("Kbh kommune")).toEqual(["København"]);
+    expect(places("Kbh's kommune")).toEqual(["København"]);
+    expect(places("Bornholms Regionskommune")).toEqual(["Bornholm"]);
+    expect(places("Aarhus Kommune")).toEqual(["Aarhus"]);
+    expect(places("Vesthimmerlands Kommune")).toEqual(["Vesthimmerlands"]);
+    expect(places("Lyngby-Taarbæk Kommune")).toEqual(["Lyngby-Taarbæk"]);
+    expect(places("Lyngby-Taarbæks kommune")).toEqual(["Lyngby-Taarbæk"]);
+    expect(places("Kgs. Lyngby kommune")).toEqual(["Lyngby-Taarbæk"]);
+    // The word alone, a short prefix before it, or a non-kommune postal town still names no kommune.
+    expect(places("kommune")).toEqual([]);
+    expect(places("regionskommune")).toEqual([]);
+    expect(places("A kommune")).toEqual([]);
+    expect(places("Kø kommune")).toEqual([]);
+    expect(places("Kgs. kommune")).toEqual([]);
+    expect(places("Hellerup kommune")).toEqual([]);
+    expect(places("Tårs kommune")).toEqual([]);
+  });
   it("district letters or Kgs. alone, or a town not in the list, name no kommune", () => {
     expect(places("Kgs.")).toEqual([]);
     expect(places("kongens")).toEqual([]);

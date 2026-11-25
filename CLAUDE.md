@@ -292,3 +292,8 @@ No third-party requests, no cookies, no analytics.
   has another company, but the list's only way on was the external address finder (T5 to T4). The list now ends "Bor du i en
   anden kommune? Find dit netselskab ud fra kommune eller adresse", a link to `/#vis=kommune`: the home page's kommune helper on
   the preset, still called a preset, never this company. Inside the closed disclosure, so the head keeps its height.
+- Funnel 2026-11-25 (n): typing a kommune's full name with "kommune" or "regionskommune" ("Aarhus kommune", "Københavns
+  Kommune", "Bornholms Regionskommune") matched 0 of 98 kommuner in the box and was told "Netselskabet er ikke det selskab, du
+  køber strøm af". `matchesPlace` and `townWords` (`src/lib/search.ts`) now skip a trailing "kommune" / "regionskommune" (with a
+  genitive "-s" right before it allowed as an exact word match, and at least three letters before the suffix), so all 98 open
+  the kommune helper like the bare name and a misspelt town with "kommune" still offers "Mente du". Nothing chosen or stored.
