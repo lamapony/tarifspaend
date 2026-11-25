@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import companiesJson from "../../data/companies.json";
 import kommunerJson from "../../data/kommuner.json";
-import { matchesCompany, matchesPlace } from "@/lib/search";
+import { addressTown, matchesCompany, matchesPlace } from "@/lib/search";
 
 type C = { name: string; slug: string; number: string };
 const raw = companiesJson as unknown as { companies?: C[] } | C[];
@@ -64,6 +64,26 @@ describe("matchesPlace (a town typed in the company box)", () => {
     expect(places("Esbjerg Ø")).toEqual(["Esbjerg"]);
     expect(places("Kgs. Lyngby")).toEqual(["Lyngby-Taarbæk"]);
     expect(places("Kongens Lyngby")).toEqual(["Lyngby-Taarbæk"]);
+  });
+  it("a whole address or its postal line finds the kommune of its postal town", () => {
+    // Before: "8000 Aarhus C" and "Vestergade 12, 8000 Aarhus C" found nothing, though "Aarhus C" found Aarhus (November 2026).
+    expect(places("8000 Aarhus C")).toEqual(["Aarhus"]);
+    expect(places("Vestergade 12, 8000 Aarhus C")).toEqual(["Aarhus"]);
+    expect(places("Nørrebrogade 1, 2. tv., 2200 København N")).toEqual(["København"]);
+    expect(places("Jernbanegade 4, 5000 Odense C, Danmark")).toEqual(["Odense"]);
+    expect(places("Lundtoftevej 7, 2800 Kgs. Lyngby")).toEqual(["Lyngby-Taarbæk"]);
+    // A postal town that is not a kommune name, or a postnummer alone, still names none.
+    expect(places("Strandvejen 100, 2900 Hellerup")).toEqual([]);
+    expect(places("8000")).toEqual([]);
+  });
+  it("addressTown reads the town after the last postnummer, never a house number", () => {
+    expect(addressTown("Vestergade 12, 8000 Aarhus C")).toBe("Aarhus C");
+    expect(addressTown("Vej 1234 A, 8000 Aarhus C")).toBe("Aarhus C");
+    expect(addressTown("8000 Aarhus C, Danmark")).toBe("Aarhus C");
+    expect(addressTown("Aarhus C")).toBeNull();
+    expect(addressTown("8000")).toBeNull();
+    expect(addressTown("8000 ")).toBeNull();
+    expect(addressTown("Vestergade 12")).toBeNull();
   });
   it("district letters or Kgs. alone, or a town not in the list, name no kommune", () => {
     expect(places("Kgs.")).toEqual([]);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { matchesCompany, matchesPlace, norm } from "@/lib/search";
+import { addressTown, matchesCompany, matchesPlace, norm } from "@/lib/search";
 import type { Company } from "@/lib/types";
 
 /** A kommune the box can hand over to the kommune helper ("Aarhus" names no company, but people type their town). */
@@ -105,16 +105,20 @@ export function CompanyPicker({
     else if (help) openHelp();
     else if (placeMatches[i - matches.length]) pickPlace(placeMatches[i - matches.length]);
   };
-  // What a search that matches nothing most likely was: a postcode, or the name of the company that sends the bill.
+  // What a search that matches nothing most likely was: a postcode, an address whose postal town is not a kommune name
+  // ("2900 Hellerup" is in Gentofte), or the name of the company that sends the bill.
   const typed = (query ?? "").trim();
+  const town = addressTown(typed);
   const noMatch = `Intet netselskab${placeSearch ? " eller kommune" : ""} matcher «${text}».${
     !onHelp
       ? ""
       : /^\d{4}$/.test(typed)
         ? " Postnummeret afgør ikke netselskabet."
-        : /\p{L}{3}/u.test(typed)
-          ? " Netselskabet er ikke det selskab, du køber strøm af. Det afhænger af, hvor du bor."
-          : ""
+        : town && placeSearch
+          ? ` Postbyen «${town}» er ikke navnet på en kommune.`
+          : /\p{L}{3}/u.test(typed)
+            ? " Netselskabet er ikke det selskab, du køber strøm af. Det afhænger af, hvor du bor."
+            : ""
   }`;
   const listProps = {
     id: `${id}-list`,
