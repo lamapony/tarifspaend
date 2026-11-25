@@ -288,3 +288,7 @@ No third-party requests, no cookies, no analytics.
   matched nothing in the box and was told "Netselskabet er ikke det selskab, du køber strøm af"; so did its postal forms
   ("Kbh. K", "2200 Kbh N"). A typed town word "Kbh" now reads as København (`TOWN_SHORT` in `src/lib/search.ts`), so it
   offers "Netselskaber i København" like the full name. Only the whole word counts; nothing chosen or stored.
+- Funnel 2026-11-25 (m): a visitor from a search who opens a company page's "Har målere i …" and does not find their kommune
+  has another company, but the list's only way on was the external address finder (T5 to T4). The list now ends "Bor du i en
+  anden kommune? Find dit netselskab ud fra kommune eller adresse", a link to `/#vis=kommune`: the home page's kommune helper on
+  the preset, still called a preset, never this company. Inside the closed disclosure, so the head keeps its height.

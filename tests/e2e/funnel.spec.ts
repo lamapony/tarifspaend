@@ -1288,3 +1288,43 @@ test("a typed address bar #vis=kommune opens the helper too, and a named company
   await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
   await expect(page.getByLabel("Kommune")).toBeHidden();
 });
+
+// Funnel 2026-11-25 (m): a visitor from a search reads "Har målere i …" on a company page and finds their kommune is not
+// in the list, so the company is not theirs; the page's only way on was the external address finder. The list now ends
+// with a link to the home page's kommune helper, on the preset (this company is not handed over), and "Vælg" there names
+// the visitor's own company.
+test("a company page's kommune list opens the kommune helper for a visitor whose kommune is not in it", async ({ page }) => {
+  const me = companies.find((c) => c.number !== defaultCompany.number && kommuner.some((k) => k.companies.some((x) => x.number === c.number)))!;
+  // A kommune where this company has no meter and one other company has them all: the visitor's company, once chosen.
+  const elsewhere = kommuner.find(
+    (k) => k.companies.length === 1 && k.companies[0].number !== me.number && companies.some((c) => c.number === k.companies[0].number),
+  );
+  test.skip(!elsewhere, "no kommune with one other company in this snapshot");
+  const theirs = companies.find((c) => c.number === elsewhere!.companies[0].number)!;
+
+  await page.goto(`/netselskab/${me.slug}`);
+  const block = page.getByTestId("company-kommuner");
+  await block.locator("summary").click();
+  await expect(block.locator(`[data-kommune="${elsewhere!.code}"]`)).toHaveCount(0);
+  const line = block.getByTestId("kommuner-elsewhere");
+  await expect(line).toHaveText("Bor du i en anden kommune? Find dit netselskab ud fra kommune eller adresse");
+  const link = line.getByRole("link", { name: "Find dit netselskab ud fra kommune eller adresse" });
+  await expect(link).toHaveAttribute("href", "/#vis=kommune");
+  const tap = await link.boundingBox();
+  expect(tap!.height).toBeGreaterThanOrEqual(44);
+  await link.click();
+
+  await expect(page).toHaveURL(/\/#vis=kommune$/);
+  const select = page.getByLabel("Kommune");
+  await expect(select).toBeFocused();
+  await expect(select).toBeInViewport();
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  await select.selectOption({ label: elsewhere!.name });
+  await expect(page.getByTestId("kommune-sole")).toContainText(theirs.name);
+  await page.getByRole("button", { name: `Vælg ${theirs.name}` }).click();
+  await expect(box).toHaveValue(theirs.name);
+  await expect(page).toHaveURL(new RegExp(`#selskab=${theirs.slug}$`));
+});

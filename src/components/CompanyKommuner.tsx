@@ -81,6 +81,15 @@ export function CompanyKommuner({ number }: { number: string }) {
             </li>
           ))}
         </ul>
+        {/* Funnel 2026-11-25 (m): a searcher whose kommune is not in the list has another company, but the page's only way
+            on was the external address finder. The home page's kommune helper (meter shares, prices, "Vælg") answers that,
+            so the link opens it with `#vis=kommune`, on the preset, still called a preset: this company is not handed over. */}
+        <p className="text-[0.875rem] text-muted" data-testid="kommuner-elsewhere">
+          Bor du i en anden kommune?{" "}
+          <Link href="/#vis=kommune" prefetch={false} className="inline-flex min-h-11 items-center">
+            Find dit netselskab ud fra kommune eller adresse
+          </Link>
+        </p>
         <SourceLine kinds={["kommuner"]} note="Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik." />
       </div>
     </details>
