@@ -121,6 +121,36 @@ test('"Kbh" and an address with it open the helper on København and choose noth
   await expect(box).toHaveValue(defaultCompany.name);
 });
 
+// Official Danish kommune names include the word "kommune" or "regionskommune" ("Københavns Kommune", "Aarhus kommune",
+// "Bornholms Regionskommune"). All 98 matched nothing in the box and were told the grid company is not the supplier.
+test('a kommune name written with "kommune" or "regionskommune" opens the helper on that kommune and chooses nothing', async ({ page }) => {
+  const cph = kommuner.find((k) => k.name === "København");
+  const bornholm = kommuner.find((k) => k.name === "Bornholm");
+  const aarhus = kommuner.find((k) => k.name === "Aarhus");
+  test.skip(!cph || !bornholm || !aarhus, "missing København, Bornholm or Aarhus in this snapshot");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  for (const [typed, name] of [
+    ["Aarhus kommune", aarhus!.name],
+    ["Bornholms Regionskommune", bornholm!.name],
+  ] as const) {
+    await box.click();
+    await box.fill(typed);
+    await expect(page.getByTestId("no-match")).toHaveCount(0);
+    await expect(page.getByRole("listbox").getByRole("option")).toHaveText([`Netselskaber i ${name}Kommune`]);
+    await box.press("Escape");
+  }
+  await box.click();
+  await box.fill("Københavns Kommune");
+  await box.press("Enter");
+  await expect(page.getByLabel("Kommune")).toBeFocused();
+  await expect(page.getByLabel("Kommune").locator("option:checked")).toHaveText("København");
+  await expect(page.getByTestId("kommune-result")).toBeVisible();
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  expect(page.url()).not.toContain("#");
+});
+
 test("a search that matches nothing offers the helper as its one option, and chooses nothing", async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Dit netselskab" });

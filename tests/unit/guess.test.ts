@@ -91,8 +91,10 @@ describe("placeGuesses (a misspelt town in the company box)", () => {
       ["Hvidovere", "Hvidovre"],
       // One name word of a hyphenated kommune.
       ["Lyngbye", "Lyngby-Taarbæk"],
-      // A postal district after the town is skipped, as for a correctly spelt town.
+      // A postal district or "kommune" after the town is skipped, as for a correctly spelt town.
       ["Københaven K", "København"],
+      ["Københaven kommune", "København"],
+      ["Rosklide kommune", "Roskilde"],
     ];
     for (const [typed, name] of cases) {
       // The guess is only asked for when nothing matched as typed.

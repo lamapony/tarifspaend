@@ -40,6 +40,9 @@ const TOWN_PREFIX = new Set(["kgs", "kongens"]);
 // the kommune with the most meters (381,348 of 3,652,249 in the November 2026 data). Typed as written they found nothing
 // and were told the grid company is not the supplier.
 const TOWN_SHORT = new Map([["kbh", "kobenhavn"]]);
+// Words people add at the end of a kommune's official name ("Aarhus Kommune", "Københavns Kommune", "Bornholms Regionskommune").
+// All 98 kommuner matched nothing with "kommune" after their name and were told the grid company is not the supplier.
+const KOMMUNE_SUFFIX = new Set(["kommune", "regionskommune"]);
 
 // A postnummer followed by a town ("8000 Aarhus C"): the last one in the text, so a house number before it never counts.
 const POSTAL_LINE = /(?:^|[\s,])\d{4}\s+(?=\p{L})/gu;
@@ -55,27 +58,48 @@ export function addressTown(query: string): string | null {
   return town === "" ? null : town;
 }
 
+function parseTown(query: string): { words: string[]; hasSuffix: boolean } {
+  const raw = placeWords((addressTown(query) ?? query).trim());
+  const hasSuffix = raw.length > 1 && KOMMUNE_SUFFIX.has(raw[raw.length - 1]);
+  const trimmed = hasSuffix ? raw.slice(0, -1) : raw;
+  const words = trimmed
+    .filter((w, i) => !(TOWN_PREFIX.has(w) || (i > 0 && DISTRICT.has(w))))
+    .map((w) => TOWN_SHORT.get(w) ?? w);
+  return { words, hasSuffix };
+}
+
 /**
  * Whether a town typed in the company box names this kommune: every typed word starts one of the kommune's name words.
  * Hyphens split words on both sides, so the five hyphenated names typed as written ("Lyngby-Taarbæk", "Ikast-Brande")
- * find themselves, and dots are dropped ("Kgs."). A postal district after the town and "Kgs." before it are skipped,
- * but a search of such words alone names no kommune; "Kbh" reads as København. A whole address or its postal line is
- * read by its postal town (`addressTown`), so "8000 Aarhus C" finds Aarhus; a postnummer alone still names no kommune.
+ * find themselves, and dots are dropped ("Kgs."). A postal district after the town, "Kgs." before it, and a trailing
+ * "kommune" / "regionskommune" are skipped (with a genitive "-s" right before it allowed as an exact word match, so
+ * "Københavns Kommune" and "Bornholms Regionskommune" find their kommune without short false matches), while such words
+ * alone name no kommune; "Kbh" reads as København. A whole address or its postal line is read by its postal town
+ * (`addressTown`), so "8000 Aarhus C" finds Aarhus; a postnummer alone still names no kommune.
  */
 export function matchesPlace(query: string, name: string): boolean {
-  const asked = townWords(query);
+  const { words: asked, hasSuffix } = parseTown(query);
+  // "A kommune" or "Kø kommune" must not pass the box's 3-letter threshold on the suffix alone.
+  if (asked.length === 0 || (hasSuffix && asked.join("").length < 3)) return false;
   const own = placeWords(name);
-  return asked.length > 0 && asked.every((w) => own.some((x) => x.startsWith(w)));
+  return asked.every((w, i) => {
+    if (own.some((x) => x.startsWith(w))) return true;
+    if (hasSuffix && i === asked.length - 1 && w.endsWith("s") && w.length > 2) {
+      const stem = TOWN_SHORT.get(w.slice(0, -1)) ?? w.slice(0, -1);
+      return own.some((x) => x === stem);
+    }
+    return false;
+  });
 }
 
 /**
  * The words of a town typed in the company box, in `norm` spelling: an address is read by its postal town, hyphens split
- * words, dots go, a postal district after the town or "Kgs." before it is skipped ("8000 Aarhus C" gives ["arhus"]), and a
- * short form is read as its town ("Kbh. NV" gives ["kobenhavn"]).
+ * words, dots go, a trailing "kommune" / "regionskommune", a postal district after the town or "Kgs." before it is
+ * skipped ("8000 Aarhus C" and "Aarhus kommune" both give ["arhus"]), and a short form is read as its town ("Kbh. NV"
+ * gives ["kobenhavn"]).
  */
 export function townWords(query: string): string[] {
-  const words = placeWords((addressTown(query) ?? query).trim());
-  return words.filter((w, i) => !(TOWN_PREFIX.has(w) || (i > 0 && DISTRICT.has(w)))).map((w) => TOWN_SHORT.get(w) ?? w);
+  return parseTown(query).words;
 }
 
 /** A kommune's name words in `norm` spelling ("Lyngby-Taarbæk" gives ["lyngby", "tarbaek"]). */
