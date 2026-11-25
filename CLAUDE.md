@@ -253,3 +253,8 @@ No third-party requests, no cookies, no analytics.
   company "Del linket" now sends the two answer figures as the message ("Hos Cerius A/S koster en kWh 4,11 kr. kl. 18–19 og
   1,92 kr. kl. 02–03, hele prisen inkl. moms."), from the same row as the panel (`shareText`), with the season when the link
   carries one. No message on the preset, a row published as 0 or a missing hour; the clipboard keeps the bare link.
+- Funnel 2026-11-25: on the primary 360 × 740 phone the company page's answer figures ended below the first screen on 34 of
+  35 pages (median 760 px; the check compared with 812, not the viewport). Below 640 px the head drops its "Alle
+  netselskaber" line (the header's marked "Netselskaber" and "Se ranglisten" lead to the same ranking) and the zone line
+  reads as on home ("DK2, Østdanmark.", "Elspotområde" kept for screen readers): median 687 px (0.93). A caveat about the
+  price (`company-flags`) or a shared rank may still push the figures down; first-screen checks use the viewport height.

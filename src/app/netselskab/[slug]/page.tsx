@@ -88,12 +88,15 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Page current="netselskaber" wide>
-      <p className="text-[0.875rem]">
+      {/* Funnel 2026-11-25: below 640 px the header's "Netselskaber" (marked as the current section) and "Se ranglisten" in
+          the zone line already lead to the ranking; a third link above the name pushed the answer figures out of the first
+          screen on the 360 × 740 phone. */}
+      <p className="hidden text-[0.875rem] sm:block">
         <Link href="/netselskaber" className="inline-flex min-h-11 items-center">
           Alle netselskaber
         </Link>
       </p>
-      <h1 className="mt-2 text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">{c.name}</h1>
+      <h1 className="sm:mt-2 text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">{c.name}</h1>
       {me?.status === "ranked" ? (
         // Body size: the rank and the nettarif it ranks by are two plain sentences, so the chart's two full-price figures
         // stay the first figures on the page (paired critic, round 2).
@@ -178,7 +181,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           screens down) the published table, from 1024 px beside the chart, and the calculator on the home page. */}
       <div className="mt-1 flex flex-wrap items-center gap-x-6">
         <p className="text-[0.875rem] text-muted">
-          Elspotområde {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}.
+          {/* One line on a phone, in the home page's words ("DK2, Østdanmark."); screen readers still hear the word. */}
+          <span className="max-sm:sr-only">Elspotområde </span>
+          {c.zone}, {c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}. Pr. {dateDa(data.asOf)}.
         </p>
         {/* A plain link (a full page load), so the ranking row is the :target and gets its mark. */}
         <a href={`/netselskaber#${c.slug}`} className="inline-flex min-h-11 items-center text-[1rem]">
