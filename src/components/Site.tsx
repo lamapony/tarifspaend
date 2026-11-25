@@ -26,9 +26,11 @@ const NAV: { id: Section; label: string }[] = [
 export function Header({ current, wide = false }: { current?: Section; wide?: boolean }) {
   return (
     <header className="border-b border-border bg-surface">
-      {/* One line from about 346 px (the primary phone is 360): the nav's last link hangs its padding into the page margin
-          (its text ends on the content edge), and the gap only counts when the two halves meet. */}
-      <div className={`mx-auto flex ${wide ? WIDE : NARROW} flex-wrap items-center justify-between gap-x-2 px-4`}>
+      {/* One line from about 339 px on macOS and 353 px on Linux Chromium (the primary phone is 360): the nav's last link
+          hangs its padding into the page margin (its text ends on the content edge), and there is no column gap, because
+          the first link's own 8 px padding already parts it from the wordmark. Linux lays Plex out in whole pixels, 14 px
+          wider here; with the old 8 px gap the header needed 361 px there and wrapped to 89 px on every page. */}
+      <div className={`mx-auto flex ${wide ? WIDE : NARROW} flex-wrap items-center justify-between px-4`}>
         <CarryLink to="home" className="flex min-h-11 items-center no-underline" aria-label="Tarifspænd, forside">
           <Wordmark />
         </CarryLink>
