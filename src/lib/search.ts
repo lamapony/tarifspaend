@@ -36,6 +36,10 @@ export function matchesCompany(query: string, c: { name: string; slug: string; n
 // ("København NV", "Aarhus C", "Odense SØ", "Aalborg Øst"), in `norm` spelling, and "Kgs."/"Kongens" before Lyngby.
 const DISTRICT = new Set(["c", "k", "m", "n", "s", "v", "o", "nv", "no", "sv", "so", "ost"]);
 const TOWN_PREFIX = new Set(["kgs", "kongens"]);
+// Short forms of a town people type for the town itself, in `norm` spelling: "Kbh", "Kbh. K", "2200 Kbh N" mean København,
+// the kommune with the most meters (381,348 of 3,652,249 in the November 2026 data). Typed as written they found nothing
+// and were told the grid company is not the supplier.
+const TOWN_SHORT = new Map([["kbh", "kobenhavn"]]);
 
 // A postnummer followed by a town ("8000 Aarhus C"): the last one in the text, so a house number before it never counts.
 const POSTAL_LINE = /(?:^|[\s,])\d{4}\s+(?=\p{L})/gu;
@@ -55,8 +59,8 @@ export function addressTown(query: string): string | null {
  * Whether a town typed in the company box names this kommune: every typed word starts one of the kommune's name words.
  * Hyphens split words on both sides, so the five hyphenated names typed as written ("Lyngby-Taarbæk", "Ikast-Brande")
  * find themselves, and dots are dropped ("Kgs."). A postal district after the town and "Kgs." before it are skipped,
- * but a search of such words alone names no kommune. A whole address or its postal line is read by its postal town
- * (`addressTown`), so "8000 Aarhus C" finds Aarhus; a postnummer alone still names no kommune.
+ * but a search of such words alone names no kommune; "Kbh" reads as København. A whole address or its postal line is
+ * read by its postal town (`addressTown`), so "8000 Aarhus C" finds Aarhus; a postnummer alone still names no kommune.
  */
 export function matchesPlace(query: string, name: string): boolean {
   const asked = townWords(query);
@@ -66,11 +70,12 @@ export function matchesPlace(query: string, name: string): boolean {
 
 /**
  * The words of a town typed in the company box, in `norm` spelling: an address is read by its postal town, hyphens split
- * words, dots go, and a postal district after the town or "Kgs." before it is skipped ("8000 Aarhus C" gives ["arhus"]).
+ * words, dots go, a postal district after the town or "Kgs." before it is skipped ("8000 Aarhus C" gives ["arhus"]), and a
+ * short form is read as its town ("Kbh. NV" gives ["kobenhavn"]).
  */
 export function townWords(query: string): string[] {
   const words = placeWords((addressTown(query) ?? query).trim());
-  return words.filter((w, i) => !(TOWN_PREFIX.has(w) || (i > 0 && DISTRICT.has(w))));
+  return words.filter((w, i) => !(TOWN_PREFIX.has(w) || (i > 0 && DISTRICT.has(w)))).map((w) => TOWN_SHORT.get(w) ?? w);
 }
 
 /** A kommune's name words in `norm` spelling ("Lyngby-Taarbæk" gives ["lyngby", "tarbaek"]). */

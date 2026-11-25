@@ -284,3 +284,7 @@ No third-party requests, no cookies, no analytics.
   `src/lib/guess.ts`). Only one dropped, added or swapped letter and the same first letter count: a replaced letter or two
   edits offered real postal towns the wrong kommune (Hellerup gave Ballerup, Hørning Herning, Kastrup Høje-Taastrup). An
   address guesses no kommune (its postal town keeps "Postbyen «…» er ikke navnet på en kommune"). Nothing chosen or stored.
+- Funnel 2026-11-25 (l): "Kbh", the usual short form of København (the kommune with the most meters, 381,348 of 3,652,249),
+  matched nothing in the box and was told "Netselskabet er ikke det selskab, du køber strøm af"; so did its postal forms
+  ("Kbh. K", "2200 Kbh N"). A typed town word "Kbh" now reads as København (`TOWN_SHORT` in `src/lib/search.ts`), so it
+  offers "Netselskaber i København" like the full name. Only the whole word counts; nothing chosen or stored.

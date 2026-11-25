@@ -109,7 +109,8 @@ describe("placeGuesses (a misspelt town in the company box)", () => {
     for (const t of towns) expect(guess(t), t).toEqual([]);
   });
   it("an address, a postcode, a short word or a far miss guesses nothing", () => {
-    for (const q of ["Vestergade 12, 8000 Århuss C", "Strandvejen 100, 2900 Hellerup", "8000", "Kbh", "Norlys", "findesikke", ""]) {
+    // ("Kbh" used to stand for a short word here; it now reads as København and matches before any guess is asked for.)
+    for (const q of ["Vestergade 12, 8000 Århuss C", "Strandvejen 100, 2900 Hellerup", "8000", "Ods", "Norlys", "findesikke", ""]) {
       expect(guess(q), q).toEqual([]);
     }
   });
