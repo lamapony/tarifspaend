@@ -21,7 +21,16 @@ function partDays(p: SavingPart): string {
   return `${n} mellem ${dateDa(p.firstDate)} og ${dateDa(p.lastDate)}`;
 }
 
-const RANGE_HINT = "et tal over 0 og under 1.000"; // the range parseNum accepts
+/** The days left out because their row is published as 0: "Dagene 25. november til og med 31. december 2026 (37 dage)". */
+function zeroDaysText(z: { days: number; firstDate: string; lastDate: string }): string {
+  if (z.days === 1) return `Dagen ${dateDa(z.firstDate)}`;
+  const span = (Date.parse(`${z.lastDate}T00:00:00Z`) - Date.parse(`${z.firstDate}T00:00:00Z`)) / 86_400_000 + 1;
+  // Not one unbroken run (a 0 row, then a priced one, then 0 again): name the count, not a range that has priced days in it.
+  if (span !== z.days) return `${z.days} dage mellem ${dateDa(z.firstDate)} og ${dateDa(z.lastDate)}`;
+  return `Dagene ${rangeDa(z.firstDate, z.lastDate)} (${z.days} dage)`;
+}
+
+const RANGE_HINT ="et tal over 0 og under 1.000"; // the range parseNum accepts
 const INPUT =
   "mt-1 block h-12 w-full rounded-[10px] border border-border bg-surface px-3 text-[1rem] text-foreground aria-[invalid=true]:border-2 aria-[invalid=true]:border-warn";
 
@@ -302,6 +311,13 @@ export function MoveBlock({
                 Vi regner med {times} {perWeek === 1 ? "gang" : "gange"} om ugen, fordelt jævnt over ugens dage, og den nettarif, der er
                 offentliggjort for hver dag. Dage uden offentliggjort tarif tæller ikke med
                 {year.contiguous && year.days < YEAR_DAYS && year.lastDate ? ` (tarifferne er offentliggjort til og med ${dateDa(year.lastDate)})` : ""}.
+                {year.zero && (
+                  <span data-testid="year-zero">
+                    {" "}
+                    {zeroDaysText(year.zero)} tæller heller ikke med: prislisten viser nettariffen som 0 i alle timer, så netselskabets del af
+                    besparelsen mangler.
+                  </span>
+                )}
               </>
             )}
           </p>
@@ -320,7 +336,13 @@ export function MoveBlock({
           )}
         </div>
       )}
-      {year && year.days === 0 && only && move && (
+      {year && year.days === 0 && year.zero && move && (
+        <p className="mt-5 text-[0.875rem] text-muted" data-testid="year-zero">
+          Prislisten viser nettariffen som 0 i alle timer på de offentliggjorte dage, så besparelsen lægges ikke sammen over en periode;
+          netselskabets del af den mangler.
+        </p>
+      )}
+      {year && year.days === 0 && !year.zero && only && move && (
         <p className="mt-5 text-[0.875rem] text-muted" data-testid="year-none">
           {tariffName.charAt(0).toUpperCase() + tariffName.slice(1)} er udløbet, så der er ingen kommende dage at lægge besparelsen sammen over.
           Besparelsen pr. gang ovenfor er, hvad flytningen sparede, mens den gjaldt.
