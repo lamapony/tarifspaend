@@ -261,3 +261,8 @@ No third-party requests, no cookies, no analytics.
   netselskaber" line (the header's marked "Netselskaber" and "Se ranglisten" lead to the same ranking) and the zone line
   reads as on home ("DK2, Østdanmark.", "Elspotområde" kept for screen readers): median 687 px (0.93). A caveat about the
   price (`company-flags`) or a shared rank may still push the figures down; first-screen checks use the viewport height.
+- Funnel 2026-11-25 (e): in 10 kommuner one company has over 99 % of the consumption meters while others have a handful
+  (København: Radius 381.347 of 381.348, Cerius 1; Randers: N1 131 62.337, Konstant 1), yet the helper opened on "ligger mellem
+  ... en forskel på 0,30 kr./kWh" in bold, as if the visitor's company were a toss-up. The helper now leads with "<navn> har N af
+  de M forbrugsmålere i <kommune> (over 99 %), så bor du i kommunen, er det næsten sikkert dit netselskab." (`mainCompany` in
+  `src/lib/meters.ts`); the gap stays, unbolded, and every row stays. `/metode` counts these kommuner. Still the visitor's "Vælg".

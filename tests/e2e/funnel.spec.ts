@@ -982,6 +982,50 @@ test("a kommune where one company has every meter names it as the visitor's comp
   await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(company.name);
 });
 
+// Funnel 2026-11-25 (e): in København Radius has every meter but one (Cerius), yet the helper opened on "ligger mellem ... en
+// forskel på" the two prices, as if the visitor's company were a toss-up. A company with over 99 % is named all but surely.
+test("a kommune where one company has over 99 % of the meters names it as almost surely the visitor's; a real split does not", async ({ page }) => {
+  const share = (k: (typeof kommuner)[number]) => {
+    const m = k.companies.filter((c) => c.mps > 0);
+    const total = m.reduce((a, c) => a + c.mps, 0);
+    const top = m.reduce((a, c) => (c.mps > a.mps ? c : a), m[0]);
+    return { n: m.length, top, total, main: m.length > 1 && top.mps / total > 0.99 };
+  };
+  const main = kommuner.find((k) => share(k).main);
+  const split = kommuner.find((k) => share(k).n > 1 && !share(k).main)!;
+  test.skip(!main, "no kommune with a 99 % company in the current data");
+  const { top, total } = share(main!);
+  const company = companies.find((c) => c.number === top.number)!;
+  // Typed as a town, the way a new mover gets there.
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.fill(main!.name);
+  await page.getByRole("option", { name: `Netselskaber i ${main!.name}` }).click();
+  const line = page.getByTestId("kommune-main");
+  await expect(line).toHaveText(
+    `${company.name} har ${top.mps.toLocaleString("da-DK")} af de ${total.toLocaleString("da-DK")} forbrugsmålere i ${main!.name} (over 99 %), så bor du i kommunen, er det næsten sikkert dit netselskab.`,
+  );
+  await expect(page.getByTestId("kommune-sole")).toHaveCount(0);
+  // The line comes before the price gap, which is no longer the bold figure.
+  const spread = page.getByTestId("kommune-spread");
+  if (await spread.count()) {
+    const [a, b] = await Promise.all([line.boundingBox(), spread.boundingBox()]);
+    expect(a!.y).toBeLessThan(b!.y);
+    await expect(spread.locator('[data-figure="spread"]')).not.toHaveClass(/font-semibold/);
+  }
+  // Every company is still listed with its price and meters, and nothing is chosen until "Vælg".
+  await expect(page.getByTestId("kommune-company")).toHaveCount(share(main!).n);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  await page.getByLabel("Kommune").selectOption({ label: split.name });
+  await expect(line).toHaveCount(0);
+  await expect(page.getByTestId("kommune-spread").locator('[data-figure="spread"]')).toHaveClass(/font-semibold/);
+
+  await page.getByLabel("Kommune").selectOption({ label: main!.name });
+  await page.getByRole("button", { name: `Vælg ${company.name}` }).click();
+  await expect(box).toHaveValue(company.name);
+});
+
 // Funnel 2026-11-24 (5): the ranking says "Nr. 1 er billigst" and invites "can I switch to nr. 1?". It cannot be done, so the
 // page says so in its first screen, with its source, and offers the one thing the reader can change: the calculator.
 test("the ranking says the grid company cannot be chosen and opens the preset's calculator as a preset", async ({ page }) => {
