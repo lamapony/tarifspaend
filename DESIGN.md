@@ -101,6 +101,9 @@ højlast), petrol `#005f73` with the peak in nettarif `#eb6834`. Source files in
   labels sit under the name at 12 px with a 4 px gap. The name link covers its cell (`::after`), so the row is the tap target.
   Ranks right-aligned. The labelled note has one line per term.
 - Header nav: the current page is semibold with a 2 px petrol underline (`aria-current="page"`).
+- Header width: one line at 360 px on Linux Chromium too, which lays Plex out in whole pixels (14 px wider than macOS
+  across the wordmark and the nav). No column gap between the wordmark and the nav: the first link's 8 px padding parts
+  them. Check any header change in the Playwright Linux image, not only on a Mac.
 - Dates: a no-break space after the day ("18. november 2026" never ends a line at "18."); numbers and units are bound
   with no-break spaces in running text.
 - Short pages: the page is a min-100dvh column, so the footer sits at the bottom (404).
