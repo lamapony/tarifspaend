@@ -627,7 +627,7 @@ test("a company page offers the saving calculator in its first screen, and the l
   await expect(page.getByRole("link", { name: "Beregn besparelsen" })).toHaveAttribute("href", `/#selskab=${c.slug}&vis=flyt`);
   // The answer figures still end in the first screen.
   const box = await page.getByTestId("answer-figures").boundingBox();
-  expect(box!.y + box!.height).toBeLessThanOrEqual(812);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
 
   await head.click();
   await expect(page).toHaveURL(new RegExp(`/#selskab=${c.slug}&vis=flyt$`));
