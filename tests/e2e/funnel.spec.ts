@@ -1170,3 +1170,42 @@ test("the period saving leaves out days whose nettarif is published as 0 and say
     await expect(page.getByTestId("year-zero")).toContainText("lægges ikke sammen over en periode");
   }
 });
+
+// Funnel 2026-11-25 (f): the ranking says the grid company follows the home and asks "Find dit netselskab i listen", but a
+// reader who does not know which company is theirs had no way from it to find out. Its link opens the home page's kommune
+// helper on the preset (still called a preset), focus on the kommune select, and a "Vælg" there names the company.
+test("the ranking's kommune link opens the kommune helper on the preset, and Vælg chooses from it", async ({ page }) => {
+  const sole = kommuner.find((k) => k.companies.filter((x) => x.mps > 0).length === 1 && companies.some((c) => c.number === k.companies[0].number));
+  test.skip(!sole, "no kommune with one company in this snapshot");
+  await page.goto("/netselskaber");
+  const link = page.getByTestId("find-row-kommune").getByRole("link", { name: "Find det ud fra kommune eller adresse" });
+  await expect(link).toHaveAttribute("href", "/#vis=kommune");
+  await link.click();
+  await expect(page).toHaveURL(/\/#vis=kommune$/);
+  const select = page.getByLabel("Kommune");
+  await expect(select).toBeFocused();
+  await expect(select).toBeInViewport();
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  await select.selectOption({ label: sole!.name });
+  const c = companies.find((x) => x.number === sole!.companies[0].number)!;
+  await expect(page.getByTestId("kommune-sole")).toContainText(c.name);
+  await page.getByRole("button", { name: `Vælg ${c.name}` }).click();
+  await expect(box).toHaveValue(c.name);
+  await expect(page.getByTestId("preset-note")).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`#selskab=${c.slug}$`));
+});
+
+test("a typed address bar #vis=kommune opens the helper too, and a named company keeps its own view", async ({ page }) => {
+  await page.goto("/#vis=kommune");
+  await expect(page.getByLabel("Kommune")).toBeFocused();
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  const other = companies.find((c) => c.number !== defaultCompany.number)!;
+  await page.goto("about:blank"); // a fresh load, not a hash change on the open page
+  await page.goto(`/#selskab=${other.slug}&vis=kommune`);
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(other.name);
+  await expect(page.getByLabel("Kommune")).toBeHidden();
+});

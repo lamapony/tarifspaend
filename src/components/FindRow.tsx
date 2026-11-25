@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { useNamedCompany } from "@/lib/carried";
 
@@ -42,6 +43,15 @@ export function FindRow({ rows, ranked }: { rows: Row[]; ranked: number }) {
           </option>
         ))}
       </select>
+      {/* Funnel 2026-11-25 (f): the select asks for a name the reader of a ranking may not know ("der er kun ét, som ejer
+          kablerne ved din bolig", but which?), and the ranking offered no way to find it. The home page's kommune helper
+          answers that (meter shares, the address finder, "Vælg"), so the link opens it on the preset, still called a preset. */}
+      <p className="mt-1 text-[0.875rem] text-muted" data-testid="find-row-kommune">
+        Ved du ikke, hvilket du har?{" "}
+        <Link href="/#vis=kommune" prefetch={false} className="inline-flex min-h-11 items-center">
+          Find det ud fra kommune eller adresse
+        </Link>
+      </p>
       <p id="find-row-status" role="status" className="sr-only">
         {named
           ? named.rank !== null
