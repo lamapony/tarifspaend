@@ -1,7 +1,7 @@
 // First visit: the preset company is named as a preset until the visitor (or their link) picks one.
 import { expect, linkApplied, test } from "./fixtures";
-import { hourlyPrices } from "../../src/lib/tariff-core.mjs";
-import { asOf, companies, current, defaultCompany, hasBothSeasons, isZero, kommuner, rowsOf } from "./live-data";
+import { addDays, hourlyPrices } from "../../src/lib/tariff-core.mjs";
+import { asOf, companies, current, dateDa, defaultCompany, hasBothSeasons, isZero, kommuner, rowsOf } from "./live-data";
 
 test.use({ viewport: { width: 375, height: 812 } });
 
@@ -1074,4 +1074,32 @@ test("a company page states the per-run saving under its answer, the figure the 
   const amountOf = (t: string) => t.match(/(\d[\d.]*,\d\d)\skr\./)![1];
   expect(amountOf(await page.getByTestId("move-saving").innerText())).toBe(amountOf(text));
   await expect(page.getByTestId("answer-saving")).toHaveText(text);
+});
+
+// A row published as 0 in every hour has a per-run figure without the nettarif. Adding those days into the period figure
+// called a partial saving "om året" (Kimbrer: 3.816 kr., 265 of them at the spot-only figure). They are left out and named.
+test("the period saving leaves out days whose nettarif is published as 0 and says so", async ({ page }) => {
+  const zero = companies.find((c) => isZero(c.number));
+  test.skip(!zero, "no company has a row published as 0 in this snapshot");
+  await page.goto(`/#selskab=${zero!.slug}`);
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(zero!.name);
+  await page.getByText("Elbil", { exact: true }).click();
+  const r = current(zero!.number)!;
+  const later = rowsOf(zero!.number).some((x) => x.validFrom >= (r.validTo ?? "9999") && hourlyPrices(x.prices).some((v) => v !== 0));
+  if (later) {
+    // Only the priced days are added up: never "om året" or "de næste", and the zero days are named under the figure.
+    await expect(page.getByTestId("year")).toContainText("dage med kendt nettarif mellem");
+    await expect(page.getByTestId("year-zero")).toContainText(/tæller heller ikke med: prislisten viser nettariffen som 0 i alle timer/);
+    // The zero row's last day (the day before its validTo) closes the named range.
+    await expect(page.getByTestId("year-zero")).toContainText(dateDa(addDays(r.validTo!, -1)));
+    const parts = page.getByTestId("year-parts");
+    if (await parts.count()) {
+      // No line for the zero row's per-run figure (the big one above, spot only).
+      const perRun = (await page.getByTestId("move-saving").innerText()).match(/[\d.]+,\d{2}/)![0];
+      for (const l of await parts.getByRole("listitem").allInnerTexts()) expect(l).not.toContain(`${perRun} kr. pr. gang`);
+    }
+  } else {
+    await expect(page.getByTestId("year")).toHaveCount(0);
+    await expect(page.getByTestId("year-zero")).toContainText("lægges ikke sammen over en periode");
+  }
 });

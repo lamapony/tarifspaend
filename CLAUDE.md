@@ -29,6 +29,9 @@ No third-party requests, no cookies, no analytics.
   "over de næste N dage" when the covered days are not whole weeks (the saving is prorated per day, never a full week
   for a few-day slice). "De næste" only when the covered days run unbroken from today; with a publication gap say
   "på N dage med offentliggjort tarif mellem <første> og <sidste>".
+- The period saving leaves out days whose row is published as 0 in every hour (their per-run figure lacks the nettarif): the
+  figure then says "på N dage med kendt nettarif mellem ...", the note names the left-out days, and no part line shows the
+  spot-only figure (`yearlySaving().zero` in src/lib/cost.ts).
 - With no season in the URL the explorer shows the row in force now; the toggle marks that row's season as "(nu)".
 - "Krydstjekket" belongs to one period and its 24 prices, never to a company.
 - Season toggle labels say which row is current ("Vinter (nu)", "Sommer (fra apr. 2027)").

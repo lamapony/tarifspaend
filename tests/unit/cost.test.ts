@@ -218,6 +218,22 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
     expect(wholeParts([{ total: 620.2 }, { total: 1503.6 }, { total: 504.3 }])).toEqual([620, 1504, 504]);
     expect(wholeParts([{ total: 10 }, { total: 20 }])).toEqual([10, 20]);
   });
+  it("leaves out days whose row is published as 0 in every hour and names them (Kimbrer until 31 December 2026)", () => {
+    const zero: PriceRow = { code: "C", note: null, validFrom: "2026-09-01", validTo: "2027-01-01", prices: Array(24).fill(0) };
+    const next: PriceRow = { code: "C", note: null, validFrom: "2027-01-01", validTo: "2027-04-01", prices: prof(0.2, 0.4, 1.0) }; // 1.0 per run
+    const y = yearlySaving(company([zero, next]), spot, flatCharges, "2026-11-25", 1, 1, 7);
+    // Only the 90 priced days count; the 37 zero days (25 November .. 31 December) are named, never added at a spot-only saving.
+    expect([y.days, y.firstDate, y.lastDate, y.contiguous]).toEqual([90, "2027-01-01", "2027-03-31", false]);
+    expect(y.total).toBeCloseTo(90, 10);
+    expect(y.parts).toHaveLength(1);
+    expect(y.zero).toEqual({ days: 37, firstDate: "2026-11-25", lastDate: "2026-12-31" });
+    expect(savingLabel(y)).toBe("på 90 dage med kendt nettarif mellem 1.\u00a0januar 2027 og 31.\u00a0marts 2027");
+    // Only zero days: nothing to add up, and no total.
+    const only0 = yearlySaving(company([zero]), spot, flatCharges, "2026-11-25", 1, 1, 7);
+    expect([only0.days, only0.total, only0.zero?.days]).toEqual([0, 0, 37]);
+    // A tariff with no zero row has no `zero` and keeps its wording.
+    expect(yearlySaving(company([next]), spot, flatCharges, "2026-11-25", 1, 1, 7).zero).toBeNull();
+  });
   it("a fully published year is contiguous and says 'om året'", () => {
     const c = company([{ code: "C", note: null, validFrom: "2026-01-01", validTo: null, prices: prof(0.2, 0.4, 1.0) }]);
     const y = yearlySaving(c, spot, flatCharges, "2026-11-18", 1, 1, 7);

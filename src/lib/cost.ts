@@ -334,6 +334,12 @@ export type YearSaving = {
    * totals add up to `total`.
    */
   parts: SavingPart[];
+  /**
+   * Days inside the window whose row publishes a nettarif of 0 in every hour (Kimbrer until 31 December 2026). They are
+   * left out of the total like a day without a tariff: the per-run figure on such a day lacks the grid company's part
+   * (`zeroGrid`), so adding it up would call a partial figure a period saving. Null when there are none.
+   */
+  zero: { days: number; firstDate: string; lastDate: string } | null;
 };
 
 export type SavingPart = {
@@ -352,7 +358,8 @@ export const YEAR_DAYS = 364; // 52 weeks
 /**
  * Saving over the next 52 weeks, counted day by day: `perWeek` runs are spread evenly over the 7 days of a week, and
  * each day earns its share (perWeek / 7 runs) at the per-run saving of the tariff row in force that day. Days without
- * a published tariff are left out, never estimated, so a row that covers 3 days earns 3/7 of a week. The spot
+ * a published tariff are left out, never estimated, so a row that covers 3 days earns 3/7 of a week; so are days whose
+ * row is published as 0 in every hour (`zero`). The spot
  * snapshot is the same for every day (a stated limitation).
  */
 export function yearlySaving(
@@ -373,7 +380,9 @@ export function yearlySaving(
   let lastDate: string | null = null;
   let lastK = -1;
   const rows = new Set<string>();
-  const cache = new Map<PriceRow, number | null>();
+  // The per-run saving of each row; "zero" for a row published as 0 in every hour (left out, counted in `zero`).
+  const cache = new Map<PriceRow, number | null | "zero">();
+  let zero: YearSaving["zero"] = null;
   // Keyed by the per-run saving in øre, in order of first day (a Map keeps insertion order).
   const parts = new Map<number, SavingPart & { lastK: number }>();
   for (let k = 0; k < YEAR_DAYS; k++) {
@@ -381,10 +390,18 @@ export function yearlySaving(
     const row = currentRow(company.rows, d);
     if (!row || (only && row !== only)) continue;
     if (!cache.has(row)) {
-      const m = moveSaving(dayProfile(row, spot, energinet, asOf).map((p) => p.total), kwh, hours, from);
-      cache.set(row, m ? m.saving : null);
+      const profile = dayProfile(row, spot, energinet, asOf);
+      const m = zeroGrid(profile) ? "zero" : moveSaving(profile.map((p) => p.total), kwh, hours, from);
+      cache.set(row, m === "zero" ? m : m ? m.saving : null);
     }
     const s = cache.get(row);
+    if (s === "zero") {
+      if (zero) {
+        zero.days++;
+        zero.lastDate = d;
+      } else zero = { days: 1, firstDate: d, lastDate: d };
+      continue;
+    }
     if (s === null || s === undefined) continue;
     total += (s * perWeek) / 7;
     const key = Math.round(s * 100);
@@ -411,6 +428,7 @@ export function yearlySaving(
     contiguous: days > 0 && firstDate === asOf && days === lastK + 1,
     rows: [...rows],
     parts: [...parts.values()].map((p) => ({ perRun: p.perRun, days: p.days, firstDate: p.firstDate, lastDate: p.lastDate, stretches: p.stretches, total: p.total })),
+    zero,
   };
 }
 
@@ -426,10 +444,12 @@ export function savingPeriod(days: number): string {
  * from today; with a publication gap (e.g. only 18 and 25 November published) the count and the date range are named
  * instead, because the days in between contribute nothing.
  */
-export function savingLabel(y: Pick<YearSaving, "days" | "firstDate" | "lastDate" | "contiguous">): string {
+export function savingLabel(y: Pick<YearSaving, "days" | "firstDate" | "lastDate" | "contiguous"> & { zero?: YearSaving["zero"] }): string {
   if (y.contiguous) return savingPeriod(y.days);
-  if (y.days === 1) return `på 1 dag med offentliggjort tarif, ${dateDa(y.firstDate)}`;
-  return `på ${y.days} dage med offentliggjort tarif mellem ${dateDa(y.firstDate)} og ${dateDa(y.lastDate)}`;
+  // Days published as 0 are published, but their nettarif is not known (`zero`): the counted days are the ones with a known one.
+  const what = y.zero ? "kendt nettarif" : "offentliggjort tarif";
+  if (y.days === 1) return `på 1 dag med ${what}, ${dateDa(y.firstDate)}`;
+  return `på ${y.days} dage med ${what} mellem ${dateDa(y.firstDate)} og ${dateDa(y.lastDate)}`;
 }
 
 /**
