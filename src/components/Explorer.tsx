@@ -13,7 +13,7 @@ import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { mainCompany, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
@@ -236,6 +236,10 @@ export function Explorer() {
   const spread = priceSpread(candidates.map((x) => x.price));
   // Funnel 2026-11-24 (r): in half the kommuner only one company has meters, so the kommune does decide the company.
   const sole = kom ? byNumber.get(soleCompany(kom) ?? "") : undefined;
+  // Funnel 2026-11-25 (e): in ten kommuner, København among them, one company has over 99 % of the meters and the others a
+  // handful (Cerius 1 of 381,348), so the kommune all but decides the company too; the price gap is then not the decision.
+  const main = kom ? mainCompany(kom) : null;
+  const mainCo = main ? byNumber.get(main.number) : undefined;
 
   return (
     <div data-explorer>
@@ -316,6 +320,14 @@ export function Explorer() {
                         netselskab.
                       </p>
                     )}
+                    {/* Over 99 %: named as the visitor's company all but surely, with the counts it rests on. Still a "Vælg". */}
+                    {main && mainCo && (
+                      <p className="mb-2" data-testid="kommune-main">
+                        <span className="font-semibold">{mainCo.name}</span> har {main.mps.toLocaleString("da-DK")} af de{" "}
+                        {main.total.toLocaleString("da-DK")} forbrugsmålere i {kom.name} (over 99&nbsp;%), så bor du i kommunen, er det næsten
+                        sikkert dit netselskab.
+                      </p>
+                    )}
                     {/* The decision first: does the choice change the price? Figures as printed in the rows below. */}
                     {spread && (
                       <p className="mb-2" data-testid="kommune-spread">
@@ -335,7 +347,8 @@ export function Explorer() {
                           <>
                             Hele prisen kl. 18–19 ligger mellem {fixed(spread.low)} og {fixed(spread.high)}&nbsp;kr./kWh inkl. moms hos selskaberne her, en
                             forskel på{" "}
-                            <span className="whitespace-nowrap font-semibold" data-figure="spread">
+                            {/* Not bold under a named main company: the gap is to a company with a handful of meters. */}
+                            <span className={`whitespace-nowrap ${mainCo ? "" : "font-semibold"}`} data-figure="spread">
                               {fixed(spread.gap)}&nbsp;kr./kWh
                             </span>
                             .

@@ -38,6 +38,22 @@ export function soleCompany(k: { companies: { number: string; mps: number }[] })
   return withMeters.length === 1 ? withMeters[0].number : null;
 }
 
+/**
+ * The company with over 99 % of the consumption meters (E17) in a kommune that has other companies with meters, with its
+ * count and the kommune's total; null otherwise (a sole company is `soleCompany`). In København Radius has 381,347 of
+ * 381,348 meters and Cerius 1, in Randers N1 131 has 62,337 and Konstant 1, yet the helper opened on "ligger mellem ... en
+ * forskel på" the two prices, as if the visitor's company were a toss-up. Over 99 % is the share printed as "over 99 %".
+ */
+export function mainCompany(k: {
+  companies: { number: string; mps: number }[];
+}): { number: string; mps: number; total: number } | null {
+  const withMeters = k.companies.filter((c) => c.mps > 0);
+  if (withMeters.length < 2) return null;
+  const total = withMeters.reduce((a, c) => a + c.mps, 0);
+  const top = withMeters.reduce((a, c) => (c.mps > a.mps ? c : a));
+  return top.mps / total > 0.99 ? { number: top.number, mps: top.mps, total } : null;
+}
+
 /** The kommuner with the most of the company's meters, most first (ties by name), at most `n`. */
 export function mostMeters(rows: KommuneMeters[], n = 3): KommuneMeters[] {
   return [...rows].sort((a, b) => b.mps - a.mps || a.name.localeCompare(b.name, "da")).slice(0, n);

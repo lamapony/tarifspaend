@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andList, kommunerFor, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { andList, kommunerFor, mainCompany, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { data } from "@/lib/data";
 
 // Shaped like data/kommuner.json. The 791/740/016 counts are from the November 2026 snapshot (Cerius has one meter in
@@ -98,5 +98,33 @@ describe("soleCompany (kommune helper: the kommune decides the company)", () => 
     const sole = data.kommuner.list.map(soleCompany).filter((n): n is string => n !== null);
     expect(sole.length).toBeGreaterThan(0);
     for (const n of sole) expect(known.has(n)).toBe(true);
+  });
+});
+
+describe("mainCompany (kommune helper: one company has over 99 % of the meters)", () => {
+  it("names the company with over 99 % when others have meters, with its count and the total", () => {
+    expect(mainCompany(list[0])).toEqual({ number: "791", mps: 381347, total: 381348 }); // København: Cerius 1
+    expect(mainCompany(list[3])).toEqual({ number: "344", mps: 20000, total: 20005 }); // Rebild
+    expect(mainCompany(list[2])).toEqual({ number: "344", mps: 120000, total: 120874 }); // 99.28 %
+  });
+  it("is null for a sole company, a zero-count extra, an empty list and a share of exactly 99 % or less", () => {
+    expect(mainCompany(list[1])).toBeNull(); // Frederiksberg: sole
+    expect(mainCompany(list[5])).toBeNull(); // Greve fixture: 791 listed with 0
+    expect(mainCompany({ companies: [] })).toBeNull();
+    expect(mainCompany({ companies: [{ number: "a", mps: 99 }, { number: "b", mps: 1 }] })).toBeNull();
+    expect(mainCompany({ companies: [{ number: "a", mps: 60 }, { number: "b", mps: 40 }] })).toBeNull();
+  });
+  it("in the snapshot: København and Randers, never with a sole company, always a company the site knows", () => {
+    const byName = new Map(data.kommuner.list.map((k) => [k.name, k]));
+    expect(mainCompany(byName.get("København")!)?.number).toBe("791");
+    expect(mainCompany(byName.get("Randers")!)?.number).toBe("131");
+    expect(mainCompany(byName.get("Aarhus")!)).toBeNull();
+    const known = new Set(data.companies.map((c) => c.number));
+    for (const k of data.kommuner.list) {
+      const m = mainCompany(k);
+      if (!m) continue;
+      expect(soleCompany(k)).toBeNull();
+      expect(known.has(m.number)).toBe(true);
+    }
   });
 });

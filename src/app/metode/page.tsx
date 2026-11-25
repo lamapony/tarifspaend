@@ -9,7 +9,7 @@ import { chargesOn, dayProfile, isChecked, MAX_PER_WEEK } from "@/lib/cost";
 import { currentRow } from "@/lib/tariff-core.mjs";
 import { data } from "@/lib/data";
 import { dateDa, fixed, isoDatesDa, keepTogether, manifestPeriodDa, published } from "@/lib/format";
-import { soleCompany } from "@/lib/meters";
+import { mainCompany, soleCompany } from "@/lib/meters";
 import { pageMeta } from "@/lib/seo";
 import { PANEL } from "@/lib/ui";
 
@@ -133,7 +133,8 @@ export default function Metode() {
         <p>
           Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {isoDatesDa(data.kommuner.month)}). Har kun ét
           netselskab målere i kommunen, siger hjælperen, at det er dit, hvis du bor der (det gælder{" "}
-          {data.kommuner.list.filter((k) => soleCompany(k) !== null).length} af de {data.kommuner.list.length} kommuner). Ellers afgør den ikke dit
+          {data.kommuner.list.filter((k) => soleCompany(k) !== null).length} af de {data.kommuner.list.length} kommuner). Har ét netselskab over 99 % af målerne,
+          siger den, at det næsten sikkert er dit (det gælder {data.kommuner.list.filter((k) => mainCompany(k) !== null).length} kommuner). Ellers afgør den ikke dit
           netselskab; brug adressesøgningen hos Green Power Denmark.
         </p>
       </div>
