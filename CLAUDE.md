@@ -277,3 +277,10 @@ No third-party requests, no cookies, no analytics.
   kommune eller adresse" (`boxGuesses` in `src/lib/guess.ts`). Only the first typed word is guessed on ("Aarhus Elnet" and
   "Norlys Elnet" were near misses of Radius Elnet and Vores Elnet as a whole); an address, a number or a supplier ("Norlys",
   "Andel Energi", "EWII") guesses nothing and keeps its sentence. Never chosen for the visitor; nothing stored.
+- Funnel 2026-11-25 (k): a misspelt town in the box ("Fredriksberg", "Københaven", "Næsved", "Rosklide") matched no company
+  and no kommune and was told "Netselskabet er ikke det selskab, du køber strøm af", while the town spelt right opened the
+  kommune helper. With no match the "Mente du:" list now also offers "Netselskaber i <kommune>" (after any company guess,
+  above the helper option); a tap or Enter opens the helper on that kommune, as a typed town does (`placeGuesses` in
+  `src/lib/guess.ts`). Only one dropped, added or swapped letter and the same first letter count: a replaced letter or two
+  edits offered real postal towns the wrong kommune (Hellerup gave Ballerup, Hørning Herning, Kastrup Høje-Taastrup). An
+  address guesses no kommune (its postal town keeps "Postbyen «…» er ikke navnet på en kommune"). Nothing chosen or stored.

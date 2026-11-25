@@ -1,4 +1,4 @@
-import { addressTown } from "@/lib/search";
+import { addressTown, placeWords, townWords } from "@/lib/search";
 
 /** Edit distance (insert, delete, replace), for matching a mistyped company address against the real ones. */
 function distance(a: string, b: string): number {
@@ -63,6 +63,51 @@ export function boxGuesses<C extends { slug: string; number: string }>(query: st
   if (addressTown(typed) !== null) return [];
   const first = typed.split(/[\s,]+/)[0];
   return /^\d+$/.test(first) ? [] : guessCompanies(first, companies);
+}
+
+/**
+ * Edits from a misspelt town name to a kommune name: a dropped letter ("Næsved"), an extra one ("Odensee") or two swapped
+ * neighbours ("Rosklide") count as one; a replaced letter counts as two, because that is how real postal towns differ
+ * from a kommune's name (Hørning and Herning, Tistrup and Taastrup, Kastrup and Taastrup).
+ */
+function townDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 2));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+
+/**
+ * The kommuner a town typed in the company box most likely meant when nothing matched ("Fredriksberg", "Københaven",
+ * "Næsved", "Rosklide"), so a misspelt town opens the kommune helper instead of being told it is the supplier. The typed
+ * town (district letters skipped, `townWords`) is compared with the whole kommune name and with each name word of four
+ * letters or more ("Lyngbye" means Lyngby-Taarbæk). Only one dropped, added or swapped letter is allowed (`townDistance`),
+ * and the first letter must agree: with two edits, a replaced letter or any first letter, real postal towns were offered
+ * the wrong kommune (Hellerup gave Ballerup, Hørning gave Herning, Hornbæk gave Holbæk). An address guesses nothing: its postal town
+ * is spelt from the letter and often names no kommune ("Postbyen «Hellerup» er ikke navnet på en kommune"). Shorter than
+ * four letters, nothing that close, or more than three equally close kommuner is no guess. The guess is an option to
+ * tap, never chosen for the visitor.
+ */
+export function placeGuesses<P extends { name: string }>(query: string, places: P[]): P[] {
+  if (addressTown(query) !== null) return [];
+  const typed = townWords(query).join("");
+  if (typed.length < 4 || /\d/.test(typed)) return [];
+  const scored = places.map((p) => {
+    const own = placeWords(p.name);
+    const parts = own.length > 1 ? own.filter((w) => w.length >= 4) : [];
+    const d = Math.min(
+      ...[own.join(""), ...parts].map((w) => (w[0] === typed[0] ? townDistance(typed, w) : Infinity)),
+    );
+    return { p, d };
+  });
+  const best = Math.min(...scored.map((s) => s.d));
+  if (best > 1) return [];
+  const ties = scored.filter((s) => s.d === best).map((s) => s.p);
+  return ties.length > MAX_GUESSES ? [] : ties;
 }
 
 /** The last path segment of a 404 address, decoded, as the visitor typed it ("/netselskab/radius-elnt/" → "radius-elnt"). */

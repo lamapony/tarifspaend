@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { data } from "@/lib/data";
-import { GUESS_SCRIPT, LIST_PATH, boxGuesses, guessCompanies, typedFromPath } from "@/lib/guess";
+import { GUESS_SCRIPT, LIST_PATH, boxGuesses, guessCompanies, placeGuesses, typedFromPath } from "@/lib/guess";
+import { matchesPlace } from "@/lib/search";
 
 // Pinned slugs and numbers from the November 2026 data (a subset is enough for the rules).
 const list = [
@@ -67,6 +68,53 @@ describe("boxGuesses (a search in the company box that matched nothing)", () => 
     for (const q of ["Norlys", "Andel Energi", "Ørsted", "EWII", "Vindstød", "Modstrøm", "SEAS-NVE", "Energi Fyn", "NRGi", "Evonet"]) {
       expect(boxGuesses(q, data.companies), q).toEqual([]);
     }
+  });
+});
+
+describe("placeGuesses (a misspelt town in the company box)", () => {
+  const places = data.kommuner.list;
+  const guess = (q: string) => placeGuesses(q, places).map((k) => k.name);
+  it("a dropped, added or swapped letter offers the kommune it meant", () => {
+    const cases: [string, string][] = [
+      ["Fredriksberg", "Frederiksberg"],
+      ["Københaven", "København"],
+      ["Købehavn", "København"],
+      ["Næsved", "Næstved"],
+      ["Rosklide", "Roskilde"],
+      ["Kolidng", "Kolding"],
+      ["Svenborg", "Svendborg"],
+      ["Esberg", "Esbjerg"],
+      ["Hjøring", "Hjørring"],
+      ["Hilerød", "Hillerød"],
+      ["Odensee", "Odense"],
+      ["Glostup", "Glostrup"],
+      ["Hvidovere", "Hvidovre"],
+      // One name word of a hyphenated kommune.
+      ["Lyngbye", "Lyngby-Taarbæk"],
+      // A postal district after the town is skipped, as for a correctly spelt town.
+      ["Københaven K", "København"],
+    ];
+    for (const [typed, name] of cases) {
+      // The guess is only asked for when nothing matched as typed.
+      expect(places.some((k) => matchesPlace(typed, k.name)), typed).toBe(false);
+      expect(guess(typed), typed).toEqual([name]);
+    }
+  });
+  it("real postal towns that are no kommune name guess nothing", () => {
+    // Postal towns one or two letters from a kommune name: with a replaced letter or two edits counted, Hellerup offered
+    // Ballerup, Hørning Herning, Kastrup and Tistrup Høje-Taastrup, Hornbæk Holbæk, Helsinge Helsingør, Grindsted Ringsted.
+    const towns = ["Hellerup", "Hørning", "Kastrup", "Tistrup", "Hornbæk", "Helsinge", "Grindsted", "Valby", "Vanløse", "Holte", "Virum",
+      "Birkerød", "Ringe", "Hobro", "Grenaa", "Ebeltoft", "Risskov", "Brabrand", "Lystrup", "Skagen", "Give", "Farum", "Haslev",
+      "Tarm", "Nakskov", "Maribo", "Rønne", "Nexø", "Bogense", "Galten", "Ribe", "Korsør", "Stege", "Sæby", "Hals", "Gram", "Vojens"];
+    for (const t of towns) expect(guess(t), t).toEqual([]);
+  });
+  it("an address, a postcode, a short word or a far miss guesses nothing", () => {
+    for (const q of ["Vestergade 12, 8000 Århuss C", "Strandvejen 100, 2900 Hellerup", "8000", "Kbh", "Norlys", "findesikke", ""]) {
+      expect(guess(q), q).toEqual([]);
+    }
+  });
+  it("equally close kommuner are all offered", () => {
+    expect(placeGuesses("Vejlen", [{ name: "Vejle" }, { name: "Vejen" }]).map((k) => k.name)).toEqual(["Vejle", "Vejen"]);
   });
 });
 
