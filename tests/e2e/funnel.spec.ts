@@ -701,6 +701,31 @@ test("a misspelt company in the box is offered as a guess above the helper, and 
   await expect(list.locator("[data-guess]")).toHaveCount(0);
 });
 
+// A misspelt town ("Fredriksberg") matched no company and no kommune and was told "Netselskabet er ikke det selskab, du
+// køber strøm af", while the same town spelt right opened the kommune helper.
+test("a misspelt town in the box offers its kommune above the helper, and opens the helper on it only when tapped", async ({ page }) => {
+  const k = kommuner.find((x) => x.name === "Frederiksberg");
+  test.skip(!k, "no Frederiksberg in this snapshot");
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("Fredriksberg");
+  const status = page.getByRole("status").filter({ hasText: "Intet netselskab" });
+  await expect(status).toContainText("Mente du netselskaberne i Frederiksberg?");
+  await expect(status).not.toContainText("du køber strøm af");
+  await expect(page.getByTestId("no-match")).toContainText("Mente du:");
+  const list = page.getByRole("listbox");
+  const option = list.getByRole("option", { name: "Netselskaber i Frederiksberg" });
+  await expect(option).toBeVisible();
+  await expect(list.getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" })).toBeVisible();
+  // Nothing happens until the visitor taps the guess; Enter on the first option is the same tap.
+  await expect(page.getByTestId("kommune-result")).toBeHidden();
+  await box.press("Enter");
+  await expect(page.getByLabel("Kommune").locator("option:checked")).toHaveText("Frederiksberg");
+  await expect(page.getByTestId("kommune-result")).toBeVisible();
+  await expect(box).toHaveValue(defaultCompany.name);
+});
+
 // A company typed the way people write it: "Elnet" for "El-net" found nothing and was told it was the supplier.
 test('"trefor elnet" finds both TREFOR companies instead of the no-match helper', async ({ page }) => {
   const trefor = companies.filter((c) => c.name.startsWith("TREFOR El-net"));

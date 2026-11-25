@@ -55,6 +55,10 @@ test("axe: picker with no match and the helper option", async ({ page }) => {
   await box.fill("Cerus");
   await expect(page.getByRole("listbox").locator("[data-guess]").first()).toBeVisible();
   await axe(page);
+  // A misspelt town: the kommune guess sits above the helper option too.
+  await box.fill("Fredriksberg");
+  await expect(page.getByRole("listbox").locator("[data-place-guess]").first()).toBeVisible();
+  await axe(page);
 });
 
 test("axe: an unknown link with guesses, and the 404 with guesses", async ({ page }) => {

@@ -59,11 +59,23 @@ export function addressTown(query: string): string | null {
  * (`addressTown`), so "8000 Aarhus C" finds Aarhus; a postnummer alone still names no kommune.
  */
 export function matchesPlace(query: string, name: string): boolean {
-  const words = norm((addressTown(query) ?? query).trim())
+  const asked = townWords(query);
+  const own = placeWords(name);
+  return asked.length > 0 && asked.every((w) => own.some((x) => x.startsWith(w)));
+}
+
+/**
+ * The words of a town typed in the company box, in `norm` spelling: an address is read by its postal town, hyphens split
+ * words, dots go, and a postal district after the town or "Kgs." before it is skipped ("8000 Aarhus C" gives ["arhus"]).
+ */
+export function townWords(query: string): string[] {
+  const words = placeWords((addressTown(query) ?? query).trim());
+  return words.filter((w, i) => !(TOWN_PREFIX.has(w) || (i > 0 && DISTRICT.has(w))));
+}
+
+/** A kommune's name words in `norm` spelling ("Lyngby-Taarbæk" gives ["lyngby", "tarbaek"]). */
+export const placeWords = (name: string): string[] =>
+  norm(name)
     .split(/[\s-]+/)
     .map((w) => w.replace(/[^a-z0-9]/g, ""))
     .filter((w) => w !== "");
-  const own = norm(name).split(/[\s-]+/);
-  const asked = words.filter((w, i) => !(TOWN_PREFIX.has(w) || (i > 0 && DISTRICT.has(w))));
-  return asked.length > 0 && asked.every((w) => own.some((x) => x.startsWith(w)));
-}
