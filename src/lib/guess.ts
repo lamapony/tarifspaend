@@ -1,3 +1,5 @@
+import { addressTown } from "@/lib/search";
+
 /** Edit distance (insert, delete, replace), for matching a mistyped company address against the real ones. */
 function distance(a: string, b: string): number {
   const row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -48,6 +50,19 @@ export function guessCompanies<C extends { slug: string; number: string }>(raw: 
   const ties = scored.filter((s) => s.d === best).map((s) => s.c);
   // More equally close pages than we can offer is no guess at all.
   return ties.length > MAX_GUESSES ? [] : ties;
+}
+
+/**
+ * The companies a search typed in the company box most likely meant when it matched nothing ("Radus", "Cerus", "trefr"),
+ * so a misspelt grid company is offered instead of being told it is the supplier. Only the first typed word is guessed
+ * on: with the generic "Elnet" after it, "Aarhus Elnet" and "Norlys Elnet" (no current grid company) came closest to
+ * Radius Elnet and Vores Elnet. An address or a number guesses nothing, and a supplier name ("Norlys") is not close.
+ */
+export function boxGuesses<C extends { slug: string; number: string }>(query: string, companies: C[]): C[] {
+  const typed = query.trim();
+  if (addressTown(typed) !== null) return [];
+  const first = typed.split(/[\s,]+/)[0];
+  return /^\d+$/.test(first) ? [] : guessCompanies(first, companies);
 }
 
 /** The last path segment of a 404 address, decoded, as the visitor typed it ("/netselskab/radius-elnt/" → "radius-elnt"). */

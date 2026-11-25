@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { data } from "@/lib/data";
-import { GUESS_SCRIPT, LIST_PATH, guessCompanies, typedFromPath } from "@/lib/guess";
+import { GUESS_SCRIPT, LIST_PATH, boxGuesses, guessCompanies, typedFromPath } from "@/lib/guess";
 
 // Pinned slugs and numbers from the November 2026 data (a subset is enough for the rules).
 const list = [
@@ -41,6 +41,32 @@ describe("guessCompanies (404 and unknown links)", () => {
     expect(slugs("")).toEqual([]);
     const many = ["a", "b", "c", "d"].map((x, i) => ({ slug: `abc-${x}`, number: String(i) }));
     expect(guessCompanies("abc", many)).toEqual([]);
+  });
+});
+
+describe("boxGuesses (a search in the company box that matched nothing)", () => {
+  const box = (q: string) => boxGuesses(q, list).map((c) => c.slug);
+  it("a misspelt company is offered, every equally close one", () => {
+    expect(box("Radus")).toEqual(["radius-elnet"]);
+    expect(box("Cerus")).toEqual(["cerius"]);
+    expect(box("Radus Elnet")).toEqual(["radius-elnet"]);
+    expect(box("trefr")).toEqual(["trefor-el-net", "trefor-el-net-oest"]);
+    expect(box("Læsø Elnett")).toEqual(["laesoe-elnet"]);
+  });
+  it("guesses on the first word only, so a generic second word names no company", () => {
+    // The whole text is a near miss of "radius-elnet" (Aarhus Elnet is no current grid company).
+    expect(slugs("Aarhus Elnet")).toEqual(["radius-elnet"]);
+    expect(box("Aarhus Elnet")).toEqual([]);
+  });
+  it("a supplier, an address, a postcode or a short word guesses nothing", () => {
+    for (const q of ["Norlys", "Andel Energi", "Ørsted", "EWII", "0000", "8000", "Vestergade 12, 8000 Aarhus C", "Strandvejen 100, 2900 Hellerup", "OK", ""]) {
+      expect(box(q), q).toEqual([]);
+    }
+  });
+  it("over the real companies, the suppliers people name guess nothing", () => {
+    for (const q of ["Norlys", "Andel Energi", "Ørsted", "EWII", "Vindstød", "Modstrøm", "SEAS-NVE", "Energi Fyn", "NRGi", "Evonet"]) {
+      expect(boxGuesses(q, data.companies), q).toEqual([]);
+    }
   });
 });
 

@@ -271,3 +271,9 @@ No third-party requests, no cookies, no analytics.
   select, "Ved du ikke, hvilket du har? Find det ud fra kommune eller adresse" opens `/#vis=kommune`: the home page's kommune
   helper on the preset (still called a preset), focus on the kommune select, as a typed town opens it. With `selskab` in the
   hash `vis=kommune` is ignored. The visitor still chooses with "Vælg"; nothing stored.
+- Funnel 2026-11-25 (j): a misspelt company in the box ("Radus", "Cerus", "Dinell", "trefr") matched nothing and was told
+  "Netselskabet er ikke det selskab, du køber strøm af", false for a grid company, while the 404 and a link already said "Mente
+  du". With no match the line now ends "Mente du:" and lists every equally close company above "Find dit netselskab ud fra
+  kommune eller adresse" (`boxGuesses` in `src/lib/guess.ts`). Only the first typed word is guessed on ("Aarhus Elnet" and
+  "Norlys Elnet" were near misses of Radius Elnet and Vores Elnet as a whole); an address, a number or a supplier ("Norlys",
+  "Andel Energi", "EWII") guesses nothing and keeps its sentence. Never chosen for the visitor; nothing stored.
