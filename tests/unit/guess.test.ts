@@ -34,14 +34,34 @@ describe("guessCompanies (404 and unknown links)", () => {
   it("equally close companies are all offered, never one silently preferred", () => {
     expect(slugs("trefor")).toEqual(["trefor-el-net", "trefor-el-net-oest"]);
     expect(slugs("konstant")).toEqual(["konstant-net-151", "konstant-net-245"]);
+    expect(slugs("n1")).toEqual(["n1-016", "n1-131", "n1-344"]);
     expect(slugs("n1-")).toEqual(["n1-016", "n1-131", "n1-344"]);
+    expect(slugs("n1-elnet")).toEqual(["n1-016", "n1-131", "n1-344"]);
+    expect(slugs("n1-net")).toEqual(["n1-016", "n1-131", "n1-344"]);
+    expect(slugs("n1-el-net")).toEqual(["n1-016", "n1-131", "n1-344"]);
+    expect(slugs("n1-as")).toEqual(["n1-016", "n1-131", "n1-344"]);
+  });
+  it("a 1-edit N1 slug typo still prefers its single company over the other N1 entries", () => {
+    expect(slugs("n1-16")).toEqual(["n1-016"]);
+    expect(slugs("n1-132")).toEqual(["n1-131"]);
+    expect(slugs("n1-345")).toEqual(["n1-344"]);
+  });
+  it("over the real companies, n1-net and n1-el-net offer N1 instead of NOE Net, L-Net or Aal El-Net", () => {
+    // Before: "n1" was too short for first-word matching, so "n1-net" offered [l-net, noe-net] and "n1-el-net" offered [noe-net, aal-el-net].
+    const n1 = ["n1-016", "n1-131", "n1-344"];
+    for (const raw of ["n1", "N1", "n1-elnet", "n1-net", "n1-el-net", "n1-as", "n1-netselskab"]) {
+      expect(guessCompanies(raw, data.companies).map((c) => c.slug), raw).toEqual(n1);
+    }
   });
   it("too short, too far, or more than three ties: no guess", () => {
-    expect(slugs("n1")).toEqual([]);
-    expect(slugs("findesikke")).toEqual([]);
-    expect(slugs("")).toEqual([]);
+    // ("n1" used to stand for too-short here; it is an exact first slug word and now offers the three N1 companies.)
+    for (const q of ["a", "l", "ab", "ra", "ce", "ok", "se", "16", "findesikke", ""]) {
+      expect(slugs(q), q).toEqual([]);
+    }
     const many = ["a", "b", "c", "d"].map((x, i) => ({ slug: `abc-${x}`, number: String(i) }));
     expect(guessCompanies("abc", many)).toEqual([]);
+    const many2 = ["a", "b", "c", "d"].map((x, i) => ({ slug: `n1-${x}`, number: String(i) }));
+    expect(guessCompanies("n1", many2)).toEqual([]);
   });
 });
 
@@ -53,6 +73,9 @@ describe("boxGuesses (a search in the company box that matched nothing)", () => 
     expect(box("Radus Elnet")).toEqual(["radius-elnet"]);
     expect(box("trefr")).toEqual(["trefor-el-net", "trefor-el-net-oest"]);
     expect(box("Læsø Elnett")).toEqual(["laesoe-elnet"]);
+    expect(box("N1 Aarhus")).toEqual(["n1-016", "n1-131", "n1-344"]);
+    expect(box("N1-elnet")).toEqual(["n1-016", "n1-131", "n1-344"]);
+    expect(box("N1-net")).toEqual(["n1-016", "n1-131", "n1-344"]);
   });
   it("guesses on the first word only, so a generic second word names no company", () => {
     // The whole text is a near miss of "radius-elnet" (Aarhus Elnet is no current grid company).
@@ -139,7 +162,10 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
     LIST_PATH.test(pathname) ? [] : guessCompanies(typedFromPath(pathname), companies).map((c) => c.slug);
 
   // Every slug, its prefixes, every one-letter deletion and replacement, its first word, its number, and some odd input.
-  const inputs = new Set<string>(["", "a", "ab", "abc", "findesikke", "%E6", "%zz", "Radius%20Elnet", "l%C3%A6s%C3%B8", "TREFOR", "trefor_el", "n1-", "n1"]);
+  const inputs = new Set<string>([
+    "", "a", "l", "ab", "ok", "ra", "16", "abc", "findesikke", "%E6", "%zz", "Radius%20Elnet", "l%C3%A6s%C3%B8",
+    "TREFOR", "trefor_el", "n1-", "n1", "N1", "n1-elnet", "n1-net", "n1-el-net", "n1-as", "n1-16", "n1-132",
+  ]);
   for (const c of companies) {
     inputs.add(c.slug);
     inputs.add(c.number);
@@ -169,8 +195,11 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
     expect(guessed).toBeLessThan(inputs.size);
   });
 
-  it("the trefor case shows both TREFOR pages, a far miss shows nothing", () => {
+  it("the trefor and n1 cases show their companies, a far miss shows nothing", () => {
     expect(run("/netselskab/trefor").shown.filter((s) => s.startsWith("trefor")).length).toBe(2);
+    for (const path of ["/netselskab/n1", "/netselskab/n1-elnet", "/netselskab/n1-net", "/netselskab/n1-el-net"]) {
+      expect(run(path), path).toEqual({ rowShown: true, shown: ["n1-016", "n1-131", "n1-344"], list: false });
+    }
     expect(run("/netselskab/xyzxyzxyz")).toEqual({ rowShown: false, shown: [], list: false });
   });
 

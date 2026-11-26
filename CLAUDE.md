@@ -313,3 +313,10 @@ No third-party requests, no cookies, no analytics.
   those >99 % companies and follows with the full-list range ("Med den sidste måler / de sidste N målere i listen er spændet
   X–Y kr./kWh."). Every company row stays, nothing is chosen, and kommuner where <1 % rows stay inside the range keep the
   plain line. `/metode` states the rule.
+- Funnel 2026-11-26 (a): N1 (`n1-016`, `n1-131`, `n1-344`, 833,383 of 3,652,249 meters, 22.8 %) has a two-character first
+  slug word ("n1"), so `guessCompanies` and `GUESS_SCRIPT` (`src/lib/guess.ts`) rejected `/#selskab=n1`, `/netselskab/n1`,
+  `n1-elnet` and `n1-as` with no guess, offered the wrong companies (`NOE Net`, `L-Net`, `Aal El-Net`) on `n1-net` and
+  `n1-el-net`, and gave the false supplier message for "N1 Aarhus" / "N1-elnet" in the box (`boxGuesses`). An exact
+  two-character first slug word now matches on its own (never a prefix or fuzzy edit, so "ok", "se", "ra" and two-digit
+  numbers still guess nothing) and scores 1.5 inside compound strings (closer than 2-edit look-alikes, while 1-edit typos
+  like "n1-16" or "n1-132" still prefer their own company). Nothing chosen or stored.

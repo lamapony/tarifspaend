@@ -31,18 +31,33 @@ export function guessCompanies<C extends { slug: string; number: string }>(raw: 
     .replace(/ø/g, "oe")
     .replace(/å/g, "aa")
     .replace(/[^a-z0-9-]/g, "");
-  if (typed.length < 3) return [];
+  if (typed.length < 2) return [];
   const typedFirst = typed.split("-")[0];
+  if (typed.length === 2) {
+    // Only an exact first slug word ("n1" -> n1-016, n1-131, n1-344; 833,383 of 3,652,249 meters, 22.8 %), never a
+    // prefix or fuzzy edit: "ra", "ce", "ok", "se" and two-digit numbers still guess nothing.
+    const exact = companies.filter((c) => c.slug.split("-")[0] === typed);
+    return exact.length > MAX_GUESSES ? [] : exact;
+  }
   const scored = companies.map((c) => {
     const first = c.slug.split("-")[0];
+    // A typed prefix ("radius") or the netselskab number ("791") counts as a match of the page. The first word is
+    // compared on its own too, so "cerius-elnet" means Cerius, not Radius (whose full slug is fewer edits away).
+    // An exact two-character first word ("n1" in "n1-elnet", "n1-net", "n1-el-net") scores 1.5: closer than a
+    // 2-edit look-alike ("n1-net" -> noe-net / l-net), while a 1-edit slug typo ("n1-16" -> n1-016, "n1-132" ->
+    // n1-131) still prefers its own company.
+    const firstDist =
+      typedFirst.length >= 3
+        ? distance(typedFirst, first) + 1
+        : typedFirst.length === 2 && typedFirst === first
+          ? 1.5
+          : Infinity;
     return {
       c,
-      // A typed prefix ("radius") or the netselskab number ("791") counts as a match of the page. The first word is
-      // compared on its own too, so "cerius-elnet" means Cerius, not Radius (whose full slug is fewer edits away).
       d:
         c.slug.startsWith(typed) || c.number === typed
           ? 0
-          : Math.min(distance(typed, c.slug), distance(typed, first) + 1, typedFirst.length >= 3 ? distance(typedFirst, first) + 1 : Infinity),
+          : Math.min(distance(typed, c.slug), distance(typed, first) + 1, firstDist),
     };
   });
   const best = Math.min(...scored.map((s) => s.d));
@@ -145,12 +160,15 @@ export const GUESS_SCRIPT = [
   `var l=r.querySelectorAll("[data-guess-slug]"),s=location.pathname.replace(/\\/+$/,"").split("/").pop()||"";`,
   `try{s=decodeURIComponent(s)}catch(e){}`,
   `var t=s.toLowerCase().trim().replace(/[\\s_]+/g,"-").replace(/\\u00e6/g,"ae").replace(/\\u00f8/g,"oe").replace(/\\u00e5/g,"aa").replace(/[^a-z0-9-]/g,"");`,
-  `if(t.length<3)return;`,
+  `if(t.length<2)return;`,
+  `var h=t.split("-")[0],d=[],m=Infinity,n=0,i,g,f,x;`,
+  `if(t.length===2){for(i=0;i<l.length;i++){f=l[i].getAttribute("data-guess-slug").split("-")[0];if(f===t){d.push(i);n++}}if(!n||n>`,
+  String(MAX_GUESSES),
+  `)return;for(i=0;i<d.length;i++)l[d[i]].hidden=false;r.hidden=false;return}`,
   `function D(a,b){var w=[],i,j,p,c;for(j=0;j<=b.length;j++)w[j]=j;for(i=1;i<=a.length;i++){p=w[0];w[0]=i;`,
   `for(j=1;j<=b.length;j++){c=w[j];w[j]=Math.min(w[j]+1,w[j-1]+1,p+(a.charAt(i-1)===b.charAt(j-1)?0:1));p=c}}return w[b.length]}`,
-  `var h=t.split("-")[0],d=[],m=Infinity,n=0,i,g,f,x;`,
   `for(i=0;i<l.length;i++){g=l[i].getAttribute("data-guess-slug");f=g.split("-")[0];`,
-  `x=g.indexOf(t)===0||l[i].getAttribute("data-guess-number")===t?0:Math.min(D(t,g),D(t,f)+1,h.length>=3?D(h,f)+1:Infinity);`,
+  `x=g.indexOf(t)===0||l[i].getAttribute("data-guess-number")===t?0:Math.min(D(t,g),D(t,f)+1,h.length>=3?D(h,f)+1:h.length===2&&h===f?1.5:Infinity);`,
   `d.push(x);if(x<m)m=x}`,
   `if(m>Math.max(2,Math.floor(t.length/3)))return;`,
   `for(i=0;i<l.length;i++)if(d[i]===m)n++;`,

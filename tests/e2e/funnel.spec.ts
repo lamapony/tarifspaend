@@ -1482,3 +1482,54 @@ test("a company page's kommune list opens the kommune helper for a visitor whose
   await expect(box).toHaveValue(theirs.name);
   await expect(page).toHaveURL(new RegExp(`#selskab=${theirs.slug}$`));
 });
+
+// Funnel 2026-11-26 (a): N1 (833,383 of 3,652,249 E17 meters, 22.8 %, #2 in Denmark) has a two-character first slug word
+// ("n1"). Before, `/#selskab=n1`, `/#selskab=n1-elnet`, `/netselskab/n1` and `/netselskab/n1-elnet` offered no guess at
+// all, `/#selskab=n1-net` and `/netselskab/n1-net` offered NOE Net and L-Net (wrong companies), and "N1 Aarhus" /
+// "N1-elnet" in the box gave the false supplier message.
+test("N1 links, 404 addresses and box misses offer the N1 companies instead of a dead end or wrong companies", async ({ page }) => {
+  const n1 = companies.filter((c) => c.slug.startsWith("n1-"));
+  test.skip(n1.length === 0, "no N1 companies in this snapshot");
+
+  // Shared links on the home page: n1, n1-elnet and n1-net all offer the N1 companies and never NOE Net or L-Net.
+  for (const slug of ["n1", "n1-elnet", "n1-net"]) {
+    await page.goto(`/#selskab=${slug}`);
+    await expect(page.getByTestId("bad-slug")).toContainText(`«${slug}»`);
+    const guess = page.getByTestId("bad-slug-guess");
+    await expect(guess.getByRole("button")).toHaveCount(n1.length);
+    for (const c of n1) await expect(guess.getByRole("button", { name: c.name, exact: true })).toBeVisible();
+  }
+  await page.getByTestId("bad-slug-guess").getByRole("button", { name: n1[0].name, exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Dit netselskab" })).toHaveValue(n1[0].name);
+  await expect(page).toHaveURL(new RegExp(`#selskab=${n1[0].slug}$`));
+
+  // Box misses ("N1 Aarhus", "N1-elnet"): offer N1 as "Mente du:" above the helper instead of the supplier sentence.
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  for (const typed of ["N1 Aarhus", "N1-elnet"]) {
+    await box.click();
+    await box.fill(typed);
+    const status = page.getByRole("status").filter({ hasText: "Intet netselskab" });
+    await expect(status).not.toContainText("du køber strøm af");
+    const list = page.getByRole("listbox");
+    for (const c of n1) await expect(list.getByRole("option", { name: c.name })).toBeVisible();
+    await box.press("Escape");
+  }
+
+  // 404 page: both with the bundle blocked (inline GUESS_SCRIPT before first paint) and with the bundle running.
+  await page.route("**/_next/static/**/*.js", (r) => r.abort());
+  for (const path of ["/netselskab/n1", "/netselskab/n1-elnet", "/netselskab/n1-net"]) {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const guess = page.getByTestId("guess");
+    await expect(guess, path).toBeVisible();
+    await expect(guess.getByRole("link"), path).toHaveCount(n1.length);
+    for (const c of n1) {
+      await expect(guess.getByRole("link", { name: c.name, exact: true }), path).toHaveAttribute("href", `/netselskab/${c.slug}`);
+    }
+  }
+  await page.unroute("**/_next/static/**/*.js");
+  await page.goto("/netselskab/n1-net");
+  const guess = page.getByTestId("guess");
+  await expect(guess).toBeVisible();
+  await expect(guess.getByRole("link")).toHaveCount(n1.length);
+  for (const c of n1) await expect(guess.getByRole("link", { name: c.name, exact: true })).toBeVisible();
+});
