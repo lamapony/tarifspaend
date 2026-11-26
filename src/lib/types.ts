@@ -56,7 +56,7 @@ export type AppData = {
   asOf: string;
   sample: boolean;
   licence: { name: string; url: string; attribution: string };
-  sources: Record<"pricelist" | "spot" | "companies" | "kommuner" | "kommunenavne", SourceRef>;
+  sources: Record<"pricelist" | "spot" | "companies" | "kommuner" | "kommunenavne" | "bynavne", SourceRef>;
   manifest: ManifestEntry[];
   spot: { from: string; to: string; unit: string; zones: Record<Zone, HourStat[]> };
   energinet: { transmission: PriceRow[]; system: PriceRow[]; elafgift: PriceRow[] };

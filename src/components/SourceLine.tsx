@@ -1,7 +1,7 @@
 import { data } from "@/lib/data";
 import { dateDa, isoDatesDa } from "@/lib/format";
 
-type Kind = "pricelist" | "spot" | "companies" | "kommuner" | "kommunenavne";
+type Kind = "pricelist" | "spot" | "companies" | "kommuner" | "kommunenavne" | "bynavne";
 
 /** Visible source line: publisher, dataset linked to the official page, period or fetch date. */
 export function SourceLine({ kinds, note, className = "" }: { kinds: Kind[]; note?: string; className?: string }) {

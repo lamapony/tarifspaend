@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fetches the open datasets Tarifspænd uses from Energinet's Energi Data Service (api.energidataservice.dk) and
-// Danmarks Statistik (kommune names), and writes compact, committed JSON to data/. Run with: npm run data
+// Danmarks Statistik (kommune and town names), and writes compact, committed JSON to data/. Run with: npm run data
 //
 // - Calls are sequential, one dataset at a time, with a pause between calls. HTTP 429 is honoured via retry-after.
 //   The browser never calls the API: the publisher asks vendors to download and serve their own users.
@@ -11,6 +11,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { addDays, checkedPeriod, conflictingDates, covers, currentRow } from "../src/lib/tariff-core.mjs";
+import { BY1_URL, byerFile, bynavneSource } from "./towns-core.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "data");
@@ -277,6 +278,11 @@ async function main() {
     fetchedAt, period: "Gældende kodeliste", rows: omr.length, kept: Object.keys(kommuneNames).length, note: "Kun navne på kommuner.",
   });
 
+  // Town names -> kommune codes: Danmarks Statistik BY1, variable BYER (a town typed in the company box opens its kommune).
+  const by1 = await getJson(BY1_URL, "Danmarks Statistik BY1 tableinfo");
+  const towns = byerFile(by1, kommuneNames);
+  sources.push(bynavneSource(fetchedAt, towns.values, towns.kept));
+
   const manifest = {
     asOf, generatedAt: fetchedAt, sample: false, licence: LICENCE, sources,
     counts: {
@@ -292,6 +298,7 @@ async function main() {
   await write("tariffs.json", { asOf, unit: "DKK/kWh excl. moms", tariffs, energinet });
   await write("spot.json", spot);
   await write("kommuner.json", kommuner);
+  await write("byer.json", towns.file);
   await write("manifest.json", manifest);
 
   console.log(`\n${companies.length} grid companies, ${manifest.counts.withCurrentTariff} with a current C tariff.`);

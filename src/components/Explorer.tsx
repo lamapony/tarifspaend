@@ -452,7 +452,7 @@ export function Explorer() {
                     </ul>
                     <SourceLine
                       kinds={["pricelist", "spot", "kommuner"]}
-                      note="Prisen kl. 18–19 er regnet som resten af siden, med hvert selskabs egen tarif og spotgennemsnit. Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik."
+                      note="Prisen kl. 18–19 er regnet som resten af siden, med hvert selskabs egen tarif og spotgennemsnit. Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne, og bynavne i feltet ovenfor: Danmarks Statistik (FOLK1A, BY1)."
                     />
                   </div>
                 )}

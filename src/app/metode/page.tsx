@@ -38,6 +38,7 @@ export default function Metode() {
     return [{ slug: c.slug, name: c.name, spot: fixed(h.spot, 3), grid: published(h.grid), energinet: fixed(h.energinet, 3), elafgift: fixed(h.elafgift, 3), total: fixed(h.total) }];
   });
   const presetSlug = data.companies.find((c) => c.number === DEFAULT_COMPANY)?.slug ?? "";
+  const townCount = data.manifest.find((m) => m.id === "bynavne")?.kept ?? null;
   return (
     <Page current="metode">
       <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Sådan regner vi</h1>
@@ -138,6 +139,11 @@ export default function Metode() {
           netselskaber tilsammen over 99 % af målerne, og rykker selskaber med under 1 % på prisspændet, vises forskellen først mellem dem med over 99 % og
           derefter for hele listen. Ellers afgør den ikke dit
           netselskab; brug adressesøgningen hos Green Power Denmark.
+        </p>
+        <p>
+          Skriver du en by, der ikke er navnet på en kommune, i feltet «Dit netselskab», tilbyder feltet byens kommune ud fra Danmarks Statistiks liste over byområder
+          (BY1{townCount ? `, ${townCount.toLocaleString("da-DK")} byer` : ""}). Kun hele bynavnet tæller. Findes byen i flere kommuner,
+          tilbydes de alle. Byen afgør ikke netselskabet, den åbner kun kommunehjælpen.
         </p>
       </div>
 
@@ -250,7 +256,7 @@ export default function Metode() {
           offentliggjort, uden garanti.
         </p>
         {/* The page's one Kilde line closes the panel it describes (it stood on bare paper below it). */}
-        <SourceLine kinds={["pricelist", "spot", "companies", "kommuner", "kommunenavne"]} />
+        <SourceLine kinds={["pricelist", "spot", "companies", "kommuner", "kommunenavne", "bynavne"]} />
       </div>
       {data.sample && <p className="mt-2 font-semibold text-warn">Siden viser eksempeldata, ikke rigtige tal.</p>}
       <p className="mt-6 text-[1rem]">

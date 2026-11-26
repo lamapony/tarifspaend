@@ -16,6 +16,7 @@ Every endpoint, field and code below was called live before use. HTTP status as 
 | DST | `DayAheadPrices` 2026-10-24..26 | `TimeDK` repeats 02:00–02:45 on 2026-10-25 (confirmed) |
 | Kommune × company | `DatahubMeasuringPointStatistics`, `MP_Type E17`, latest month 2026-11 | 200, 98 kommuner mapped; 52 of them have more than one company with meters |
 | Kommune names | Danmarks Statistik `api.statbank.dk/v1/tableinfo/FOLK1A` | 200 (DAWA `api.dataforsyningen.dk/kommuner` answered **410 Gone**, so not used) |
+| Town names | Danmarks Statistik `api.statbank.dk/v1/tableinfo/BY1`, variable BYER (2026-11-26) | 200, 1,912 values, 1,437 towns kept (`scripts/towns-core.mjs`). DAWA `api.dataforsyningen.dk/postnumre` answered **410 Gone**, so postcodes still name no kommune |
 | Energinet codes | rows for GLN 5790000432752 | `40000` 0.043, `41000` 0.072, `EA-001` 0.008 for 2026; `40000` 0.056 and `41000` 0.049 from 2027-01-01 |
 | Elafgift | skat.dk news 1.1.2026 and Den juridiske vejledning E.A.4.3.6.1 | fetched OK: 0.8 øre/kWh in 2026–2027 (= EA-001) |
 | Moms | info.skat.dk D.A.9 (ML § 33) | fetched OK: 25 pct. (retsinformation renders with JavaScript, not readable by the client) |

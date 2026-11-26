@@ -119,7 +119,7 @@ test("method page prints formula, constants with sources and the manifest", asyn
   await expect(page.getByTestId("constants")).toContainText("Moms");
   await expect(page.getByTestId("constants")).toContainText("Elafgift 2026");
   const rows = page.locator('[data-testid="manifest"] tbody tr');
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(6); // + Danmarks Statistik BY1 town names (funnel 2026-11-26 (c))
   await expect(page.getByText(/Contains data used pursuant to 'Conditions for use of Danish public-sector data'/).first()).toBeVisible();
 });
 
