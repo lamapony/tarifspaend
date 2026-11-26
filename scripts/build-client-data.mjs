@@ -18,6 +18,7 @@ const { tariffs, energinet } = await load("tariffs.json");
 const spot = await load("spot.json");
 const kommuner = await load("kommuner.json");
 const crosscheck = await load("manual/crosscheck.json");
+const { byer } = await load("byer.json");
 
 const slim = (r) => ({ code: r.code, note: r.note, validFrom: r.validFrom, validTo: r.validTo, prices: r.prices });
 const src = (id) => {
@@ -29,7 +30,7 @@ const app = {
   asOf,
   sample: Boolean(manifest.sample),
   licence: manifest.licence,
-  sources: { pricelist: src("pricelist"), spot: src("spot"), companies: src("companies"), kommuner: src("kommuner"), kommunenavne: src("kommunenavne") },
+  sources: { pricelist: src("pricelist"), spot: src("spot"), companies: src("companies"), kommuner: src("kommuner"), kommunenavne: src("kommunenavne"), bynavne: src("bynavne") },
   manifest: manifest.sources.map((s) => ({ id: s.id, publisher: s.publisher, dataset: s.dataset, title: s.title, url: s.url, licence: s.licence.name, licenceUrl: s.licence.url, fetchedAt: s.fetchedAt, lastDataUpdate: s.lastDataUpdate ?? null, period: s.period, rows: s.rows, kept: s.kept })),
   spot: {
     from: spot.from,
@@ -64,8 +65,13 @@ const out = path.join(ROOT, "public", "data");
 await mkdir(out, { recursive: true });
 const json = JSON.stringify(app);
 await writeFile(path.join(out, "app.json"), json);
+// Town -> kommune codes (Danmarks Statistik BY1) for the company box. A file of its own, loaded by the box only when a
+// search finds no kommune by name, so the 1,400 names never weigh on the first load.
+const towns = JSON.stringify(byer);
+await writeFile(path.join(out, "towns.json"), towns);
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 console.log(`public/data/app.json: ${kb(json.length)} (${kb(gzipSync(json).length)} gzip), ${app.companies.length} companies, asOf ${asOf}`);
+console.log(`public/data/towns.json: ${kb(towns.length)} (${kb(gzipSync(towns).length)} gzip), ${Object.keys(byer).length} towns`);
 if (json.length > 200 * 1024) {
   console.error("public/data exceeds the 200 KB budget");
   process.exit(1);

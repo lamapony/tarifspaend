@@ -1,0 +1,4414 @@
+{
+ "note": "Byområder (Danmarks Statistik BY1) med kommunekode. Landdistrikter, kommunetotaler og byer med samme navn som en kommune er udeladt.",
+ "byer": {
+  "Abild": [
+   "550"
+  ],
+  "Adsbøl": [
+   "540"
+  ],
+  "Agerbæk": [
+   "573"
+  ],
+  "Agerskov": [
+   "550"
+  ],
+  "Agersted": [
+   "810"
+  ],
+  "Agersø": [
+   "330"
+  ],
+  "Agger": [
+   "787"
+  ],
+  "Aggersund": [
+   "820"
+  ],
+  "Aidt": [
+   "710"
+  ],
+  "Albæk": [
+   "730"
+  ],
+  "Algestrup": [
+   "259"
+  ],
+  "Alken": [
+   "746"
+  ],
+  "Allerslev": [
+   "390"
+  ],
+  "Allese": [
+   "461"
+  ],
+  "Allinge-Sandvig": [
+   "400"
+  ],
+  "Allingåbro": [
+   "707"
+  ],
+  "Almind": [
+   "621"
+  ],
+  "Als": [
+   "846"
+  ],
+  "Alslev": [
+   "573"
+  ],
+  "Alstrup": [
+   "661"
+  ],
+  "Alsønderup": [
+   "219"
+  ],
+  "Anderstrup": [
+   "360"
+  ],
+  "Andkær": [
+   "630"
+  ],
+  "Andrup": [
+   "561"
+  ],
+  "Annisse": [
+   "270"
+  ],
+  "Annisse Nord": [
+   "270"
+  ],
+  "Ans": [
+   "740"
+  ],
+  "Ansager": [
+   "573"
+  ],
+  "Arden": [
+   "846"
+  ],
+  "Arentsminde": [
+   "849"
+  ],
+  "Arnakke": [
+   "316"
+  ],
+  "Arnborg": [
+   "657"
+  ],
+  "Arnum": [
+   "510"
+  ],
+  "Arrild": [
+   "550"
+  ],
+  "Asferg": [
+   "730"
+  ],
+  "Askov": [
+   "575"
+  ],
+  "Asnæs": [
+   "306"
+  ],
+  "Asp": [
+   "671"
+  ],
+  "Assendløse": [
+   "265"
+  ],
+  "Assentoft": [
+   "730"
+  ],
+  "Asserballe": [
+   "540"
+  ],
+  "Astrup": [
+   "760",
+   "846",
+   "860"
+  ],
+  "Asaa": [
+   "810"
+  ],
+  "Augustenborg": [
+   "540"
+  ],
+  "Aulum": [
+   "657"
+  ],
+  "Auning": [
+   "707"
+  ],
+  "Aunslev": [
+   "450"
+  ],
+  "Avnbøl": [
+   "540"
+  ],
+  "Bagenkop": [
+   "482"
+  ],
+  "Bakkebølle Strand": [
+   "390"
+  ],
+  "Balka": [
+   "400"
+  ],
+  "Balle": [
+   "706",
+   "707"
+  ],
+  "Balling": [
+   "779"
+  ],
+  "Bandholm": [
+   "360"
+  ],
+  "Bangsebro": [
+   "376"
+  ],
+  "Barde": [
+   "760"
+  ],
+  "Barrit": [
+   "766"
+  ],
+  "Beder": [
+   "751"
+  ],
+  "Beder-Malling": [
+   "751"
+  ],
+  "Bedsted": [
+   "550",
+   "787"
+  ],
+  "Bellinge": [
+   "461"
+  ],
+  "Bevtoft": [
+   "510"
+  ],
+  "Biersted": [
+   "849"
+  ],
+  "Billum": [
+   "573"
+  ],
+  "Bindslev": [
+   "860"
+  ],
+  "Birgittelyst": [
+   "791"
+  ],
+  "Birkelse": [
+   "849"
+  ],
+  "Birkende": [
+   "440"
+  ],
+  "Birkerød": [
+   "190",
+   "201",
+   "230"
+  ],
+  "Birket": [
+   "360"
+  ],
+  "Birkum": [
+   "461"
+  ],
+  "Bislev": [
+   "851"
+  ],
+  "Bisserup": [
+   "330"
+  ],
+  "Bjergby": [
+   "773",
+   "860"
+  ],
+  "Bjerge": [
+   "326"
+  ],
+  "Bjerndrup": [
+   "580"
+  ],
+  "Bjerre": [
+   "766"
+  ],
+  "Bjerreby": [
+   "479"
+  ],
+  "Bjerregrav": [
+   "791"
+  ],
+  "Bjerringbro": [
+   "791"
+  ],
+  "Bjæverskov": [
+   "259"
+  ],
+  "Blans": [
+   "540"
+  ],
+  "Blegind": [
+   "746"
+  ],
+  "Blenstrup": [
+   "840"
+  ],
+  "Blistrup": [
+   "270"
+  ],
+  "Blokhus": [
+   "849"
+  ],
+  "Blommenslyst": [
+   "461"
+  ],
+  "Blovstrød": [
+   "201"
+  ],
+  "Blåhøj": [
+   "756"
+  ],
+  "Boeslunde": [
+   "330"
+  ],
+  "Bogense": [
+   "480"
+  ],
+  "Bogø By": [
+   "390"
+  ],
+  "Bolderslev": [
+   "580"
+  ],
+  "Bonderup": [
+   "849"
+  ],
+  "Bonnet": [
+   "665"
+  ],
+  "Borbjerg": [
+   "661"
+  ],
+  "Bording": [
+   "756"
+  ],
+  "Borre": [
+   "390"
+  ],
+  "Borris": [
+   "760"
+  ],
+  "Borum": [
+   "751"
+  ],
+  "Borup": [
+   "259"
+  ],
+  "Bovlstrup": [
+   "727"
+  ],
+  "Bovrup": [
+   "580"
+  ],
+  "Bramming": [
+   "561"
+  ],
+  "Brande": [
+   "756"
+  ],
+  "Branderslev": [
+   "360"
+  ],
+  "Branderup": [
+   "550"
+  ],
+  "Bredal": [
+   "630"
+  ],
+  "Bredbjerg": [
+   "461",
+   "480"
+  ],
+  "Bredebro": [
+   "550"
+  ],
+  "Brederød": [
+   "260"
+  ],
+  "Bredsten": [
+   "630"
+  ],
+  "Bredstrup": [
+   "607"
+  ],
+  "Bregninge": [
+   "479",
+   "492"
+  ],
+  "Brejning": [
+   "630"
+  ],
+  "Bremdal": [
+   "671"
+  ],
+  "Brenderup": [
+   "410"
+  ],
+  "Breum": [
+   "779"
+  ],
+  "Broager": [
+   "540"
+  ],
+  "Broby Overdrev": [
+   "340"
+  ],
+  "Brobyværk": [
+   "430"
+  ],
+  "Brovst": [
+   "849"
+  ],
+  "Brundby": [
+   "741"
+  ],
+  "Bruunshåb": [
+   "791"
+  ],
+  "Brylle": [
+   "420"
+  ],
+  "Bryndum": [
+   "561"
+  ],
+  "Bryrup": [
+   "740"
+  ],
+  "Brædstrup": [
+   "615"
+  ],
+  "Brændekilde": [
+   "461"
+  ],
+  "Brøderup": [
+   "370"
+  ],
+  "Brødeskov": [
+   "219"
+  ],
+  "Brøns": [
+   "550"
+  ],
+  "Brørup": [
+   "575"
+  ],
+  "Brådebæk": [
+   "230"
+  ],
+  "Bråskov": [
+   "766"
+  ],
+  "Bullerup": [
+   "461"
+  ],
+  "Bur": [
+   "661"
+  ],
+  "Buresø": [
+   "240"
+  ],
+  "Bybjerg": [
+   "316"
+  ],
+  "Bylderup-Bov": [
+   "580"
+  ],
+  "Byrum": [
+   "825"
+  ],
+  "Bække": [
+   "575"
+  ],
+  "Bækkekrog": [
+   "270"
+  ],
+  "Bækmarksbro": [
+   "665"
+  ],
+  "Bælum": [
+   "840"
+  ],
+  "Bøgeskov": [
+   "607"
+  ],
+  "Bøjden": [
+   "430"
+  ],
+  "Bølling": [
+   "760"
+  ],
+  "Bønnerup Strand": [
+   "707"
+  ],
+  "Børglum": [
+   "860"
+  ],
+  "Børkop": [
+   "630"
+  ],
+  "Bøvlingbjerg": [
+   "665"
+  ],
+  "Båring": [
+   "410"
+  ],
+  "Bårse": [
+   "390"
+  ],
+  "Christiansfeld": [
+   "621"
+  ],
+  "Dalby": [
+   "250",
+   "320",
+   "440"
+  ],
+  "Dalby Huse": [
+   "250"
+  ],
+  "Dalbyover": [
+   "730"
+  ],
+  "Dall Villaby": [
+   "851"
+  ],
+  "Dalmose": [
+   "330"
+  ],
+  "Dannemare": [
+   "360"
+  ],
+  "Daugård": [
+   "766"
+  ],
+  "Davinde": [
+   "461"
+  ],
+  "Demstrup": [
+   "740"
+  ],
+  "Dianalund": [
+   "340"
+  ],
+  "Diernæs": [
+   "430"
+  ],
+  "Dronninglund": [
+   "810"
+  ],
+  "Dronningmølle": [
+   "270"
+  ],
+  "Dråby": [
+   "706"
+  ],
+  "Durup": [
+   "779"
+  ],
+  "Dybbøl": [
+   "540"
+  ],
+  "Dybvad": [
+   "813"
+  ],
+  "Dyreborg": [
+   "430"
+  ],
+  "Døstrup": [
+   "550",
+   "846"
+  ],
+  "Ebberup": [
+   "420"
+  ],
+  "Ebeltoft": [
+   "706"
+  ],
+  "Egebjerg": [
+   "306",
+   "615"
+  ],
+  "Egebæk": [
+   "561"
+  ],
+  "Egense": [
+   "851"
+  ],
+  "Egernsund": [
+   "540"
+  ],
+  "Egeskov": [
+   "607"
+  ],
+  "Eggeslevmagle": [
+   "330"
+  ],
+  "Egsmark": [
+   "706"
+  ],
+  "Egtved": [
+   "630"
+  ],
+  "Ejby": [
+   "259",
+   "350",
+   "410"
+  ],
+  "Ejlstrup": [
+   "461"
+  ],
+  "Ejsing": [
+   "661"
+  ],
+  "Ejstrupholm": [
+   "756"
+  ],
+  "Elev": [
+   "751"
+  ],
+  "Ellidshøj": [
+   "851"
+  ],
+  "Elling": [
+   "813"
+  ],
+  "Ellinge": [
+   "450"
+  ],
+  "Ellinge Lyng": [
+   "306"
+  ],
+  "Eltang": [
+   "621"
+  ],
+  "Endrup": [
+   "561"
+  ],
+  "Engesvang": [
+   "756"
+  ],
+  "Englerup": [
+   "350"
+  ],
+  "Enslev": [
+   "730"
+  ],
+  "Enø By": [
+   "370"
+  ],
+  "Errindlev": [
+   "360"
+  ],
+  "Erslev": [
+   "773"
+  ],
+  "Esbønderup": [
+   "270"
+  ],
+  "Esbønderup Kohave": [
+   "270"
+  ],
+  "Eskebjerg": [
+   "326"
+  ],
+  "Eskilstrup": [
+   "376"
+  ],
+  "Espe": [
+   "430"
+  ],
+  "Espergærde": [
+   "210",
+   "217"
+  ],
+  "Esrum": [
+   "270"
+  ],
+  "Everdrup": [
+   "370"
+  ],
+  "Evetofte": [
+   "260"
+  ],
+  "Faldsled": [
+   "430"
+  ],
+  "Fandrup": [
+   "820"
+  ],
+  "Fangel": [
+   "461"
+  ],
+  "Farendløse": [
+   "329"
+  ],
+  "Farre": [
+   "630",
+   "710"
+  ],
+  "Farstrup": [
+   "851"
+  ],
+  "Farsø": [
+   "820"
+  ],
+  "Farum": [
+   "190"
+  ],
+  "Fasterholt": [
+   "657"
+  ],
+  "Faxe Ladeplads": [
+   "320"
+  ],
+  "Feldballe": [
+   "706"
+  ],
+  "Feldborg": [
+   "657"
+  ],
+  "Felsted": [
+   "580"
+  ],
+  "Fensmark": [
+   "370"
+  ],
+  "Ferritslev": [
+   "430"
+  ],
+  "Ferslev": [
+   "250",
+   "851"
+  ],
+  "Filskov": [
+   "530"
+  ],
+  "Finderup": [
+   "791"
+  ],
+  "Fjellerad": [
+   "851"
+  ],
+  "Fjellerup": [
+   "430",
+   "707"
+  ],
+  "Fjellerup Strand": [
+   "707"
+  ],
+  "Fjelsted": [
+   "410"
+  ],
+  "Fjelstervang": [
+   "760"
+  ],
+  "Fjelstrup": [
+   "510"
+  ],
+  "Fjelsø": [
+   "820"
+  ],
+  "Fjenneslev": [
+   "340"
+  ],
+  "Fjerritslev": [
+   "849"
+  ],
+  "Fjællebro": [
+   "329"
+  ],
+  "Flade": [
+   "773"
+  ],
+  "Flakkebjerg": [
+   "330"
+  ],
+  "Flauenskjold": [
+   "810"
+  ],
+  "Flemløse": [
+   "420"
+  ],
+  "Flinterup": [
+   "326"
+  ],
+  "Fly": [
+   "791"
+  ],
+  "Folby": [
+   "710"
+  ],
+  "Foldingbro": [
+   "575"
+  ],
+  "Fole": [
+   "510"
+  ],
+  "Forlev": [
+   "330"
+  ],
+  "Fraugde": [
+   "461"
+  ],
+  "Frederiks": [
+   "791"
+  ],
+  "Frederiksværk": [
+   "260"
+  ],
+  "Frejlev": [
+   "376",
+   "851"
+  ],
+  "Frifelt": [
+   "550"
+  ],
+  "Fruering": [
+   "746"
+  ],
+  "Frølunde Fed": [
+   "330"
+  ],
+  "Frørup": [
+   "450"
+  ],
+  "Frøslev": [
+   "773"
+  ],
+  "Frøstrup": [
+   "787"
+  ],
+  "Fuglebjerg": [
+   "370"
+  ],
+  "Funder Kirkeby": [
+   "740"
+  ],
+  "Fynshav": [
+   "540"
+  ],
+  "Følle": [
+   "706"
+  ],
+  "Følle Strand": [
+   "706"
+  ],
+  "Føllenslev": [
+   "326"
+  ],
+  "Føns": [
+   "410"
+  ],
+  "Førslev": [
+   "320"
+  ],
+  "Føvling": [
+   "575"
+  ],
+  "Fåborg": [
+   "573"
+  ],
+  "Faaborg": [
+   "430"
+  ],
+  "Fårevejle Kirkeby": [
+   "306"
+  ],
+  "Fårevejle Stationsby": [
+   "306"
+  ],
+  "Fårhus": [
+   "580"
+  ],
+  "Fårup": [
+   "730"
+  ],
+  "Fårvang": [
+   "740"
+  ],
+  "Gadbjerg": [
+   "630"
+  ],
+  "Gadevang": [
+   "219"
+  ],
+  "Gadstrup": [
+   "265"
+  ],
+  "Galten": [
+   "746"
+  ],
+  "Gamby": [
+   "480"
+  ],
+  "Gamløse": [
+   "316"
+  ],
+  "Gammel Kalvehave": [
+   "390"
+  ],
+  "Gammel Rye": [
+   "746"
+  ],
+  "Gammel Tølløse": [
+   "316"
+  ],
+  "Gandrup": [
+   "851"
+  ],
+  "Gangesbro": [
+   "370"
+  ],
+  "Ganløse": [
+   "240"
+  ],
+  "Gassum": [
+   "730"
+  ],
+  "Gauerslund": [
+   "630"
+  ],
+  "Gedser": [
+   "376"
+  ],
+  "Gedsted": [
+   "820"
+  ],
+  "Gedved": [
+   "615"
+  ],
+  "Gelsted": [
+   "370",
+   "410",
+   "420"
+  ],
+  "Genner": [
+   "580"
+  ],
+  "Gerlev": [
+   "250"
+  ],
+  "Gershøj": [
+   "350"
+  ],
+  "Gesten": [
+   "575"
+  ],
+  "Gevninge": [
+   "350"
+  ],
+  "Gilleleje": [
+   "270"
+  ],
+  "Gimming": [
+   "730"
+  ],
+  "Gislev": [
+   "430"
+  ],
+  "Gislinge": [
+   "316"
+  ],
+  "Gistrup": [
+   "851"
+  ],
+  "Give": [
+   "630"
+  ],
+  "Givskud": [
+   "630"
+  ],
+  "Gjerlev": [
+   "730"
+  ],
+  "Gjern": [
+   "740"
+  ],
+  "Gjerrild": [
+   "707"
+  ],
+  "Gjesing": [
+   "707"
+  ],
+  "Gjessø": [
+   "740"
+  ],
+  "Gjøl": [
+   "849"
+  ],
+  "Glamsbjerg": [
+   "420"
+  ],
+  "Glejbjerg": [
+   "575"
+  ],
+  "Glesborg": [
+   "707"
+  ],
+  "Glud": [
+   "766"
+  ],
+  "Gludsted": [
+   "756"
+  ],
+  "Glumsø": [
+   "370"
+  ],
+  "Glyngøre": [
+   "779"
+  ],
+  "Godthåb": [
+   "851"
+  ],
+  "Gram": [
+   "510"
+  ],
+  "Grauballe": [
+   "740"
+  ],
+  "Gredstedbro": [
+   "561"
+  ],
+  "Grejs": [
+   "630"
+  ],
+  "Grenaa": [
+   "707"
+  ],
+  "Greve Strand": [
+   "253"
+  ],
+  "Grevinge": [
+   "306"
+  ],
+  "Grevinge Lammefjord": [
+   "306"
+  ],
+  "Grimstrup": [
+   "561"
+  ],
+  "Grindsted": [
+   "530",
+   "851"
+  ],
+  "Grumstrup": [
+   "615"
+  ],
+  "Grundfør": [
+   "710"
+  ],
+  "Grædstrup": [
+   "615"
+  ],
+  "Grænge": [
+   "376"
+  ],
+  "Græse": [
+   "250"
+  ],
+  "Græse Bakkeby": [
+   "250"
+  ],
+  "Græsted": [
+   "270"
+  ],
+  "Grønbjerg": [
+   "630",
+   "760"
+  ],
+  "Grønfeld": [
+   "706"
+  ],
+  "Grønhøj": [
+   "791"
+  ],
+  "Grønnemose": [
+   "420"
+  ],
+  "Gråsten": [
+   "540"
+  ],
+  "Gudbjerg": [
+   "479"
+  ],
+  "Guderup": [
+   "540"
+  ],
+  "Gudhjem": [
+   "400"
+  ],
+  "Gudme": [
+   "479"
+  ],
+  "Gudum": [
+   "665"
+  ],
+  "Gudumholm": [
+   "851"
+  ],
+  "Guldager": [
+   "561"
+  ],
+  "Guldager Stationsby": [
+   "561"
+  ],
+  "Guldborg": [
+   "376"
+  ],
+  "Guldbæk": [
+   "840"
+  ],
+  "Guldbæk Syd": [
+   "840"
+  ],
+  "Gullestrup": [
+   "657"
+  ],
+  "Gundsølille": [
+   "265"
+  ],
+  "Gundsømagle": [
+   "265"
+  ],
+  "Gurre": [
+   "217"
+  ],
+  "Gylling": [
+   "727"
+  ],
+  "Gyrstinge": [
+   "329"
+  ],
+  "Gærum": [
+   "813"
+  ],
+  "Gøderup": [
+   "350"
+  ],
+  "Gørding": [
+   "561"
+  ],
+  "Gørlev": [
+   "326"
+  ],
+  "Gørløse": [
+   "219"
+  ],
+  "Gørslev": [
+   "259"
+  ],
+  "Gøttrup": [
+   "849"
+  ],
+  "Gårslev": [
+   "630"
+  ],
+  "Hadbjerg": [
+   "710"
+  ],
+  "Haderup": [
+   "657"
+  ],
+  "Hadsten": [
+   "710"
+  ],
+  "Hadsund": [
+   "846"
+  ],
+  "Hadsund Syd": [
+   "846"
+  ],
+  "Hagested": [
+   "316"
+  ],
+  "Hald": [
+   "730",
+   "779"
+  ],
+  "Hald Ege": [
+   "791"
+  ],
+  "Haldbjerg": [
+   "813"
+  ],
+  "Haldrup": [
+   "615"
+  ],
+  "Hallund": [
+   "810"
+  ],
+  "Hals": [
+   "851"
+  ],
+  "Halvrimmen": [
+   "849"
+  ],
+  "Hammel": [
+   "710"
+  ],
+  "Hammelev": [
+   "510"
+  ],
+  "Hammershøj": [
+   "791"
+  ],
+  "Hampen": [
+   "756"
+  ],
+  "Handbjerg": [
+   "661",
+   "671"
+  ],
+  "Handest": [
+   "846"
+  ],
+  "Hanstholm": [
+   "787"
+  ],
+  "Harboøre": [
+   "665"
+  ],
+  "Harken": [
+   "860"
+  ],
+  "Harlev": [
+   "751"
+  ],
+  "Harndrup": [
+   "410"
+  ],
+  "Harridslev": [
+   "730"
+  ],
+  "Harte": [
+   "621"
+  ],
+  "Hasle": [
+   "400"
+  ],
+  "Haslev": [
+   "320"
+  ],
+  "Haslund": [
+   "730"
+  ],
+  "Hasselø Plantage": [
+   "376"
+  ],
+  "Hatting": [
+   "615"
+  ],
+  "Havbro": [
+   "820"
+  ],
+  "Havdrup": [
+   "265",
+   "269"
+  ],
+  "Haverslev": [
+   "840"
+  ],
+  "Havndal": [
+   "730"
+  ],
+  "Havneby": [
+   "550"
+  ],
+  "Havnebyen": [
+   "306"
+  ],
+  "Havnelev-Boestofte": [
+   "336"
+  ],
+  "Havnstrup": [
+   "657"
+  ],
+  "Havnsø": [
+   "306",
+   "326"
+  ],
+  "Havrebjerg": [
+   "330"
+  ],
+  "Hedehusene": [
+   "169"
+  ],
+  "Heden": [
+   "430"
+  ],
+  "Hee": [
+   "760"
+  ],
+  "Hejls": [
+   "621"
+  ],
+  "Hejnsvig": [
+   "530"
+  ],
+  "Hejsager": [
+   "510"
+  ],
+  "Hellebæk": [
+   "217"
+  ],
+  "Hellested": [
+   "336"
+  ],
+  "Hellevad": [
+   "580"
+  ],
+  "Helsinge": [
+   "270"
+  ],
+  "Helstrup": [
+   "730"
+  ],
+  "Hem": [
+   "779"
+  ],
+  "Hemmet": [
+   "760"
+  ],
+  "Henne Stationsby": [
+   "573"
+  ],
+  "Herborg": [
+   "760"
+  ],
+  "Herlufmagle": [
+   "370"
+  ],
+  "Herrestrup": [
+   "306"
+  ],
+  "Herringe": [
+   "430"
+  ],
+  "Herringløse": [
+   "265"
+  ],
+  "Herrup": [
+   "661"
+  ],
+  "Herskind": [
+   "746"
+  ],
+  "Herslev": [
+   "350",
+   "607"
+  ],
+  "Hesselager": [
+   "479"
+  ],
+  "Hillerslev": [
+   "430",
+   "787"
+  ],
+  "Hillested": [
+   "360"
+  ],
+  "Hinnerup": [
+   "710"
+  ],
+  "Hirtshals": [
+   "860"
+  ],
+  "Hjallerup": [
+   "810"
+  ],
+  "Hjarbæk": [
+   "791"
+  ],
+  "Hjarup": [
+   "621"
+  ],
+  "Hjerm": [
+   "671"
+  ],
+  "Hjordkær": [
+   "580"
+  ],
+  "Hjorthede": [
+   "791"
+  ],
+  "Hjortshøj": [
+   "751"
+  ],
+  "Hjulby": [
+   "450"
+  ],
+  "Hobro": [
+   "846"
+  ],
+  "Hodsager": [
+   "657"
+  ],
+  "Holbøl": [
+   "580"
+  ],
+  "Holeby": [
+   "360"
+  ],
+  "Holløse": [
+   "270"
+  ],
+  "Holløselund": [
+   "270"
+  ],
+  "Holm": [
+   "540"
+  ],
+  "Holme-Olstrup": [
+   "370"
+  ],
+  "Holmstrup": [
+   "461"
+  ],
+  "Holsted": [
+   "575"
+  ],
+  "Holtug": [
+   "336"
+  ],
+  "Hoptrup": [
+   "510"
+  ],
+  "Horbelev": [
+   "376"
+  ],
+  "Hornborg": [
+   "766"
+  ],
+  "Hornbæk-Dronningmølle": [
+   "217",
+   "270"
+  ],
+  "Horne": [
+   "430",
+   "573",
+   "860"
+  ],
+  "Hornslet": [
+   "706"
+  ],
+  "Hornsyld": [
+   "766"
+  ],
+  "Hornum": [
+   "820"
+  ],
+  "Horreby": [
+   "376"
+  ],
+  "Horslunde": [
+   "360"
+  ],
+  "Hosby": [
+   "766"
+  ],
+  "Hostrupskov": [
+   "580"
+  ],
+  "Hou": [
+   "851"
+  ],
+  "Houlbjerg": [
+   "710"
+  ],
+  "Hov": [
+   "727"
+  ],
+  "Hovborg": [
+   "575"
+  ],
+  "Hovedgård": [
+   "615"
+  ],
+  "Hoven": [
+   "760"
+  ],
+  "Hovslund Stationsby": [
+   "580"
+  ],
+  "Humble": [
+   "482"
+  ],
+  "Humlebæk": [
+   "210"
+  ],
+  "Humlum": [
+   "671"
+  ],
+  "Hundborg": [
+   "787"
+  ],
+  "Hundelev": [
+   "860"
+  ],
+  "Hunderup": [
+   "561"
+  ],
+  "Hundested": [
+   "260"
+  ],
+  "Hundslev": [
+   "540"
+  ],
+  "Hundslund": [
+   "727"
+  ],
+  "Hundstrup": [
+   "479"
+  ],
+  "Hune": [
+   "849"
+  ],
+  "Hunseby": [
+   "360"
+  ],
+  "Hurup": [
+   "787"
+  ],
+  "Husum-Ballum": [
+   "550"
+  ],
+  "Hvalpsund": [
+   "820"
+  ],
+  "Hvam Mejeriby": [
+   "661"
+  ],
+  "Hvam Stationsby": [
+   "791"
+  ],
+  "Hvidbjerg": [
+   "630",
+   "671",
+   "779"
+  ],
+  "Hvide Sande": [
+   "760"
+  ],
+  "Hvilsom": [
+   "846"
+  ],
+  "Hvornum": [
+   "846"
+  ],
+  "Hvorslev": [
+   "710"
+  ],
+  "Hylke": [
+   "746"
+  ],
+  "Hyllested": [
+   "706"
+  ],
+  "Hyllinge": [
+   "370"
+  ],
+  "Høgild": [
+   "657"
+  ],
+  "Højby": [
+   "306",
+   "461"
+  ],
+  "Højer": [
+   "550"
+  ],
+  "Højmark": [
+   "760"
+  ],
+  "Højslev": [
+   "779"
+  ],
+  "Højslev Stationsby": [
+   "779"
+  ],
+  "Høl": [
+   "630"
+  ],
+  "Høm": [
+   "329"
+  ],
+  "Høng": [
+   "326"
+  ],
+  "Hønsinge Lyng": [
+   "306"
+  ],
+  "Hørby": [
+   "316",
+   "813",
+   "846"
+  ],
+  "Hørdum": [
+   "787"
+  ],
+  "Hørning": [
+   "730",
+   "746"
+  ],
+  "Høruphav": [
+   "540"
+  ],
+  "Hørve": [
+   "306"
+  ],
+  "Høsterkøb": [
+   "230"
+  ],
+  "Høve": [
+   "306"
+  ],
+  "Hårby": [
+   "746"
+  ],
+  "Haarby": [
+   "420"
+  ],
+  "Hårlev": [
+   "336"
+  ],
+  "Hårslev": [
+   "480"
+  ],
+  "Hårup": [
+   "751"
+  ],
+  "Håstrup": [
+   "430"
+  ],
+  "Idestrup": [
+   "376"
+  ],
+  "Idom": [
+   "661"
+  ],
+  "Ikast": [
+   "756"
+  ],
+  "Ilskov": [
+   "657"
+  ],
+  "Ingstrup": [
+   "849"
+  ],
+  "Isenvad": [
+   "756"
+  ],
+  "Ishøj Landsby": [
+   "183"
+  ],
+  "Janderup": [
+   "573"
+  ],
+  "Javngyde": [
+   "746"
+  ],
+  "Jebjerg": [
+   "779"
+  ],
+  "Jegerup": [
+   "510"
+  ],
+  "Jegind": [
+   "671"
+  ],
+  "Jegstrup": [
+   "751"
+  ],
+  "Jejsing": [
+   "550"
+  ],
+  "Jelling": [
+   "630"
+  ],
+  "Jels": [
+   "575"
+  ],
+  "Jerlev": [
+   "630"
+  ],
+  "Jernved": [
+   "561"
+  ],
+  "Jersie": [
+   "269"
+  ],
+  "Jerslev": [
+   "810"
+  ],
+  "Jerup": [
+   "813"
+  ],
+  "Jordløse": [
+   "420"
+  ],
+  "Jordrup": [
+   "621"
+  ],
+  "Juelsminde": [
+   "766"
+  ],
+  "Jyderup": [
+   "316"
+  ],
+  "Jyllinge": [
+   "265"
+  ],
+  "Jystrup": [
+   "329"
+  ],
+  "Jægerspris": [
+   "250"
+  ],
+  "Jørlunde": [
+   "250"
+  ],
+  "Kagerup": [
+   "270"
+  ],
+  "Kaldred": [
+   "326"
+  ],
+  "Kalvehave": [
+   "390"
+  ],
+  "Kappendrup": [
+   "480"
+  ],
+  "Karby": [
+   "773"
+  ],
+  "Karise": [
+   "320"
+  ],
+  "Karlebo": [
+   "210"
+  ],
+  "Karleby": [
+   "376"
+  ],
+  "Karrebæksminde": [
+   "370"
+  ],
+  "Karup": [
+   "791"
+  ],
+  "Kauslunde": [
+   "410"
+  ],
+  "Kelstrup": [
+   "306",
+   "510"
+  ],
+  "Kertinge": [
+   "440"
+  ],
+  "Ketting": [
+   "540"
+  ],
+  "Kettinge": [
+   "376"
+  ],
+  "Kibæk": [
+   "657"
+  ],
+  "Kildebrønde": [
+   "253"
+  ],
+  "Kilden": [
+   "813"
+  ],
+  "Kirke Eskilstrup": [
+   "316"
+  ],
+  "Kirke Helsinge": [
+   "326"
+  ],
+  "Kirke Hvalsø": [
+   "350"
+  ],
+  "Kirke Hyllinge": [
+   "350"
+  ],
+  "Kirke Hørup": [
+   "540"
+  ],
+  "Kirke Sonnerup": [
+   "350"
+  ],
+  "Kirke Stillinge": [
+   "330"
+  ],
+  "Kirke Såby": [
+   "350"
+  ],
+  "Kirke Værløse": [
+   "190"
+  ],
+  "Kirkeby": [
+   "479"
+  ],
+  "Kisserup Strand": [
+   "316"
+  ],
+  "Kjeldbjerg": [
+   "791"
+  ],
+  "Kjellerup": [
+   "740"
+  ],
+  "Klarskov": [
+   "390"
+  ],
+  "Klarup": [
+   "851"
+  ],
+  "Klejtrup": [
+   "791"
+  ],
+  "Klemensker": [
+   "400"
+  ],
+  "Klim": [
+   "849"
+  ],
+  "Klinkby": [
+   "665"
+  ],
+  "Klint": [
+   "306"
+  ],
+  "Klintebjerg": [
+   "480"
+  ],
+  "Klintehuse": [
+   "306"
+  ],
+  "Klintholm Havn": [
+   "390"
+  ],
+  "Kliplev": [
+   "580"
+  ],
+  "Klippinge": [
+   "336"
+  ],
+  "Klitgård": [
+   "851"
+  ],
+  "Klitmøller": [
+   "787"
+  ],
+  "Klokkerholm": [
+   "810"
+  ],
+  "Kloster": [
+   "760"
+  ],
+  "Klovborg": [
+   "756"
+  ],
+  "Knabstrup": [
+   "316"
+  ],
+  "Knebel": [
+   "706"
+  ],
+  "Knudby": [
+   "791"
+  ],
+  "Kogsbølle": [
+   "450"
+  ],
+  "Koldby": [
+   "787"
+  ],
+  "Koldkær": [
+   "851"
+  ],
+  "Kolind": [
+   "706"
+  ],
+  "Kollemorten": [
+   "630"
+  ],
+  "Kollund": [
+   "580"
+  ],
+  "Kollund Østerskov": [
+   "580"
+  ],
+  "Kongerslev": [
+   "851"
+  ],
+  "Kongsmark Strand": [
+   "330"
+  ],
+  "Korinth": [
+   "430"
+  ],
+  "Korning": [
+   "766"
+  ],
+  "Korsør": [
+   "330"
+  ],
+  "Kragelund": [
+   "740",
+   "766"
+  ],
+  "Krarup": [
+   "430"
+  ],
+  "Krunderup": [
+   "661"
+  ],
+  "Kruså": [
+   "580"
+  ],
+  "Kulhuse": [
+   "250"
+  ],
+  "Kundby": [
+   "316"
+  ],
+  "Kvanløse": [
+   "316"
+  ],
+  "Kvissel": [
+   "813"
+  ],
+  "Kvistgård": [
+   "217"
+  ],
+  "Kvong": [
+   "573"
+  ],
+  "Kvorning": [
+   "791"
+  ],
+  "Kværkeby": [
+   "329"
+  ],
+  "Kværndrup": [
+   "430"
+  ],
+  "Kværs": [
+   "540"
+  ],
+  "Kyndby": [
+   "250"
+  ],
+  "Kyndby Huse": [
+   "250"
+  ],
+  "Kyndeløse Sydmark": [
+   "350"
+  ],
+  "Kysing Næs": [
+   "727"
+  ],
+  "Kær": [
+   "540"
+  ],
+  "Kærbøl": [
+   "561"
+  ],
+  "Kølby": [
+   "851"
+  ],
+  "Kølkær": [
+   "657"
+  ],
+  "Kølvrå": [
+   "791"
+  ],
+  "Køng": [
+   "390"
+  ],
+  "Kås": [
+   "849"
+  ],
+  "Lading": [
+   "710"
+  ],
+  "Landerslev": [
+   "250"
+  ],
+  "Landet": [
+   "479"
+  ],
+  "Langebæk": [
+   "390"
+  ],
+  "Langeskov": [
+   "440"
+  ],
+  "Langesø": [
+   "217"
+  ],
+  "Langholt": [
+   "851"
+  ],
+  "Langø": [
+   "360"
+  ],
+  "Langå": [
+   "450",
+   "730"
+  ],
+  "Laurbjerg": [
+   "710"
+  ],
+  "Laven": [
+   "740",
+   "746"
+  ],
+  "Ledøje": [
+   "240"
+  ],
+  "Lellinge": [
+   "259"
+  ],
+  "Lem": [
+   "730",
+   "760",
+   "779"
+  ],
+  "Lemming": [
+   "740"
+  ],
+  "Lendum": [
+   "860"
+  ],
+  "Levring": [
+   "740"
+  ],
+  "Lihme": [
+   "779"
+  ],
+  "Lille Skensved": [
+   "259",
+   "269"
+  ],
+  "Lillerød": [
+   "201"
+  ],
+  "Lime": [
+   "706"
+  ],
+  "Lind": [
+   "657"
+  ],
+  "Linde": [
+   "671",
+   "730"
+  ],
+  "Lindelse": [
+   "482"
+  ],
+  "Lindenborg": [
+   "350"
+  ],
+  "Lindknud": [
+   "575"
+  ],
+  "Lindved": [
+   "766"
+  ],
+  "Lintrup": [
+   "575"
+  ],
+  "Linå": [
+   "740"
+  ],
+  "Lisbjerg": [
+   "751"
+  ],
+  "Liseleje": [
+   "260"
+  ],
+  "Listed": [
+   "400"
+  ],
+  "Lobbæk": [
+   "400"
+  ],
+  "Lohals": [
+   "482"
+  ],
+  "Lomborg": [
+   "665"
+  ],
+  "Lov": [
+   "370"
+  ],
+  "Lumby": [
+   "461"
+  ],
+  "Lund": [
+   "615"
+  ],
+  "Lundby": [
+   "390",
+   "479"
+  ],
+  "Lunde": [
+   "480",
+   "573"
+  ],
+  "Lundeborg": [
+   "479"
+  ],
+  "Lunderskov": [
+   "621"
+  ],
+  "Lustrup": [
+   "561"
+  ],
+  "Lyderslev": [
+   "336"
+  ],
+  "Lyndby": [
+   "350"
+  ],
+  "Lyne": [
+   "760"
+  ],
+  "Lyngby": [
+   "707"
+  ],
+  "Lynge": [
+   "201",
+   "340"
+  ],
+  "Lyngerup": [
+   "250"
+  ],
+  "Lyngså": [
+   "813"
+  ],
+  "Lyngå": [
+   "710"
+  ],
+  "Lysabild": [
+   "540"
+  ],
+  "Lystrup": [
+   "751"
+  ],
+  "Lødderup": [
+   "773"
+  ],
+  "Løgstrup": [
+   "791"
+  ],
+  "Løgstør": [
+   "820"
+  ],
+  "Løgten": [
+   "751"
+  ],
+  "Løgumgårde": [
+   "550"
+  ],
+  "Løgumkloster": [
+   "550"
+  ],
+  "Løjt Kirkeby": [
+   "580"
+  ],
+  "Løkken": [
+   "860"
+  ],
+  "Lønborg": [
+   "760"
+  ],
+  "Lønstrup": [
+   "860"
+  ],
+  "Lørslev": [
+   "860"
+  ],
+  "Løve": [
+   "326"
+  ],
+  "Løvel": [
+   "791"
+  ],
+  "Laanshøj": [
+   "190"
+  ],
+  "Låsby": [
+   "746"
+  ],
+  "Låstrup": [
+   "791"
+  ],
+  "Magleby": [
+   "336"
+  ],
+  "Malling": [
+   "751"
+  ],
+  "Mammen": [
+   "791"
+  ],
+  "Mariager": [
+   "846"
+  ],
+  "Maribo": [
+   "360"
+  ],
+  "Marielyst": [
+   "376"
+  ],
+  "Markeslev": [
+   "316"
+  ],
+  "Marslev": [
+   "440"
+  ],
+  "Marstal": [
+   "492"
+  ],
+  "Marstrup": [
+   "510"
+  ],
+  "Maugstrup": [
+   "510"
+  ],
+  "Mejlby": [
+   "730",
+   "751"
+  ],
+  "Mejrup Kirkeby": [
+   "661"
+  ],
+  "Melby": [
+   "260"
+  ],
+  "Mellerup": [
+   "730"
+  ],
+  "Meløse": [
+   "219"
+  ],
+  "Menstrup": [
+   "370"
+  ],
+  "Mern": [
+   "390"
+  ],
+  "Mesing": [
+   "746"
+  ],
+  "Mesinge": [
+   "440"
+  ],
+  "Millinge": [
+   "430"
+  ],
+  "Mogenstrup": [
+   "370",
+   "661"
+  ],
+  "Morud": [
+   "480"
+  ],
+  "Mosbjerg": [
+   "860"
+  ],
+  "Moseby": [
+   "306",
+   "849"
+  ],
+  "Mou": [
+   "851"
+  ],
+  "Muleby": [
+   "400"
+  ],
+  "Mundelstrup": [
+   "751"
+  ],
+  "Munkdrup": [
+   "730"
+  ],
+  "Munke Bjergby": [
+   "340"
+  ],
+  "Munkebo": [
+   "440"
+  ],
+  "Munkerup": [
+   "270"
+  ],
+  "Møgeltønder": [
+   "550"
+  ],
+  "Mølby": [
+   "510"
+  ],
+  "Møldrup": [
+   "791"
+  ],
+  "Møllehave": [
+   "376"
+  ],
+  "Mønsted": [
+   "791"
+  ],
+  "Mørke": [
+   "706"
+  ],
+  "Mørkøv": [
+   "316"
+  ],
+  "Måre": [
+   "450"
+  ],
+  "Mårslet": [
+   "751"
+  ],
+  "Mårsø": [
+   "316"
+  ],
+  "Mårum": [
+   "270"
+  ],
+  "Nagelsti": [
+   "376"
+  ],
+  "Nakskov": [
+   "360"
+  ],
+  "Neder Hvam": [
+   "740"
+  ],
+  "Neder Randlev": [
+   "727"
+  ],
+  "Neder Vindinge": [
+   "390"
+  ],
+  "Nederby": [
+   "779"
+  ],
+  "Nexø": [
+   "400"
+  ],
+  "Nibe": [
+   "851"
+  ],
+  "Niløse": [
+   "340"
+  ],
+  "Nim": [
+   "615"
+  ],
+  "Nimtofte": [
+   "706"
+  ],
+  "Nivå": [
+   "210"
+  ],
+  "Nivå Havn": [
+   "210"
+  ],
+  "No": [
+   "760"
+  ],
+  "Nordborg": [
+   "540"
+  ],
+  "Nordby": [
+   "563",
+   "741"
+  ],
+  "Nordbyen": [
+   "376"
+  ],
+  "Nordenskov": [
+   "573"
+  ],
+  "Nordrup": [
+   "329"
+  ],
+  "Norring": [
+   "710"
+  ],
+  "Nors": [
+   "787"
+  ],
+  "Norup": [
+   "846"
+  ],
+  "Nustrup": [
+   "510"
+  ],
+  "Ny Hagested": [
+   "316"
+  ],
+  "Ny Hammersholt": [
+   "219"
+  ],
+  "Ny Harløse": [
+   "219"
+  ],
+  "Ny Højen": [
+   "630"
+  ],
+  "Ny Nørup": [
+   "630"
+  ],
+  "Ny Skovsgård": [
+   "849"
+  ],
+  "Nybøl": [
+   "540"
+  ],
+  "Nyker": [
+   "400"
+  ],
+  "Nykøbing F": [
+   "376"
+  ],
+  "Nykøbing M": [
+   "773"
+  ],
+  "Nykøbing S": [
+   "306"
+  ],
+  "Nykøbing Strandhuse": [
+   "376"
+  ],
+  "Nylars": [
+   "400"
+  ],
+  "Nymindegab": [
+   "573"
+  ],
+  "Nymølle": [
+   "201"
+  ],
+  "Nyrup": [
+   "306",
+   "340"
+  ],
+  "Nyråd": [
+   "390"
+  ],
+  "Nysted": [
+   "376"
+  ],
+  "Næsbjerg": [
+   "573"
+  ],
+  "Næsby Strand": [
+   "330"
+  ],
+  "Næsbyhoved-Broby": [
+   "461"
+  ],
+  "Nødebo": [
+   "219"
+  ],
+  "Nørager": [
+   "707",
+   "840"
+  ],
+  "Nørhalne": [
+   "849"
+  ],
+  "Nørholm": [
+   "851"
+  ],
+  "Nørre Alslev": [
+   "376"
+  ],
+  "Nørre Asmindrup": [
+   "306"
+  ],
+  "Nørre Bork": [
+   "760"
+  ],
+  "Nørre Broby": [
+   "430"
+  ],
+  "Nørre Dalby": [
+   "259"
+  ],
+  "Nørre Felding": [
+   "661"
+  ],
+  "Nørre Galten": [
+   "710"
+  ],
+  "Nørre Herlev": [
+   "219"
+  ],
+  "Nørre Jernløse": [
+   "316"
+  ],
+  "Nørre Knudstrup": [
+   "740"
+  ],
+  "Nørre Kollund": [
+   "657"
+  ],
+  "Nørre Kongerslev": [
+   "851"
+  ],
+  "Nørre Lyndelse": [
+   "430"
+  ],
+  "Nørre Nebel": [
+   "573"
+  ],
+  "Nørre Nissum": [
+   "665"
+  ],
+  "Nørre Snede": [
+   "756"
+  ],
+  "Nørre Søby": [
+   "430"
+  ],
+  "Nørre Vedby": [
+   "376"
+  ],
+  "Nørre Vilstrup": [
+   "630"
+  ],
+  "Nørre Vissing": [
+   "746"
+  ],
+  "Nørre Vorupør": [
+   "787"
+  ],
+  "Nørre Aaby": [
+   "410"
+  ],
+  "Nørreballe": [
+   "360"
+  ],
+  "Nørresundby": [
+   "851"
+  ],
+  "Nørskovlund": [
+   "740"
+  ],
+  "Nørup": [
+   "630"
+  ],
+  "Nøvling": [
+   "851"
+  ],
+  "Nårup": [
+   "420"
+  ],
+  "Oddense": [
+   "779"
+  ],
+  "Oksby": [
+   "573"
+  ],
+  "Oksbøl": [
+   "540",
+   "573"
+  ],
+  "Ollerup": [
+   "479"
+  ],
+  "Ommel": [
+   "492"
+  ],
+  "Onsbjerg": [
+   "741"
+  ],
+  "Ordrup Strand": [
+   "306"
+  ],
+  "Orehoved": [
+   "376"
+  ],
+  "Ormslev": [
+   "751"
+  ],
+  "Ortved": [
+   "329"
+  ],
+  "Orup": [
+   "320"
+  ],
+  "Osted": [
+   "350"
+  ],
+  "Otterup": [
+   "480"
+  ],
+  "Oue": [
+   "846"
+  ],
+  "Oure": [
+   "479"
+  ],
+  "Outrup": [
+   "573"
+  ],
+  "Over Dråby Strand": [
+   "250"
+  ],
+  "Over Holluf": [
+   "461"
+  ],
+  "Over Hornbæk": [
+   "730"
+  ],
+  "Over Jerstal": [
+   "510"
+  ],
+  "Overby": [
+   "766"
+  ],
+  "Overlade": [
+   "820"
+  ],
+  "Padborg": [
+   "580"
+  ],
+  "Paderup": [
+   "730"
+  ],
+  "Pandrup": [
+   "849"
+  ],
+  "Pedersker": [
+   "400"
+  ],
+  "Pederstrup": [
+   "430"
+  ],
+  "Pindstrup": [
+   "706"
+  ],
+  "Pjedsted": [
+   "607"
+  ],
+  "Poulstrup": [
+   "860"
+  ],
+  "Præstbro": [
+   "813"
+  ],
+  "Præstelodden": [
+   "260"
+  ],
+  "Præstø": [
+   "390"
+  ],
+  "Pårup": [
+   "756"
+  ],
+  "Radsted": [
+   "376"
+  ],
+  "Rakkeby": [
+   "860"
+  ],
+  "Ramløse": [
+   "270"
+  ],
+  "Ramme": [
+   "665"
+  ],
+  "Ramsing": [
+   "779"
+  ],
+  "Ramten": [
+   "707"
+  ],
+  "Randbøldal": [
+   "630"
+  ],
+  "Rantzausminde": [
+   "479"
+  ],
+  "Ranum": [
+   "820"
+  ],
+  "Rask Mølle": [
+   "766"
+  ],
+  "Ravnkilde": [
+   "840"
+  ],
+  "Ravnsbjerg": [
+   "561"
+  ],
+  "Ravnshøj": [
+   "813"
+  ],
+  "Ravnsnæs": [
+   "230"
+  ],
+  "Ravnstrup": [
+   "791"
+  ],
+  "Ravsted": [
+   "580"
+  ],
+  "Redsted": [
+   "773"
+  ],
+  "Reerslev": [
+   "169"
+  ],
+  "Reersø": [
+   "326"
+  ],
+  "Refsvindinge": [
+   "450"
+  ],
+  "Regstrup": [
+   "316"
+  ],
+  "Rejsby": [
+   "550"
+  ],
+  "Rens": [
+   "580"
+  ],
+  "Resenbro": [
+   "740"
+  ],
+  "Resenstad": [
+   "671"
+  ],
+  "Revninge": [
+   "440"
+  ],
+  "Ribe": [
+   "561"
+  ],
+  "Rindsholm": [
+   "791"
+  ],
+  "Ringe": [
+   "430"
+  ],
+  "Ringkøbing": [
+   "760"
+  ],
+  "Rinkenæs": [
+   "540"
+  ],
+  "Roager": [
+   "561"
+  ],
+  "Rodskov": [
+   "706"
+  ],
+  "Rold": [
+   "846"
+  ],
+  "Rolsted": [
+   "430"
+  ],
+  "Roslev": [
+   "779"
+  ],
+  "Rosted": [
+   "330"
+  ],
+  "Rostrup": [
+   "846"
+  ],
+  "Rude": [
+   "330"
+  ],
+  "Rudkøbing": [
+   "482"
+  ],
+  "Ruds Vedby": [
+   "340"
+  ],
+  "Ry": [
+   "746"
+  ],
+  "Ryde": [
+   "661"
+  ],
+  "Rynkeby": [
+   "440"
+  ],
+  "Ryomgård": [
+   "706"
+  ],
+  "Ryslinge": [
+   "430"
+  ],
+  "Ræhr": [
+   "787"
+  ],
+  "Rækker Mølle": [
+   "760"
+  ],
+  "Rødby": [
+   "360"
+  ],
+  "Rødbyhavn": [
+   "360"
+  ],
+  "Rødding": [
+   "575",
+   "779",
+   "791"
+  ],
+  "Rødekro": [
+   "580"
+  ],
+  "Rødkærsbro": [
+   "791"
+  ],
+  "Rødvig": [
+   "336"
+  ],
+  "Røjle": [
+   "410"
+  ],
+  "Rønbjerg": [
+   "779"
+  ],
+  "Rønde": [
+   "706"
+  ],
+  "Rønne": [
+   "400"
+  ],
+  "Rønnebæk": [
+   "370"
+  ],
+  "Rønnede": [
+   "320"
+  ],
+  "Rønninge": [
+   "440"
+  ],
+  "Rørby": [
+   "326"
+  ],
+  "Rørbæk": [
+   "840"
+  ],
+  "Rørvig": [
+   "306"
+  ],
+  "Rågeleje": [
+   "270"
+  ],
+  "Rårup": [
+   "766"
+  ],
+  "Råsted": [
+   "730"
+  ],
+  "Sabro": [
+   "751"
+  ],
+  "Sahl": [
+   "791"
+  ],
+  "Saksild": [
+   "727"
+  ],
+  "Sakskøbing": [
+   "376"
+  ],
+  "Sall": [
+   "710"
+  ],
+  "Salten": [
+   "740"
+  ],
+  "Saltum": [
+   "849"
+  ],
+  "Sandager": [
+   "420"
+  ],
+  "Sandby": [
+   "360"
+  ],
+  "Sandved": [
+   "370"
+  ],
+  "Sankt Klemens": [
+   "461"
+  ],
+  "Saunte": [
+   "217"
+  ],
+  "Sebbersund": [
+   "851"
+  ],
+  "Seden": [
+   "461"
+  ],
+  "Seden Strand": [
+   "461"
+  ],
+  "Sejerby": [
+   "326"
+  ],
+  "Sejerslev": [
+   "773"
+  ],
+  "Sejet": [
+   "615"
+  ],
+  "Sejling": [
+   "740"
+  ],
+  "Sejs-Svejbæk": [
+   "740"
+  ],
+  "Selde": [
+   "779"
+  ],
+  "Selling": [
+   "710"
+  ],
+  "Sengeløse": [
+   "169"
+  ],
+  "Sennels": [
+   "787"
+  ],
+  "Serritslev": [
+   "810"
+  ],
+  "Serup": [
+   "740"
+  ],
+  "Sevel": [
+   "661"
+  ],
+  "Sig": [
+   "573"
+  ],
+  "Sigerslev": [
+   "336"
+  ],
+  "Simested": [
+   "820"
+  ],
+  "Simmelkær": [
+   "657"
+  ],
+  "Sindal": [
+   "860"
+  ],
+  "Sinding": [
+   "657",
+   "740"
+  ],
+  "Sjelle": [
+   "746"
+  ],
+  "Sjølund": [
+   "621"
+  ],
+  "Sjørring": [
+   "787"
+  ],
+  "Sjørslev": [
+   "740"
+  ],
+  "Sjørup": [
+   "791"
+  ],
+  "Skads": [
+   "561"
+  ],
+  "Skagen": [
+   "813"
+  ],
+  "Skalbjerg": [
+   "420"
+  ],
+  "Skallebølle": [
+   "420",
+   "461"
+  ],
+  "Skals": [
+   "791"
+  ],
+  "Skamby": [
+   "480"
+  ],
+  "Skanderup": [
+   "621"
+  ],
+  "Skarrild": [
+   "657"
+  ],
+  "Skave": [
+   "661"
+  ],
+  "Skelby": [
+   "370"
+  ],
+  "Skelde": [
+   "540"
+  ],
+  "Skelhøje": [
+   "791"
+  ],
+  "Skellebjerg": [
+   "340"
+  ],
+  "Skellerup": [
+   "450"
+  ],
+  "Skellet": [
+   "851"
+  ],
+  "Skelund": [
+   "846"
+  ],
+  "Skibbild": [
+   "657"
+  ],
+  "Skibby": [
+   "250"
+  ],
+  "Skibet": [
+   "630"
+  ],
+  "Skibinge": [
+   "390"
+  ],
+  "Skjern": [
+   "760"
+  ],
+  "Skjød": [
+   "710"
+  ],
+  "Skjørring": [
+   "746"
+  ],
+  "Skodborg": [
+   "575"
+  ],
+  "Skodsborg": [
+   "173",
+   "230"
+  ],
+  "Skodsbøl": [
+   "540"
+  ],
+  "Skovby": [
+   "540",
+   "746"
+  ],
+  "Skovlund": [
+   "573"
+  ],
+  "Skovsgård": [
+   "849"
+  ],
+  "Skraverup": [
+   "370"
+  ],
+  "Skrækkenborg": [
+   "440"
+  ],
+  "Skuderløse": [
+   "320"
+  ],
+  "Skuldelev": [
+   "250"
+  ],
+  "Skægkær": [
+   "740"
+  ],
+  "Skælskør": [
+   "330"
+  ],
+  "Skærbæk": [
+   "550",
+   "607"
+  ],
+  "Skærup": [
+   "630"
+  ],
+  "Skærød": [
+   "270"
+  ],
+  "Skævinge": [
+   "219"
+  ],
+  "Skørping": [
+   "840"
+  ],
+  "Skårup": [
+   "479"
+  ],
+  "Slagslunde": [
+   "240"
+  ],
+  "Slangerup": [
+   "250"
+  ],
+  "Slimminge": [
+   "259"
+  ],
+  "Slots Bjergby": [
+   "330"
+  ],
+  "Smidstrup": [
+   "270",
+   "630"
+  ],
+  "Smørumnedre": [
+   "151",
+   "190",
+   "240"
+  ],
+  "Smørumovre": [
+   "240"
+  ],
+  "Snaptun": [
+   "766"
+  ],
+  "Snave": [
+   "420"
+  ],
+  "Snedsted": [
+   "787"
+  ],
+  "Snertinge": [
+   "326"
+  ],
+  "Sneslev": [
+   "329"
+  ],
+  "Snogebæk": [
+   "400"
+  ],
+  "Snoghøj": [
+   "607"
+  ],
+  "Snoldelev": [
+   "265"
+  ],
+  "Snøde": [
+   "482"
+  ],
+  "Solbjerg": [
+   "751"
+  ],
+  "Solrød Strand": [
+   "269"
+  ],
+  "Sommersted": [
+   "510"
+  ],
+  "Sorring": [
+   "740"
+  ],
+  "Spangsbro": [
+   "326"
+  ],
+  "Sparkær": [
+   "791"
+  ],
+  "Spentrup": [
+   "730"
+  ],
+  "Spjald": [
+   "760"
+  ],
+  "Spodsbjerg": [
+   "482"
+  ],
+  "Spørring": [
+   "751"
+  ],
+  "Staby": [
+   "661"
+  ],
+  "Stae": [
+   "851"
+  ],
+  "Stakroge": [
+   "657"
+  ],
+  "Starup": [
+   "510"
+  ],
+  "Stauning": [
+   "760"
+  ],
+  "Stavtrup": [
+   "751"
+  ],
+  "Stege": [
+   "390"
+  ],
+  "Stenderup": [
+   "530",
+   "766"
+  ],
+  "Stenild": [
+   "840"
+  ],
+  "Stenlille": [
+   "340"
+  ],
+  "Stenløse": [
+   "240"
+  ],
+  "Stenstrup": [
+   "217",
+   "479"
+  ],
+  "Stensved": [
+   "390"
+  ],
+  "Stenum": [
+   "810"
+  ],
+  "Stenvad": [
+   "707"
+  ],
+  "Stepping": [
+   "621"
+  ],
+  "Stevning": [
+   "540"
+  ],
+  "Stevnstrup": [
+   "730"
+  ],
+  "Stige": [
+   "461"
+  ],
+  "Stigs Bjergby": [
+   "316"
+  ],
+  "Stilling": [
+   "746"
+  ],
+  "Stillinge Strand": [
+   "330"
+  ],
+  "Stjær": [
+   "746"
+  ],
+  "Stoholm": [
+   "791"
+  ],
+  "Stokkemarke": [
+   "360"
+  ],
+  "Store Andst": [
+   "575"
+  ],
+  "Store Brøndum": [
+   "840"
+  ],
+  "Store Damme": [
+   "390"
+  ],
+  "Store Darum": [
+   "561"
+  ],
+  "Store Fuglede": [
+   "326"
+  ],
+  "Store Fuglede Stationsby": [
+   "326"
+  ],
+  "Store Heddinge": [
+   "336"
+  ],
+  "Store Lyngby": [
+   "219"
+  ],
+  "Store Merløse": [
+   "316"
+  ],
+  "Store Rørbæk": [
+   "250"
+  ],
+  "Store Spjellerup": [
+   "320"
+  ],
+  "Store Valby": [
+   "265"
+  ],
+  "Storring": [
+   "746"
+  ],
+  "Storvorde": [
+   "851"
+  ],
+  "Stouby": [
+   "766"
+  ],
+  "Strammelse": [
+   "479"
+  ],
+  "Strand Esbønderup": [
+   "270"
+  ],
+  "Strandby": [
+   "813",
+   "820"
+  ],
+  "Strandhuse": [
+   "306"
+  ],
+  "Strib": [
+   "410"
+  ],
+  "Strøby": [
+   "336"
+  ],
+  "Strøby Egede": [
+   "336"
+  ],
+  "Stubbekøbing": [
+   "376"
+  ],
+  "Stubberup": [
+   "376"
+  ],
+  "Stubbæk": [
+   "580"
+  ],
+  "Studsgård": [
+   "657"
+  ],
+  "Studstrup": [
+   "751"
+  ],
+  "Styding": [
+   "510"
+  ],
+  "Støvring": [
+   "730",
+   "840"
+  ],
+  "Stårup": [
+   "306"
+  ],
+  "Suldrup": [
+   "840"
+  ],
+  "Sulsted": [
+   "851"
+  ],
+  "Sundby": [
+   "376",
+   "773",
+   "787"
+  ],
+  "Sunds": [
+   "657"
+  ],
+  "Svallerup": [
+   "326"
+  ],
+  "Svaneke": [
+   "400"
+  ],
+  "Svanninge": [
+   "430"
+  ],
+  "Svebølle": [
+   "326"
+  ],
+  "Svejbæk": [
+   "740"
+  ],
+  "Svenstrup": [
+   "330",
+   "540",
+   "710",
+   "851"
+  ],
+  "Svindinge": [
+   "450"
+  ],
+  "Svinninge": [
+   "306",
+   "316"
+  ],
+  "Svogerslev": [
+   "265"
+  ],
+  "Systofte Skovby": [
+   "376"
+  ],
+  "Syvsten": [
+   "813"
+  ],
+  "Sæby": [
+   "326",
+   "350",
+   "813"
+  ],
+  "Særslev": [
+   "480"
+  ],
+  "Søborg": [
+   "270"
+  ],
+  "Søby": [
+   "492",
+   "706"
+  ],
+  "Søften": [
+   "710"
+  ],
+  "Søgård": [
+   "580"
+  ],
+  "Søllested": [
+   "360"
+  ],
+  "Søllinge": [
+   "430"
+  ],
+  "Sønder Bjert": [
+   "621"
+  ],
+  "Sønder Felding": [
+   "657"
+  ],
+  "Sønder Hygum": [
+   "575"
+  ],
+  "Sønder Jernløse": [
+   "316"
+  ],
+  "Sønder Nissum": [
+   "661"
+  ],
+  "Sønder Omme": [
+   "530"
+  ],
+  "Sønder Onsild": [
+   "846"
+  ],
+  "Sønder Onsild Stationsby": [
+   "846"
+  ],
+  "Sønder Rind": [
+   "791"
+  ],
+  "Sønder Rubjerg": [
+   "860"
+  ],
+  "Sønder Sejerslev": [
+   "550"
+  ],
+  "Sønder Stenderup": [
+   "621"
+  ],
+  "Sønder Vedby Skovhuse": [
+   "376"
+  ],
+  "Sønder Vilstrup": [
+   "510"
+  ],
+  "Sønder Vissing": [
+   "615"
+  ],
+  "Sønder Vium": [
+   "760"
+  ],
+  "Sønderby": [
+   "250"
+  ],
+  "Sønderbæk": [
+   "730"
+  ],
+  "Sønderho": [
+   "563"
+  ],
+  "Sønderholm": [
+   "851"
+  ],
+  "Søndersø": [
+   "480"
+  ],
+  "Sønderup": [
+   "330",
+   "840"
+  ],
+  "Sørbymagle": [
+   "330"
+  ],
+  "Sørup": [
+   "210",
+   "840"
+  ],
+  "Sørvad": [
+   "657"
+  ],
+  "Søstrup": [
+   "316"
+  ],
+  "Søsum": [
+   "240"
+  ],
+  "Søvang": [
+   "155"
+  ],
+  "Søvind": [
+   "615"
+  ],
+  "Tandslet": [
+   "540"
+  ],
+  "Tangbjerg": [
+   "240"
+  ],
+  "Tange": [
+   "791"
+  ],
+  "Tapdrup": [
+   "791"
+  ],
+  "Tappernøje": [
+   "370"
+  ],
+  "Taps": [
+   "621"
+  ],
+  "Tarm": [
+   "760"
+  ],
+  "Tarp": [
+   "561"
+  ],
+  "Tarup": [
+   "430"
+  ],
+  "Taulov": [
+   "607"
+  ],
+  "Tebstrup": [
+   "746"
+  ],
+  "Teestrup": [
+   "320"
+  ],
+  "Tejn": [
+   "400"
+  ],
+  "Terndrup": [
+   "840"
+  ],
+  "Terslev": [
+   "320"
+  ],
+  "Tersløse": [
+   "340"
+  ],
+  "Them": [
+   "740"
+  ],
+  "Thorning": [
+   "740"
+  ],
+  "Thorsager": [
+   "706"
+  ],
+  "Thorshøj": [
+   "813"
+  ],
+  "Thorsminde": [
+   "661"
+  ],
+  "Thorsø": [
+   "710"
+  ],
+  "Thurø By": [
+   "479"
+  ],
+  "Thyborøn": [
+   "665"
+  ],
+  "Thyregod": [
+   "630"
+  ],
+  "Tikøb": [
+   "217"
+  ],
+  "Tim": [
+   "760"
+  ],
+  "Timring": [
+   "657"
+  ],
+  "Tinghøj": [
+   "573"
+  ],
+  "Tinglev": [
+   "580"
+  ],
+  "Tingsted": [
+   "376"
+  ],
+  "Tirstrup": [
+   "706"
+  ],
+  "Tise": [
+   "810"
+  ],
+  "Tistrup": [
+   "573"
+  ],
+  "Tisvilde": [
+   "270"
+  ],
+  "Tjebberup": [
+   "316"
+  ],
+  "Tjæreborg": [
+   "561"
+  ],
+  "Todbjerg": [
+   "751"
+  ],
+  "Tofterup": [
+   "573"
+  ],
+  "Toftlund": [
+   "550"
+  ],
+  "Toksværd": [
+   "370"
+  ],
+  "Tolne": [
+   "860"
+  ],
+  "Tommerup": [
+   "420"
+  ],
+  "Tommerup Stationsby": [
+   "420"
+  ],
+  "Toreby": [
+   "376"
+  ],
+  "Torkilstrup": [
+   "350"
+  ],
+  "Tornby": [
+   "860"
+  ],
+  "Tornemark": [
+   "370"
+  ],
+  "Torrild": [
+   "727"
+  ],
+  "Torslunde": [
+   "183"
+  ],
+  "Torup": [
+   "260"
+  ],
+  "Torø Huse": [
+   "420"
+  ],
+  "Tranbjerg": [
+   "751"
+  ],
+  "Tranebjerg": [
+   "741"
+  ],
+  "Tranum": [
+   "849"
+  ],
+  "Trelde": [
+   "607"
+  ],
+  "Trelde-Østerby": [
+   "607"
+  ],
+  "Trige": [
+   "751"
+  ],
+  "Troense": [
+   "479"
+  ],
+  "Troldhede": [
+   "760"
+  ],
+  "Trustrup": [
+   "707"
+  ],
+  "Tryggelev": [
+   "482"
+  ],
+  "Træden": [
+   "615"
+  ],
+  "Trørød": [
+   "223",
+   "230"
+  ],
+  "Tullebølle": [
+   "482"
+  ],
+  "Tulstrup": [
+   "219",
+   "746",
+   "756"
+  ],
+  "Tune": [
+   "253"
+  ],
+  "Turup": [
+   "420"
+  ],
+  "Tuse": [
+   "316"
+  ],
+  "Tved": [
+   "706"
+  ],
+  "Tvede": [
+   "730"
+  ],
+  "Tversted": [
+   "860"
+  ],
+  "Tvingstrup": [
+   "615"
+  ],
+  "Tvis": [
+   "661"
+  ],
+  "Tybjerglille Bakker": [
+   "370"
+  ],
+  "Tylstrup": [
+   "851"
+  ],
+  "Tødsø": [
+   "773"
+  ],
+  "Tølløse": [
+   "316"
+  ],
+  "Tørring": [
+   "766"
+  ],
+  "Tørsbøl": [
+   "540"
+  ],
+  "Tånum": [
+   "730"
+  ],
+  "Tårs": [
+   "860"
+  ],
+  "Tårup": [
+   "450"
+  ],
+  "Taastrup": [
+   "169"
+  ],
+  "Ubby": [
+   "326"
+  ],
+  "Udby": [
+   "316",
+   "390"
+  ],
+  "Udbyhøj Vasehuse": [
+   "730"
+  ],
+  "Udsholt Strand": [
+   "270"
+  ],
+  "Uge": [
+   "580"
+  ],
+  "Ugelbølle": [
+   "706"
+  ],
+  "Ugerløse": [
+   "316",
+   "326"
+  ],
+  "Uggelhuse": [
+   "730"
+  ],
+  "Uggerby": [
+   "860"
+  ],
+  "Uggerhalne": [
+   "851"
+  ],
+  "Uggerslev": [
+   "480"
+  ],
+  "Uglev": [
+   "671"
+  ],
+  "Uhre": [
+   "756"
+  ],
+  "Ulbjerg": [
+   "791"
+  ],
+  "Ulbølle": [
+   "479"
+  ],
+  "Uldum": [
+   "766"
+  ],
+  "Ulfborg": [
+   "661"
+  ],
+  "Ullerslev": [
+   "450"
+  ],
+  "Ullerup": [
+   "540"
+  ],
+  "Ullits": [
+   "820"
+  ],
+  "Ulsted": [
+   "851"
+  ],
+  "Ulstrup": [
+   "326",
+   "710"
+  ],
+  "Undløse": [
+   "316"
+  ],
+  "Utterslev": [
+   "360"
+  ],
+  "Uvelse": [
+   "219"
+  ],
+  "Vadum": [
+   "851"
+  ],
+  "Vallensbæk Landsby": [
+   "187"
+  ],
+  "Vallensved": [
+   "370"
+  ],
+  "Valløby": [
+   "336"
+  ],
+  "Valsgård": [
+   "846"
+  ],
+  "Valsted": [
+   "851"
+  ],
+  "Vamdrup": [
+   "621"
+  ],
+  "Vammen": [
+   "791"
+  ],
+  "Vandel": [
+   "630"
+  ],
+  "Vantinge": [
+   "430"
+  ],
+  "Varnæs": [
+   "580"
+  ],
+  "Vebbestrup": [
+   "846"
+  ],
+  "Vedde": [
+   "340"
+  ],
+  "Veddelev": [
+   "265"
+  ],
+  "Veddinge Bakker": [
+   "306"
+  ],
+  "Veddum": [
+   "846"
+  ],
+  "Vedersø": [
+   "760"
+  ],
+  "Vedskølle": [
+   "259",
+   "336"
+  ],
+  "Vedsted": [
+   "510"
+  ],
+  "Veflinge": [
+   "480"
+  ],
+  "Vegger": [
+   "820"
+  ],
+  "Vejby": [
+   "270"
+  ],
+  "Vejby Strand": [
+   "270"
+  ],
+  "Vejlby": [
+   "410"
+  ],
+  "Vejrumbro": [
+   "791"
+  ],
+  "Vejrumstad": [
+   "671"
+  ],
+  "Vejrup": [
+   "561"
+  ],
+  "Vejruplund": [
+   "440"
+  ],
+  "Vejstrup": [
+   "479"
+  ],
+  "Veksø": [
+   "240"
+  ],
+  "Vellerup": [
+   "250"
+  ],
+  "Vellerup Sommerby": [
+   "250"
+  ],
+  "Vellev": [
+   "710"
+  ],
+  "Velling": [
+   "760"
+  ],
+  "Vemb": [
+   "661"
+  ],
+  "Vemmedrup": [
+   "259"
+  ],
+  "Venslev": [
+   "250"
+  ],
+  "Verninge": [
+   "420"
+  ],
+  "Vesløs": [
+   "787"
+  ],
+  "Vestbirk": [
+   "615"
+  ],
+  "Vestbjerg": [
+   "851"
+  ],
+  "Vester Hassing": [
+   "851"
+  ],
+  "Vester Hjermitslev": [
+   "849"
+  ],
+  "Vester Hornum": [
+   "820"
+  ],
+  "Vester Hæsinge": [
+   "430"
+  ],
+  "Vester Lyng": [
+   "306"
+  ],
+  "Vester Nebel": [
+   "561",
+   "621"
+  ],
+  "Vester Skerninge": [
+   "479"
+  ],
+  "Vester Sottrup": [
+   "540"
+  ],
+  "Vester Såby": [
+   "350"
+  ],
+  "Vester Torup": [
+   "849"
+  ],
+  "Vester Vedsted": [
+   "561"
+  ],
+  "Vester Åby": [
+   "430"
+  ],
+  "Vesterby": [
+   "360"
+  ],
+  "Vestermarie": [
+   "400"
+  ],
+  "Vestervang": [
+   "183"
+  ],
+  "Vestervig": [
+   "787"
+  ],
+  "Vesterø Havn": [
+   "825"
+  ],
+  "Vetterslev": [
+   "329"
+  ],
+  "Viby": [
+   "265"
+  ],
+  "Videbæk": [
+   "760"
+  ],
+  "Vidstrup": [
+   "860"
+  ],
+  "Vig": [
+   "306"
+  ],
+  "Vigersted": [
+   "329"
+  ],
+  "Vildbjerg": [
+   "657"
+  ],
+  "Vils": [
+   "773"
+  ],
+  "Vilslev": [
+   "561"
+  ],
+  "Vilsted": [
+   "820"
+  ],
+  "Vilsund Vest": [
+   "787"
+  ],
+  "Vind": [
+   "657"
+  ],
+  "Vindblæs": [
+   "820"
+  ],
+  "Vindeballe": [
+   "492"
+  ],
+  "Vindeby": [
+   "479"
+  ],
+  "Vinderslev": [
+   "740"
+  ],
+  "Vinderup": [
+   "661"
+  ],
+  "Vinderød": [
+   "260"
+  ],
+  "Vindinge": [
+   "265",
+   "450"
+  ],
+  "Vinkel": [
+   "791"
+  ],
+  "Vipperød": [
+   "316"
+  ],
+  "Virklund": [
+   "740"
+  ],
+  "Virring": [
+   "746"
+  ],
+  "Visborg": [
+   "846"
+  ],
+  "Visby": [
+   "550"
+  ],
+  "Vissenbjerg": [
+   "420"
+  ],
+  "Vissing": [
+   "710"
+  ],
+  "Vitten": [
+   "710"
+  ],
+  "Viuf": [
+   "621"
+  ],
+  "Vivild": [
+   "707"
+  ],
+  "Vodskov": [
+   "851"
+  ],
+  "Vodstrup": [
+   "773"
+  ],
+  "Voel": [
+   "740"
+  ],
+  "Voerladegård": [
+   "746"
+  ],
+  "Voerså": [
+   "813"
+  ],
+  "Voervadsbro": [
+   "615"
+  ],
+  "Vognsild": [
+   "820"
+  ],
+  "Vojens": [
+   "510"
+  ],
+  "Voldby": [
+   "707",
+   "710"
+  ],
+  "Voldum": [
+   "710"
+  ],
+  "Vonge": [
+   "630"
+  ],
+  "Vor Frue": [
+   "265"
+  ],
+  "Vorbasse": [
+   "530"
+  ],
+  "Vorgod": [
+   "760"
+  ],
+  "Vorgod-Barde": [
+   "760"
+  ],
+  "Vrads": [
+   "740"
+  ],
+  "Vrensted": [
+   "860"
+  ],
+  "Vridsløsemagle": [
+   "169"
+  ],
+  "Vridsted": [
+   "791"
+  ],
+  "Vrinners": [
+   "706"
+  ],
+  "Vrå": [
+   "860"
+  ],
+  "Væggerløse": [
+   "376"
+  ],
+  "Værløse": [
+   "190"
+  ],
+  "Værum": [
+   "730"
+  ],
+  "Vålse": [
+   "376"
+  ],
+  "Vaarst": [
+   "851"
+  ],
+  "Ydby": [
+   "787"
+  ],
+  "Yderby Lyng": [
+   "306"
+  ],
+  "Yding": [
+   "615"
+  ],
+  "Ærøskøbing": [
+   "492"
+  ],
+  "Ødis": [
+   "621"
+  ],
+  "Ødis-Bramdrup": [
+   "621"
+  ],
+  "Ødsted": [
+   "630"
+  ],
+  "Ødum": [
+   "710"
+  ],
+  "Ølgod": [
+   "573"
+  ],
+  "Ølholm": [
+   "766"
+  ],
+  "Ølsemagle": [
+   "259"
+  ],
+  "Ølsted": [
+   "260",
+   "766"
+  ],
+  "Ølsted Strandhuse": [
+   "260"
+  ],
+  "Ølsted Sydstrand": [
+   "260"
+  ],
+  "Ølstrup": [
+   "760"
+  ],
+  "Ølstykke St.": [
+   "240"
+  ],
+  "Ølstykke-Stenløse": [
+   "240"
+  ],
+  "Øm": [
+   "350"
+  ],
+  "Ønslev": [
+   "376"
+  ],
+  "Ørby": [
+   "270"
+  ],
+  "Ørbæk": [
+   "450"
+  ],
+  "Ørnhøj": [
+   "657"
+  ],
+  "Ørslev": [
+   "329",
+   "390"
+  ],
+  "Ørsted": [
+   "420",
+   "707"
+  ],
+  "Ørting": [
+   "727"
+  ],
+  "Ørum": [
+   "707",
+   "791"
+  ],
+  "Øsby": [
+   "510"
+  ],
+  "Øsløs": [
+   "787"
+  ],
+  "Østbirk": [
+   "615"
+  ],
+  "Østengård": [
+   "630"
+  ],
+  "Øster Alling": [
+   "707"
+  ],
+  "Øster Assels": [
+   "773"
+  ],
+  "Øster Bjerregrav": [
+   "730"
+  ],
+  "Øster Bording": [
+   "740"
+  ],
+  "Øster Brønderslev": [
+   "810"
+  ],
+  "Øster Doense": [
+   "846"
+  ],
+  "Øster Hornum": [
+   "840"
+  ],
+  "Øster Hurup": [
+   "846"
+  ],
+  "Øster Højst": [
+   "550"
+  ],
+  "Øster Jølby": [
+   "773"
+  ],
+  "Øster Kippinge": [
+   "376"
+  ],
+  "Øster Lindet": [
+   "575"
+  ],
+  "Øster Lyng": [
+   "306"
+  ],
+  "Øster Snede": [
+   "766"
+  ],
+  "Øster Tørslev": [
+   "730"
+  ],
+  "Øster Ulslev": [
+   "376"
+  ],
+  "Øster Vedsted": [
+   "561"
+  ],
+  "Øster Vrøgum": [
+   "573"
+  ],
+  "Østerby": [
+   "607",
+   "849"
+  ],
+  "Østerby Havn": [
+   "825"
+  ],
+  "Østerild": [
+   "787"
+  ],
+  "Østerlars": [
+   "400"
+  ],
+  "Østermarie": [
+   "400"
+  ],
+  "Østervrå": [
+   "813"
+  ],
+  "Østrup": [
+   "480",
+   "820"
+  ],
+  "Aabybro": [
+   "849"
+  ],
+  "Åbyen": [
+   "860"
+  ],
+  "Åbyskov": [
+   "479"
+  ],
+  "Ådum": [
+   "760"
+  ],
+  "Ågerup": [
+   "265"
+  ],
+  "Ågård": [
+   "630"
+  ],
+  "Aakirkeby": [
+   "400"
+  ],
+  "Ålbæk": [
+   "813"
+  ],
+  "Åle": [
+   "766"
+  ],
+  "Aalestrup": [
+   "820"
+  ],
+  "Ålsrode": [
+   "707"
+  ],
+  "Ålum": [
+   "730"
+  ],
+  "Årby": [
+   "326"
+  ],
+  "Aarestrup": [
+   "840"
+  ],
+  "Årre": [
+   "573"
+  ],
+  "Aars": [
+   "820"
+  ],
+  "Årsdale": [
+   "400"
+  ],
+  "Årslev": [
+   "430"
+  ],
+  "Aarup": [
+   "420"
+  ],
+  "Årøsund": [
+   "510"
+  ],
+  "Åstrup": [
+   "430"
+  ],
+  "Åsum": [
+   "461"
+  ]
+ }
+}

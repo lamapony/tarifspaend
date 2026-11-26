@@ -2,12 +2,23 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { boxGuesses, placeGuesses } from "@/lib/guess";
-import { addressTown, matchesPlace, norm, searchCompanies } from "@/lib/search";
+import { addressTown, matchesPlace, norm, searchCompanies, townIndex, townPlaces, type TownIndex } from "@/lib/search";
 import type { Company } from "@/lib/types";
 
 /** A kommune the box can hand over to the kommune helper ("Aarhus" names no company, but people type their town). */
 export type Place = { code: string; name: string };
 const MAX_PLACES = 3;
+
+// Funnel 2026-11-26 (c): most towns are not kommune names (Hinnerup is in Favrskov, Nykøbing F in Guldborgsund), and a
+// typed town matched nothing and was told "Netselskabet er ikke det selskab, du køber strøm af". Danmarks Statistik's BY1
+// town list (public/data/towns.json, from data/byer.json) is fetched from the site itself once a search could be a town,
+// never on load; nothing typed is sent. A failed fetch only leaves the box as before.
+let townsLoad: Promise<TownIndex> | null = null;
+const loadTowns = () =>
+  (townsLoad ??= fetch("/data/towns.json")
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string[]>>) : {}))
+    .then(townIndex)
+    .catch(() => new Map()));
 
 /** Accessible combobox (ARIA 1.2 pattern): type to filter, arrows to move, Enter to pick. */
 export function CompanyPicker({
@@ -58,10 +69,27 @@ export function CompanyPicker({
   // company name). From three letters, kommuner whose name words start with every typed word follow the companies, as a
   // way into the kommune helper; the postal form of the town ("Aarhus C", "Kgs. Lyngby") counts (`matchesPlace`).
   const placeSearch = !!onPlace && norm((query ?? "").trim()).replace(/ /g, "").length >= 3 && query !== value.name;
-  const placeMatches = useMemo(() => {
+  const [towns, setTowns] = useState<TownIndex | null>(null);
+  useEffect(() => {
+    if (!placeSearch || towns) return;
+    let live = true;
+    loadTowns().then((t) => live && setTowns(t));
+    return () => {
+      live = false;
+    };
+  }, [placeSearch, towns]);
+  const placeMatches = useMemo((): (Place & { town?: string })[] => {
     if (!placeSearch) return [];
-    return places.filter((k) => matchesPlace(query ?? "", k.name)).slice(0, MAX_PLACES);
-  }, [query, places, placeSearch]);
+    const byName = places.filter((k) => matchesPlace(query ?? "", k.name)).slice(0, MAX_PLACES);
+    if (byName.length > 0 || !towns) return byName;
+    // Only when no kommune name matches: a town's whole name gives its kommune, once per kommune (`townPlaces`).
+    return townPlaces(query ?? "", towns)
+      .flatMap(({ code, town }) => {
+        const k = places.find((p) => p.code === code);
+        return k ? [{ ...k, town }] : [];
+      })
+      .slice(0, MAX_PLACES);
+  }, [query, places, placeSearch, towns]);
   const searching = query !== null && query !== value.name && query.trim() !== "";
   // A search that finds nothing ("Norlys", "8000") gets one option: the helper (kommune list, address finder). The
   // no-match line used to point to it ("Se hjælpen under feltet") while covering it, and leaving the box wiped the search.
@@ -322,7 +350,15 @@ export function CompanyPicker({
                 }}
                 onMouseEnter={() => setActive(i)}
               >
-                <span>Netselskaber i {k.name}</span>
+                <span className={k.town ? "py-1" : undefined}>
+                  Netselskaber i {k.name}
+                  {/* The town the visitor typed, so a namesake elsewhere ("Viby" is in Roskilde) is easy to turn down. */}
+                  {k.town && (
+                    <span className="block text-[0.875rem] text-muted" data-town={k.town}>
+                      {k.town} er en by i kommunen
+                    </span>
+                  )}
+                </span>
                 <span className="text-[0.875rem] text-muted">Kommune</span>
               </li>
             );

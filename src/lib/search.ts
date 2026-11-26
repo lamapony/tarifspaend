@@ -172,3 +172,37 @@ export const placeWords = (name: string): string[] =>
     .split(/[\s-]+/)
     .map((w) => w.replace(/[^a-z0-9]/g, ""))
     .filter((w) => w !== "");
+
+/** Town names (Danmarks Statistik BY1) by their words in `norm` spelling: "Nykøbing F" is under "nykobing f". */
+export type TownIndex = Map<string, { town: string; codes: string[] }[]>;
+
+export function townIndex(byer: Record<string, string[]>): TownIndex {
+  const index: TownIndex = new Map();
+  for (const [town, codes] of Object.entries(byer)) {
+    const key = placeWords(town).join(" ");
+    if (!key) continue;
+    const list = index.get(key) ?? [];
+    list.push({ town, codes });
+    index.set(key, list);
+  }
+  return index;
+}
+
+/**
+ * The kommuner of a town typed in the company box that is not a kommune's name ("Hinnerup" is in Favrskov, "Nykøbing F" in
+ * Guldborgsund, "Nørresundby" in Aalborg), one entry per kommune, with the town as Danmarks Statistik writes it. Only the
+ * whole town name counts, never a prefix: the box shows it from the first three letters, and "Hin" or "Nykøbing" alone
+ * must not name a kommune. An address is read by its postal town ("Storegade 1, 8382 Hinnerup"), and the words the box
+ * skips after a kommune's name (a postal district, "kommune") are skipped here too, unless the town has them ("Nykøbing M").
+ */
+export function townPlaces(query: string, index: TownIndex): { code: string; town: string }[] {
+  const raw = placeWords((addressTown(query) ?? query).trim()).join(" ");
+  const parsed = townWords(query).join(" ");
+  const out: { code: string; town: string }[] = [];
+  for (const key of new Set([raw, parsed])) {
+    for (const { town, codes } of index.get(key) ?? []) {
+      for (const code of codes) if (!out.some((x) => x.code === code)) out.push({ code, town });
+    }
+  }
+  return out;
+}

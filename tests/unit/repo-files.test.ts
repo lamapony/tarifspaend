@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "../..");
 const REQUIRED = [
-  "data/companies.json", "data/tariffs.json", "data/spot.json", "data/kommuner.json", "data/manifest.json",
+  "data/companies.json", "data/tariffs.json", "data/spot.json", "data/kommuner.json", "data/byer.json", "data/manifest.json",
   "data/manual/c-tariff-codes.json", "data/manual/crosscheck.json",
   "public/icon.svg", "public/icon-32.png", "public/icon-64.png", "public/apple-touch-icon.png", "public/og.png", "public/_headers",
   "docs/brand/mark.svg", "src/app/fonts/IBMPlexSans-latin-var.woff2",

@@ -100,6 +100,23 @@
    "rows": 105,
    "kept": 99,
    "note": "Kun navne på kommuner."
+  },
+  {
+   "id": "bynavne",
+   "publisher": "Danmarks Statistik",
+   "dataset": "BY1 (variabel BYER)",
+   "title": "Byområder og landdistrikter",
+   "url": "https://www.statistikbanken.dk/BY1",
+   "apiUrl": "https://api.statbank.dk/v1/tableinfo/BY1?lang=da&format=JSON",
+   "licence": {
+    "name": "Danmarks Statistik: kildeangivelse (CC 4.0 BY)",
+    "url": "https://www.dst.dk/da/presse/kildeangivelse"
+   },
+   "fetchedAt": "2026-11-26T12:06:32.837Z",
+   "period": "Gældende kodeliste",
+   "rows": 1912,
+   "kept": 1437,
+   "note": "Kun bynavne og deres kommunekode, så en by skrevet i feltet kan åbne kommunens netselskaber."
   }
  ],
  "counts": {

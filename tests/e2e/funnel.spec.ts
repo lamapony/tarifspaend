@@ -1571,3 +1571,47 @@ test("the 404 opens the kommune helper for a visitor who does not know their com
   await expect(box).toHaveValue(theirs.name);
   await expect(page).toHaveURL(new RegExp(`#selskab=${theirs.slug}$`));
 });
+
+// Funnel 2026-11-26 (c): most towns are not kommune names. "Hinnerup" (Favrskov) or "Nykøbing F" (Guldborgsund) matched no
+// company and no kommune and was told "Netselskabet er ikke det selskab, du køber strøm af"; an address in such a town was told
+// "Postbyen «Hinnerup» er ikke navnet på en kommune". Danmarks Statistik's town list (BY1) now offers the town's kommune.
+test("a town that is not a kommune name offers its kommune, and opens the helper on it only when tapped", async ({ page }) => {
+  const k = kommuner.find((x) => x.name === "Favrskov");
+  test.skip(!k, "no Favrskov in this snapshot");
+  const towns: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/data/towns.json")) towns.push(r.url());
+  });
+  await page.goto("/");
+  // The town list is not part of the first load.
+  expect(towns).toEqual([]);
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  for (const typed of ["Hinnerup", "Storegade 1, 8382 Hinnerup"]) {
+    await box.click();
+    await box.fill(typed);
+    const option = page.getByRole("listbox").getByRole("option", { name: /^Netselskaber i Favrskov/ });
+    await expect(option).toBeVisible();
+    await expect(option).toContainText("Hinnerup er en by i kommunen");
+    await expect(page.getByTestId("no-match")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "1 kommune" })).toHaveCount(1);
+    await box.press("Escape");
+  }
+  // Fetched once from the site itself, with nothing typed in the address.
+  expect(towns).toHaveLength(1);
+  expect(towns[0]).toMatch(/^http:\/\/localhost:\d+\/data\/towns\.json$/);
+  await box.click();
+  await box.fill("Hinnerup");
+  await expect(page.getByTestId("kommune-result")).toBeHidden();
+  await box.press("Enter");
+  await expect(page.getByLabel("Kommune")).toBeFocused();
+  await expect(page.getByLabel("Kommune").locator("option:checked")).toHaveText("Favrskov");
+  await expect(page.getByTestId("kommune-result")).toBeVisible();
+  // Still the preset: the town does not decide the company.
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+  // A big-city district that is no town of its own keeps the helper and names no kommune.
+  await box.click();
+  await box.fill("Viby J");
+  await expect(page.getByTestId("no-match")).toBeVisible();
+  await expect(page.getByRole("listbox").getByRole("option", { name: /^Netselskaber i/ })).toHaveCount(0);
+});

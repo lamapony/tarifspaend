@@ -325,3 +325,11 @@ No third-party requests, no cookies, no analytics.
   already opened the kommune helper. Under that heading, "Ved du ikke, hvilket du har? Find det ud fra kommune eller adresse"
   now links to `/#vis=kommune` (the preset, still called a preset). Static HTML, so it moves nothing after load; the guess row
   above it is unchanged. Nothing chosen or stored.
+- Funnel 2026-11-26 (c): most towns are not kommune names (Hinnerup is in Favrskov, Nykøbing F in Guldborgsund, Nørresundby in
+  Aalborg, Skjern in Ringkøbing-Skjern), and a typed town matched no company and no kommune and was told "Netselskabet er ikke
+  det selskab, du køber strøm af"; an address in such a town got "Postbyen «Hinnerup» er ikke navnet på en kommune". When no
+  kommune name matches, the town's whole name (Danmarks Statistik BY1, `data/byer.json`, 1,437 towns, `townPlaces` in
+  `src/lib/search.ts`) offers "Netselskaber i <kommune>" with "<by> er en by i kommunen" under it, once per kommune the town is
+  listed in. Never a prefix ("Nykøbing" alone names none) and never a big-city district that is no town of its own ("Viby J",
+  "Hellerup", "Valby"). The list is a file of its own, fetched from the site once a search reaches 3 letters, never on load.
+  Postcodes still name no kommune (DAWA is 410 Gone). The visitor still chooses with "Vælg"; nothing chosen or stored.
