@@ -1533,3 +1533,41 @@ test("N1 links, 404 addresses and box misses offer the N1 companies instead of a
   await expect(guess.getByRole("link")).toHaveCount(n1.length);
   for (const c of n1) await expect(guess.getByRole("link", { name: c.name, exact: true })).toBeVisible();
 });
+
+// Funnel 2026-11-26 (c): the 404 asked "Ledte du efter et netselskab?" and listed 35 names, so a visitor who does not know
+// which company is theirs (T4) had no way on but guessing a name. Like the ranking and the company page, it now opens the
+// home page's kommune helper on the preset (still called a preset); "Vælg" there names the visitor's company.
+test("the 404 opens the kommune helper for a visitor who does not know their company, with or without the bundle", async ({ page }) => {
+  const sole = kommuner.find((k) => k.companies.length === 1 && companies.some((c) => c.number === k.companies[0].number));
+  test.skip(!sole, "no kommune with one company in this snapshot");
+  const theirs = companies.find((c) => c.number === sole!.companies[0].number)!;
+  const line = page.getByTestId("notfound-kommune");
+  const link = line.getByRole("link", { name: "Find det ud fra kommune eller adresse" });
+
+  // In the static HTML: there with the bundle blocked, so it never pushes the list down after load.
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  const resp = await page.goto("/netselskab/xyzxyzxyz");
+  expect(resp?.status()).toBe(404);
+  await expect(line).toHaveText("Ved du ikke, hvilket du har? Find det ud fra kommune eller adresse");
+  await expect(link).toHaveAttribute("href", "/#vis=kommune");
+  await expect(link).toBeInViewport();
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.unroute("**/_next/static/chunks/**");
+
+  await page.goto("/netselskab/xyzxyzxyz");
+  await page.waitForLoadState("networkidle");
+  await link.click();
+  await expect(page).toHaveURL(/\/#vis=kommune$/);
+  const select = page.getByLabel("Kommune");
+  await expect(select).toBeFocused();
+  await expect(select).toBeInViewport();
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await expect(box).toHaveValue(defaultCompany.name);
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  await select.selectOption({ label: sole!.name });
+  await expect(page.getByTestId("kommune-sole")).toContainText(theirs.name);
+  await page.getByRole("button", { name: `Vælg ${theirs.name}` }).click();
+  await expect(box).toHaveValue(theirs.name);
+  await expect(page).toHaveURL(new RegExp(`#selskab=${theirs.slug}$`));
+});

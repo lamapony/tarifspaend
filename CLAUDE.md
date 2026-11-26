@@ -320,3 +320,8 @@ No third-party requests, no cookies, no analytics.
   two-character first slug word now matches on its own (never a prefix or fuzzy edit, so "ok", "se", "ra" and two-digit
   numbers still guess nothing) and scores 1.5 inside compound strings (closer than 2-edit look-alikes, while 1-edit typos
   like "n1-16" or "n1-132" still prefer their own company). Nothing chosen or stored.
+- Funnel 2026-11-26 (c): the 404 asked "Ledte du efter et netselskab?" and listed 35 company names, so a visitor who does not
+  know which company is theirs (T4) could only guess a name; the ranking (2026-11-25 (f)) and the company page (2026-11-25 (m))
+  already opened the kommune helper. Under that heading, "Ved du ikke, hvilket du har? Find det ud fra kommune eller adresse"
+  now links to `/#vis=kommune` (the preset, still called a preset). Static HTML, so it moves nothing after load; the guess row
+  above it is unchanged. Nothing chosen or stored.
