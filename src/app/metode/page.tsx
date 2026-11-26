@@ -134,7 +134,9 @@ export default function Metode() {
           Kommunehjælpen viser, hvilke netselskaber der har forbrugsmålere i kommunen (DatahubMeasuringPointStatistics, {isoDatesDa(data.kommuner.month)}). Har kun ét
           netselskab målere i kommunen, siger hjælperen, at det er dit, hvis du bor der (det gælder{" "}
           {data.kommuner.list.filter((k) => soleCompany(k) !== null).length} af de {data.kommuner.list.length} kommuner). Har ét netselskab over 99 % af målerne,
-          siger den, at det næsten sikkert er dit (det gælder {data.kommuner.list.filter((k) => mainCompany(k) !== null).length} kommuner). Ellers afgør den ikke dit
+          siger den, at det næsten sikkert er dit (det gælder {data.kommuner.list.filter((k) => mainCompany(k) !== null).length} kommuner). Har flere
+          netselskaber tilsammen over 99 % af målerne, og rykker selskaber med under 1 % på prisspændet, vises forskellen først mellem dem med over 99 % og
+          derefter for hele listen. Ellers afgør den ikke dit
           netselskab; brug adressesøgningen hos Green Power Denmark.
         </p>
       </div>

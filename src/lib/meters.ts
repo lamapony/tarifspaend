@@ -54,6 +54,29 @@ export function mainCompany(k: {
   return top.mps / total > 0.99 ? { number: top.number, mps: top.mps, total } : null;
 }
 
+/**
+ * The companies that each have at least 1 % of a kommune's consumption meters (E17) when two or more of them together
+ * hold over 99 % of the meters and at least one other company has under 1 %. Null otherwise (a sole company is
+ * `soleCompany`, one company with over 99 % is `mainCompany`).
+ *
+ * In 8 of Denmark's 98 kommuner (545,140 of 3,652,249 meters, 14.9 % in the November 2026 data, Aarhus and Odense among
+ * them), 1–2 border companies with 1–16 meters (under 1 %) lie outside the price range of the companies serving over
+ * 99 % of the kommune and drove the helper's headline gap (Aarhus: Konstant 151 at 3,39 and Dinel at 3,40 differ by
+ * 0,01 kr./kWh, while N1 131's 2 meters at 3,69 turned it into a bold 0,30 kr./kWh gap, and 0,80 in summer).
+ */
+export function majorCompanies(k: {
+  companies: { number: string; mps: number }[];
+}): { numbers: string[]; mps: number; minorMps: number; total: number } | null {
+  const withMeters = k.companies.filter((c) => c.mps > 0);
+  if (withMeters.length < 3) return null;
+  const total = withMeters.reduce((a, c) => a + c.mps, 0);
+  const major = withMeters.filter((c) => c.mps / total >= 0.01);
+  const minor = withMeters.filter((c) => c.mps / total < 0.01);
+  if (major.length < 2 || minor.length < 1) return null;
+  const mps = major.reduce((a, c) => a + c.mps, 0);
+  return mps / total > 0.99 ? { numbers: major.map((c) => c.number), mps, minorMps: total - mps, total } : null;
+}
+
 /** The kommuner with the most of the company's meters, most first (ties by name), at most `n`. */
 export function mostMeters(rows: KommuneMeters[], n = 3): KommuneMeters[] {
   return [...rows].sort((a, b) => b.mps - a.mps || a.name.localeCompare(b.name, "da")).slice(0, n);

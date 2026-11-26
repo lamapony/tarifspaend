@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andList, kommunerFor, mainCompany, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { andList, kommunerFor, mainCompany, majorCompanies, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { data } from "@/lib/data";
 
 // Shaped like data/kommuner.json. The 791/740/016 counts are from the November 2026 snapshot (Cerius has one meter in
@@ -125,6 +125,88 @@ describe("mainCompany (kommune helper: one company has over 99 % of the meters)"
       if (!m) continue;
       expect(soleCompany(k)).toBeNull();
       expect(known.has(m.number)).toBe(true);
+    }
+  });
+});
+
+describe("majorCompanies (kommune helper: 2+ companies hold over 99 % alongside <1 % spillover)", () => {
+  it("groups companies with at least 1 % each when they together hold over 99 % and <1 % rows exist", () => {
+    // Aarhus shape: Konstant 151 (67 %) + Dinel (33 %) = 202,630 of 202,632; N1 131 has 2 meters.
+    expect(
+      majorCompanies({
+        companies: [
+          { number: "151", mps: 135827 },
+          { number: "233", mps: 66803 },
+          { number: "131", mps: 2 },
+        ],
+      }),
+    ).toEqual({ numbers: ["151", "233"], mps: 202630, minorMps: 2, total: 202632 });
+    // Multiple minor companies summing under 1 %: minorMps is their sum.
+    expect(
+      majorCompanies({
+        companies: [
+          { number: "a", mps: 6000 },
+          { number: "b", mps: 3950 },
+          { number: "c", mps: 30 },
+          { number: "d", mps: 20 },
+        ],
+      }),
+    ).toEqual({ numbers: ["a", "b"], mps: 9950, minorMps: 50, total: 10000 });
+  });
+
+  it("is null for sole, main (>99 % in one), all >=1 %, zero-count extras, or <=99 % combined", () => {
+    expect(majorCompanies(list[1])).toBeNull(); // Frederiksberg: sole
+    expect(majorCompanies(list[0])).toBeNull(); // København: main (1 > 99 %)
+    expect(majorCompanies({ companies: [{ number: "a", mps: 60 }, { number: "b", mps: 40 }] })).toBeNull();
+    expect(
+      majorCompanies({
+        companies: [
+          { number: "a", mps: 60 },
+          { number: "b", mps: 40 },
+          { number: "c", mps: 0 },
+        ],
+      }),
+    ).toBeNull();
+    // Exactly 99 % combined (not over 99 %): null.
+    expect(
+      majorCompanies({
+        companies: [
+          { number: "a", mps: 500 },
+          { number: "b", mps: 490 },
+          { number: "c", mps: 5 },
+          { number: "d", mps: 5 },
+        ],
+      }),
+    ).toBeNull();
+    // Many minor companies summing above 1 %: null.
+    expect(
+      majorCompanies({
+        companies: [
+          { number: "a", mps: 500 },
+          { number: "b", mps: 485 },
+          { number: "c", mps: 5 },
+          { number: "d", mps: 5 },
+          { number: "e", mps: 5 },
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("in the snapshot: includes Aarhus and Odense, never overlaps sole or main, and every company is known", () => {
+    const byName = new Map(data.kommuner.list.map((k) => [k.name, k]));
+    expect(majorCompanies(byName.get("Aarhus")!)).toMatchObject({ numbers: ["151", "233"], minorMps: 2 });
+    expect(majorCompanies(byName.get("Odense")!)).toMatchObject({ numbers: ["543", "531"], minorMps: 1 });
+    expect(majorCompanies(byName.get("Vejle")!)).toBeNull(); // all 5 companies have >= 6 %
+    expect(majorCompanies(byName.get("København")!)).toBeNull(); // mainCompany
+    const known = new Set(data.companies.map((c) => c.number));
+    for (const k of data.kommuner.list) {
+      const m = majorCompanies(k);
+      if (!m) continue;
+      expect(soleCompany(k)).toBeNull();
+      expect(mainCompany(k)).toBeNull();
+      expect(m.mps + m.minorMps).toBe(m.total);
+      expect(m.minorMps).toBeGreaterThan(0);
+      for (const n of m.numbers) expect(known.has(n)).toBe(true);
     }
   });
 });

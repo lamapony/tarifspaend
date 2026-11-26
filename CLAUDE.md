@@ -304,3 +304,12 @@ No third-party requests, no cookies, no analytics.
   "N1-131"), and only on zero matches drops generic grid-company words ("elnet", "el-net", "el net", "net", "netselskab",
   "netselskabet"); a lone two-character stem ("N1") must match a whole name/slug word and cannot be digits only, so suppliers
   ("Norlys Elnet") and towns ("Aarhus Elnet") still match nothing. Nothing chosen or stored.
+- Funnel 2026-11-25 (p): in 8 of the 38 shared kommuner (545,140 of 3,652,249 meters, 14.9 %, Aarhus and Odense among them),
+  2–4 companies hold over 99 % of the meters while 1–2 border companies with under 1 % (1–16 meters) lie outside their price
+  range and drove the kommune helper's bold gap (Aarhus: Konstant 151 at 3,39 and Dinel at 3,40 differ by 0,01 kr./kWh, while
+  N1 131's 2 meters at 3,69 turned it into a bold 0,30 kr./kWh gap, 0,80 in summer; Odense: 0,12 became 0,36 from 1 meter).
+  When two or more companies with at least 1 % each together hold over 99 % (`majorCompanies` in `src/lib/meters.ts`), all of
+  them are priced and the remaining <1 % meters widen the range, `kommune-spread` now leads with the range and bold gap of
+  those >99 % companies and follows with the full-list range ("Med den sidste måler / de sidste N målere i listen er spændet
+  X–Y kr./kWh."). Every company row stays, nothing is chosen, and kommuner where <1 % rows stay inside the range keep the
+  plain line. `/metode` states the rule.
