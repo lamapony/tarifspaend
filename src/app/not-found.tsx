@@ -41,6 +41,15 @@ export default function NotFound() {
         <h2 id="selskaber" className="text-[1.25rem] font-semibold leading-snug">
           Ledte du efter et netselskab?
         </h2>
+        {/* Funnel 2026-11-26 (c): a visitor who does not know which company is theirs got 35 names to pick from and no
+            way to find out; the ranking (2026-11-25 (f)) and the company page (2026-11-25 (m)) already open the home page's kommune helper.
+            Same link: on the preset, still called a preset, so no company is chosen for the visitor. Static, no CLS. */}
+        <p className="mt-1 text-[0.875rem] text-muted" data-testid="notfound-kommune">
+          Ved du ikke, hvilket du har?{" "}
+          <Link href="/#vis=kommune" prefetch={false} className="inline-flex min-h-11 items-center">
+            Find det ud fra kommune eller adresse
+          </Link>
+        </p>
         <ul className="mt-3 gap-x-6 text-[1rem] sm:columns-2">
           {companies.map((c) => (
             <li key={c.number} className="break-inside-avoid">
