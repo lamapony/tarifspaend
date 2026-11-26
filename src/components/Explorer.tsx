@@ -13,7 +13,7 @@ import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { mainCompany, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { mainCompany, majorCompanies, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
@@ -251,6 +251,19 @@ export function Explorer() {
   // handful (Cerius 1 of 381,348), so the kommune all but decides the company too; the price gap is then not the decision.
   const main = kom ? mainCompany(kom) : null;
   const mainCo = main ? byNumber.get(main.number) : undefined;
+  // Funnel 2026-11-25 (p): in 8 of the 38 shared kommuner (545,140 meters, 14.9 % of Denmark, Aarhus and Odense among
+  // them), 2–4 companies hold over 99 % of the meters while 1–2 border companies with under 1 % (1–16 meters) lie
+  // outside their price range and drove the headline gap. Only used when every >99 % company is priced and the minor
+  // companies actually widen the range; every company and the full range stay on screen.
+  const major = kom ? majorCompanies(kom) : null;
+  const majorSet = major ? new Set(major.numbers) : null;
+  const majorCands = majorSet ? candidates.filter((x) => majorSet.has(x.c.number)) : [];
+  const majorSpread =
+    major && majorCands.length === major.numbers.length && majorCands.every((x) => x.price !== null)
+      ? priceSpread(majorCands.map((x) => x.price))
+      : null;
+  const splitByMinor =
+    !!major && !!spread && !!majorSpread && (majorSpread.low !== spread.low || majorSpread.high !== spread.high);
 
   return (
     <div data-explorer>
@@ -342,7 +355,31 @@ export function Explorer() {
                     {/* The decision first: does the choice change the price? Figures as printed in the rows below. */}
                     {spread && (
                       <p className="mb-2" data-testid="kommune-spread">
-                        {spread.gap === 0 ? (
+                        {splitByMinor && major && majorSpread ? (
+                          <>
+                            {majorSpread.gap === 0 ? (
+                              <>
+                                Hos de {major.numbers.length} selskaber med over 99&nbsp;% af målerne i {kom.name} er hele prisen kl.&nbsp;18–19 den
+                                samme, {fixed(majorSpread.low)}&nbsp;kr./kWh inkl. moms.
+                              </>
+                            ) : (
+                              <>
+                                Hos de {major.numbers.length} selskaber med over 99&nbsp;% af målerne i {kom.name} ligger hele prisen kl.&nbsp;18–19
+                                mellem {fixed(majorSpread.low)} og {fixed(majorSpread.high)}&nbsp;kr./kWh inkl. moms, en forskel på{" "}
+                                <span className="whitespace-nowrap font-semibold" data-figure="spread">
+                                  {fixed(majorSpread.gap)}&nbsp;kr./kWh
+                                </span>
+                                .
+                              </>
+                            )}{" "}
+                            Med {major.minorMps === 1 ? "den sidste måler" : `de sidste ${major.minorMps.toLocaleString("da-DK")} målere`} i listen er
+                            spændet{" "}
+                            <span className="whitespace-nowrap" data-figure="spread-all">
+                              {fixed(spread.low)}–{fixed(spread.high)}&nbsp;kr./kWh
+                            </span>
+                            .
+                          </>
+                        ) : spread.gap === 0 ? (
                           candidates.every((x) => x.price !== null) ? (
                             <>
                               Hele prisen kl. 18–19 er den samme, {fixed(spread.low)}&nbsp;kr./kWh inkl. moms, hos{" "}

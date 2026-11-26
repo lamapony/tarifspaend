@@ -1061,7 +1061,14 @@ test("the per-run saving sits under the answer within one scroll, equals the cal
 test("the kommune helper prices each company kl. 18–19 as the answer shows it once chosen, and says if the choice matters", async ({ page }) => {
   await page.goto("/");
   await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
-  const k = kommuner[0]; // the kommune with the most companies
+  // A multi-company kommune where every listed company has at least 1 % of the meters (e.g. Vejle, 5 companies), so
+  // the plain all-companies spread applies. Kommuner with <1 % spillover are tested separately below.
+  const k =
+    kommuner.find((x) => {
+      const m = x.companies.filter((c) => c.mps > 0);
+      const tot = m.reduce((a, c) => a + c.mps, 0);
+      return m.length > 1 && m.every((c) => c.mps / tot >= 0.01);
+    }) ?? kommuner[0];
   await page.getByLabel("Kommune").selectOption({ label: k.name });
   const res = page.getByTestId("kommune-result");
   const rows = res.getByTestId("kommune-company");
@@ -1174,6 +1181,82 @@ test("a kommune where one company has over 99 % of the meters names it as almost
   await page.getByLabel("Kommune").selectOption({ label: main!.name });
   await page.getByRole("button", { name: `Vælg ${company.name}` }).click();
   await expect(box).toHaveValue(company.name);
+});
+
+// Funnel 2026-11-25 (p): in Aarhus (202,632 meters) Konstant 151 (67 %) and Dinel (33 %) hold 202,630 meters and differ
+// by 0,01 kr./kWh, yet N1 131's 2 meters drove a bold 0,30 kr./kWh gap (0,80 in summer); in Odense 1 meter turned 0,12
+// into 0,36. When 2+ companies with >= 1 % each hold over 99 % and < 1 % rows widen the range, lead with the > 99 %
+// group's range and bold gap and keep the full-list range and every row.
+test("a kommune where 2+ companies hold over 99 % leads with their price gap instead of a few spillover meters", async ({ page }) => {
+  const aarhus = kommuner.find((k) => k.name === "Aarhus");
+  const odense = kommuner.find((k) => k.name === "Odense");
+  const aalborg = kommuner.find((k) => k.name === "Aalborg");
+  test.skip(!aarhus || !odense || !aalborg, "missing Aarhus, Odense or Aalborg in this snapshot");
+
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.fill("Aarhus");
+  await page.getByRole("option", { name: "Netselskaber i Aarhus" }).click();
+
+  const res = page.getByTestId("kommune-result");
+  const rows = res.getByTestId("kommune-company");
+  const aarhusM = aarhus!.companies.filter((c) => c.mps > 0);
+  await expect(rows).toHaveCount(aarhusM.length);
+  const spread = page.getByTestId("kommune-spread");
+  const prices = async (count: number) => {
+    const out: { mps: number; price: number }[] = [];
+    for (let i = 0; i < count; i++) {
+      const row = rows.nth(i);
+      const p = row.locator('[data-figure="price"]');
+      if ((await p.count()) === 0) continue;
+      out.push({
+        mps: Number((await row.locator('[data-figure="mps"]').innerText()).replace(/\./g, "")),
+        price: Number((await p.innerText()).replace(/\s*kr\.\/kWh$/, "").replace(",", ".")),
+      });
+    }
+    return out;
+  };
+  const aarhusRows = await prices(aarhusM.length);
+  const aarhusTot = aarhusRows.reduce((a, b) => a + b.mps, 0);
+  const aarhusMajor = aarhusRows.filter((r) => r.mps / aarhusTot >= 0.01);
+  const aarhusMinor = aarhusRows.filter((r) => r.mps / aarhusTot < 0.01);
+  const majorGap = Math.round((Math.max(...aarhusMajor.map((r) => r.price)) - Math.min(...aarhusMajor.map((r) => r.price))) * 100) / 100;
+  const allLow = Math.min(...aarhusRows.map((r) => r.price));
+  const allHigh = Math.max(...aarhusRows.map((r) => r.price));
+  const minorSum = aarhusMinor.reduce((a, b) => a + b.mps, 0);
+
+  if (allLow !== Math.min(...aarhusMajor.map((r) => r.price)) || allHigh !== Math.max(...aarhusMajor.map((r) => r.price))) {
+    await expect(spread).toContainText(`Hos de ${aarhusMajor.length} selskaber med over 99\u00a0% af målerne i Aarhus`);
+    if (majorGap > 0) {
+      await expect(spread.locator('[data-figure="spread"]')).toHaveText(`${majorGap.toFixed(2).replace(".", ",")}\u00a0kr./kWh`);
+      await expect(spread.locator('[data-figure="spread"]')).toHaveClass(/font-semibold/);
+    }
+    await expect(spread).toContainText(
+      minorSum === 1 ? "Med den sidste måler i listen" : `Med de sidste ${minorSum.toLocaleString("da-DK")} målere i listen`,
+    );
+    await expect(spread.locator('[data-figure="spread-all"]')).toHaveText(
+      `${allLow.toFixed(2).replace(".", ",")}–${allHigh.toFixed(2).replace(".", ",")}\u00a0kr./kWh`,
+    );
+  }
+  // Nothing chosen for the visitor; preset note stays until "Vælg".
+  await expect(page.getByTestId("preset-note")).toBeVisible();
+
+  // Odense: 1 minor meter uses singular Danish ("den sidste måler").
+  await page.getByLabel("Kommune").selectOption({ label: odense!.name });
+  const odenseM = odense!.companies.filter((c) => c.mps > 0);
+  await expect(rows).toHaveCount(odenseM.length);
+  const odenseRows = await prices(odenseM.length);
+  const odenseTot = odenseRows.reduce((a, b) => a + b.mps, 0);
+  const odenseMinor = odenseRows.filter((r) => r.mps / odenseTot < 0.01).reduce((a, b) => a + b.mps, 0);
+  if (odenseMinor === 1) {
+    await expect(spread).toContainText("Med den sidste måler i listen er spændet");
+  }
+
+  // Aalborg: minor N1 rows share the same price as N1 131 (inside the >99 % range), so the plain line stays.
+  await page.getByLabel("Kommune").selectOption({ label: aalborg!.name });
+  await expect(spread).not.toContainText("Med de sidste");
+  await expect(spread.locator('[data-figure="spread-all"]')).toHaveCount(0);
+  await expect(spread.locator('[data-figure="spread"]')).toHaveClass(/font-semibold/);
 });
 
 // Funnel 2026-11-24 (5): the ranking says "Nr. 1 er billigst" and invites "can I switch to nr. 1?". It cannot be done, so the
