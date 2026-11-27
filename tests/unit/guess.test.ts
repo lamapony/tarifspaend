@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { data } from "@/lib/data";
-import { GUESS_SCRIPT, LIST_PATH, boxGuesses, guessCompanies, placeGuesses, typedFromPath } from "@/lib/guess";
+import { GUESS_SCRIPT, KOMMUNE_PATH, LIST_PATH, boxGuesses, guessCompanies, guessKommuner, kommuneKey, kommuneKeys, oneOff, placeGuesses, typedFromPath } from "@/lib/guess";
+import { kommuneSlug } from "@/lib/meters";
 import { matchesPlace } from "@/lib/search";
 
 // Pinned slugs and numbers from the November 2026 data (a subset is enough for the rules).
@@ -148,14 +149,28 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
   type El = { hidden: boolean; attrs: Record<string, string>; getAttribute: (k: string) => string | null };
   const el = (attrs: Record<string, string> = {}): El => ({ hidden: true, attrs, getAttribute: (k) => attrs[k] ?? null });
   const companies = [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "da"));
-  const run = (pathname: string) => {
+  const kommuner = [...data.kommuner.list]
+    .sort((a, b) => a.name.localeCompare(b.name, "da"))
+    .map((k) => ({ slug: kommuneSlug(k.name), name: k.name, keys: kommuneKeys(k.name) }));
+  const runAll = (pathname: string) => {
     const links = companies.map((c) => el({ "data-guess-slug": c.slug, "data-guess-number": c.number }));
+    const kommuneLinks = kommuner.map((k) => el({ "data-guess-kommune": k.keys.join(" ") }));
     const listLink = el();
-    const row = { ...el(), querySelectorAll: () => links, querySelector: (q: string) => (q === "[data-guess-list]" ? listLink : null) };
+    const row = {
+      ...el(),
+      querySelectorAll: (q: string) => (q === "[data-guess-kommune]" ? kommuneLinks : links),
+      querySelector: (q: string) => (q === "[data-guess-list]" ? listLink : null),
+    };
     const document = { querySelector: (q: string) => (q === "[data-guess-row]" ? row : null) };
     new Function("document", "location", GUESS_SCRIPT)(document, { pathname });
     const shown = companies.filter((_, i) => !links[i].hidden).map((c) => c.slug);
-    return { rowShown: !row.hidden, shown, list: !listLink.hidden };
+    const kommunerShown = kommuner.filter((_, i) => !kommuneLinks[i].hidden).map((k) => k.slug);
+    return { rowShown: !row.hidden, shown, list: !listLink.hidden, kommuner: kommunerShown };
+  };
+  const run = (pathname: string) => {
+    const { kommuner: k, ...rest } = runAll(pathname);
+    expect(k, pathname).toEqual([]);
+    return rest;
   };
   // What GuessCompany decides after mount: the folder offers the ranking and no company, anything else the company guess.
   const expected = (pathname: string) =>
@@ -222,5 +237,130 @@ describe("GUESS_SCRIPT (the 404's inline script) makes the same guess as guessCo
     expect(typedFromPath("/netselskab/radius-elnt/")).toBe("radius-elnt");
     expect(typedFromPath("/netselskab/l%C3%A6s%C3%B8")).toBe("læsø");
     expect(typedFromPath("/netselskab/%zz")).toBe("%zz");
+  });
+});
+
+// Funnel 2026-11-27 (c): a kommune page address as people write it ("/kommune/kobenhavn", "/kommune/københavn",
+// "/kommune/Aarhus", "/kommune/aarhus-kommune") landed on the 404 with no guess or a wrong company ("Mente du NOE Net" for
+// Høje-Taastrup). Under the kommune folder the 404 offers the kommune page and never a company.
+describe("guessKommuner (404 under /kommune/)", () => {
+  const kommuner = [...data.kommuner.list]
+    .sort((a, b) => a.name.localeCompare(b.name, "da"))
+    .map((k) => ({ slug: kommuneSlug(k.name), name: k.name, keys: kommuneKeys(k.name) }));
+  const names = (q: string) => guessKommuner(q, kommuner).map((k) => k.name);
+  const plain = (name: string) => name.toLowerCase().replace(/æ/g, "a").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-");
+
+  it("no two kommuner share a key", () => {
+    const all = kommuner.flatMap((k) => k.keys);
+    expect(new Set(all).size).toBe(all.length);
+    expect(kommuner.length).toBe(98);
+  });
+  it("every kommune's page slug, its name, its o/a spelling and '<navn>-kommune' guess that kommune alone", () => {
+    for (const k of kommuner) {
+      for (const typed of [k.slug, k.name, k.name.toUpperCase(), plain(k.name), `${k.slug}-kommune`, `${plain(k.name)}-kommune`]) {
+        expect(names(typed), typed).toEqual([k.name]);
+      }
+    }
+  });
+  it("the usual misses name their kommune", () => {
+    expect(names("kobenhavn")).toEqual(["København"]);
+    expect(names("københavn")).toEqual(["København"]);
+    expect(names("Københavns Kommune")).toEqual(["København"]);
+    expect(names("koebenhavns-kommune")).toEqual(["København"]);
+    expect(names("kobnhavn")).toEqual(["København"]);
+    expect(names("hoje-taastrup")).toEqual(["Høje-Taastrup"]);
+    expect(names("aarhus-kommune")).toEqual(["Aarhus"]);
+    expect(names("Bornholms Regionskommune")).toEqual(["Bornholm"]);
+    expect(names("aero")).toEqual(["Ærø"]);
+    expect(names("lyngby")).toEqual(["Lyngby-Taarbæk"]);
+    expect(names("ringkobing")).toEqual(["Ringkøbing-Skjern"]);
+    expect(names("frederiksberg-kommune")).toEqual(["Frederiksberg"]);
+    // Equally close kommuner are all offered.
+    expect(names("vejlen")).toEqual(["Vejen", "Vejle"]);
+  });
+  it("a replaced letter, a town that is no kommune, or a company is no guess", () => {
+    // Hørning is a town in Skanderborg, one replaced letter from Herning.
+    for (const q of ["horning", "hinnerup", "hellerup", "kastrup", "kommune", "frederiks", "radius-elnet", "n1", "kb", ""]) {
+      expect(names(q), q).toEqual([]);
+    }
+  });
+  it("oneOff: one dropped, added or swapped letter, never a replaced one", () => {
+    expect(oneOff("vejle", "vejlen")).toBe(true);
+    expect(oneOff("kobnhavn", "kobenhavn")).toBe(true);
+    expect(oneOff("kobenhanv", "kobenhavn")).toBe(true);
+    expect(oneOff("horning", "herning")).toBe(false);
+    expect(oneOff("abc", "abc")).toBe(false);
+    expect(oneOff("abc", "abcde")).toBe(false);
+  });
+  it("kommuneKey drops a trailing kommune word and reads the Danish letters both ways", () => {
+    expect(kommuneKey("Høje-Taastrup Kommune")).toBe(kommuneKey("hoje-taastrup"));
+    expect(kommuneKey("Ærø")).toBe(kommuneKey("aero"));
+    expect(kommuneKey("Bornholms Regionskommune")).toBe("bornholms");
+  });
+});
+
+describe("GUESS_SCRIPT under /kommune/ makes the same guess as guessKommuner", () => {
+  type El = { hidden: boolean; attrs: Record<string, string>; getAttribute: (k: string) => string | null };
+  const el = (attrs: Record<string, string> = {}): El => ({ hidden: true, attrs, getAttribute: (k) => attrs[k] ?? null });
+  const companies = [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "da"));
+  const kommuner = [...data.kommuner.list]
+    .sort((a, b) => a.name.localeCompare(b.name, "da"))
+    .map((k) => ({ slug: kommuneSlug(k.name), name: k.name, keys: kommuneKeys(k.name) }));
+  const run = (pathname: string) => {
+    const links = companies.map((c) => el({ "data-guess-slug": c.slug, "data-guess-number": c.number }));
+    const kommuneLinks = kommuner.map((k) => el({ "data-guess-kommune": k.keys.join(" ") }));
+    const listLink = el();
+    const row = {
+      ...el(),
+      querySelectorAll: (q: string) => (q === "[data-guess-kommune]" ? kommuneLinks : links),
+      querySelector: (q: string) => (q === "[data-guess-list]" ? listLink : null),
+    };
+    const document = { querySelector: (q: string) => (q === "[data-guess-row]" ? row : null) };
+    new Function("document", "location", GUESS_SCRIPT)(document, { pathname });
+    return {
+      rowShown: !row.hidden,
+      companies: companies.filter((_, i) => !links[i].hidden).map((c) => c.slug),
+      kommuner: kommuner.filter((_, i) => !kommuneLinks[i].hidden).map((k) => k.slug),
+    };
+  };
+  // What GuessCompany decides after mount under the folder: kommune guesses, never a company.
+  const expected = (pathname: string) =>
+    KOMMUNE_PATH.test(pathname) ? guessKommuner(typedFromPath(pathname), kommuner).map((k) => k.slug) : null;
+
+  const inputs = new Set<string>(["", "a", "ab", "abc", "x", "kbh", "radius-elnet", "n1", "trefor", "%zz", "K%C3%B8benhavn", "K%C3%B8benhavns%20Kommune", "%C3%A6r%C3%B8", "hinnerup", "horning", "vejlen"]);
+  for (const k of kommuner) {
+    const plain = k.name.toLowerCase().replace(/æ/g, "a").replace(/ø/g, "o").replace(/å/g, "a").replace(/[^a-z0-9]+/g, "-");
+    for (const w of [k.slug, plain, encodeURIComponent(k.name), `${k.slug}-kommune`, k.name.toUpperCase().replace(/ /g, "-")]) inputs.add(w);
+    for (let i = 0; i < k.slug.length; i++) {
+      inputs.add(k.slug.slice(0, i) + k.slug.slice(i + 1));
+      inputs.add(k.slug.slice(0, i) + "x" + k.slug.slice(i + 1));
+      if (i < k.slug.length - 1) inputs.add(k.slug.slice(0, i) + k.slug[i + 1] + k.slug[i] + k.slug.slice(i + 2));
+    }
+  }
+  it(`agrees on ${inputs.size} addresses under /kommune/, with and without a trailing slash`, () => {
+    let guessed = 0;
+    for (const typed of inputs) {
+      for (const pathname of [`/kommune/${typed}`, `/kommune/${typed}/`, `/kommuner/${typed}`]) {
+        const want = expected(pathname) ?? [];
+        const got = run(pathname);
+        expect(got.kommuner, pathname).toEqual(want);
+        expect(got.companies, pathname).toEqual([]);
+        expect(got.rowShown, pathname).toBe(want.length > 0);
+      }
+      if ((expected(`/kommune/${typed}`) ?? []).length > 0) guessed++;
+    }
+    expect(guessed).toBeGreaterThan(500);
+    expect(guessed).toBeLessThan(inputs.size);
+  });
+
+  it("the kommune folder itself and deeper paths are not kommune addresses", () => {
+    for (const pathname of ["/kommune", "/kommune/", "/kommuner", "/kommune/aarhus/x", "/x/kommune/aarhus", "/kommunen/aarhus"]) {
+      expect(KOMMUNE_PATH.test(pathname), pathname).toBe(false);
+      expect(run(pathname).kommuner, pathname).toEqual([]);
+    }
+    expect(run("/kommune/kobenhavn")).toEqual({ rowShown: true, companies: [], kommuner: ["koebenhavn"] });
+    // The fault: Høje-Taastrup's plain spelling guessed NOE Net.
+    expect(guessCompanies("hoje-taastrup", companies).map((c) => c.slug)).toEqual(["noe-net"]);
+    expect(run("/kommune/hoje-taastrup")).toEqual({ rowShown: true, companies: [], kommuner: ["hoeje-taastrup"] });
   });
 });

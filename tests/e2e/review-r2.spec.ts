@@ -167,7 +167,7 @@ test.describe("404 layout shift", () => {
     });
     const first = (c: { slug: string }) => c.slug.split("-")[0];
     const shared = companies.find((c) => first(c).length >= 3 && companies.filter((x) => first(x) === first(c)).length === 2);
-    for (const path of [`/netselskab/${defaultCompany.slug.slice(0, -2)}`, ...(shared ? [`/netselskab/${first(shared)}`] : []), "/netselskab"]) {
+    for (const path of [`/netselskab/${defaultCompany.slug.slice(0, -2)}`, ...(shared ? [`/netselskab/${first(shared)}`] : []), "/netselskab", "/kommune/kobenhavn"]) {
       await page.goto(path);
       await expect(page.getByTestId("guess")).toBeVisible();
       await page.waitForLoadState("networkidle");
