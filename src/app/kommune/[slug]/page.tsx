@@ -6,9 +6,10 @@ import { SourceLine } from "@/components/SourceLine";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { companyByNumber, data } from "@/lib/data";
 import { isoDatesDa } from "@/lib/format";
-import { andList, kommuneBySlug, kommuneCompanies, kommuneSlug, mainCompany, majorCompanies, shareDa, soleCompany } from "@/lib/meters";
+import { andList, kommuneBySlug, kommuneCompanies, kommuneSlug, kommuneTowns, mainCompany, majorCompanies, shareDa, soleCompany } from "@/lib/meters";
 import { pageMeta } from "@/lib/seo";
 import { OUTLINE_BUTTON, PANEL } from "@/lib/ui";
+import byerFile from "../../../../data/byer.json";
 
 /**
  * Funnel 2026-11-27 (a): one static page per kommune, "/kommune/<navn>" (T4 from a search). A searcher who types
@@ -22,6 +23,9 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return data.kommuner.list.map((k) => ({ slug: kommuneSlug(k.name) }));
 }
+
+const byer = (byerFile as { byer: Record<string, string[]> }).byer;
+const kommuneName = (code: string) => data.kommuner.list.find((x) => x.code === code)?.name ?? null;
 
 const name = (n: string) => companyByNumber(n)?.name ?? `netselskab nr. ${n}`;
 /** "november 2026" from the meter data's month ("2026-11"). */
@@ -61,6 +65,7 @@ export default async function KommunePage({ params }: { params: Promise<{ slug: 
   const main = mainCompany(k);
   // The company the kommune names (one with meters, or one with over 99 %): its page is the next step.
   const named = companyByNumber(sole ?? main?.number ?? "");
+  const towns = kommuneTowns(k.code, byer);
   return (
     <Page>
       <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Netselskab i {k.name}</h1>
@@ -118,7 +123,48 @@ export default async function KommunePage({ params }: { params: Promise<{ slug: 
             );
           })}
         </ul>
-        <SourceLine kinds={["kommuner"]} note="Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik." />
+        {/* Funnel 2026-11-27 (b): the towns in the kommune, so a searcher who knows the town ("netselskab Hinnerup") lands
+            here and a visitor can check that their town is in this kommune. Under the list, so nothing above it moves. A name
+            listed in other kommuner too (a town over a border, or another town by that name) links their pages. */}
+        {towns.length > 0 && (
+          <>
+            <p className="mb-1 mt-4 text-[0.875rem] text-muted">Byer i {k.name}. Bor du i en af dem, er det svaret ovenfor, der gælder:</p>
+            <p className="max-w-[36rem] text-[1rem]" data-testid="kommune-page-towns">
+              {towns.map((t, i) => {
+                const others = t.others
+                  .map((c) => ({ code: c, name: kommuneName(c) }))
+                  .filter((o): o is { code: string; name: string } => o.name !== null)
+                  .sort((a, b) => a.name.localeCompare(b.name, "da"));
+                return (
+                  <span key={t.town} data-town={t.town}>
+                    {i > 0 ? ", " : ""}
+                    {t.town}
+                    {others.length > 0 && (
+                      <>
+                        {" "}
+                        (også i{" "}
+                        {others.map((o, j) => (
+                          <span key={o.code}>
+                            {j === 0 ? "" : j === others.length - 1 ? " og " : ", "}
+                            <Link href={`/kommune/${kommuneSlug(o.name)}`} prefetch={false}>
+                              {o.name}
+                            </Link>
+                          </span>
+                        ))}
+                        )
+                      </>
+                    )}
+                  </span>
+                );
+              })}
+              .
+            </p>
+          </>
+        )}
+        <SourceLine
+          kinds={towns.length > 0 ? ["kommuner", "bynavne"] : ["kommuner"]}
+          note="Antal forbrugsmålere (E17) pr. netselskab i kommunen. Kommunenavne: Danmarks Statistik."
+        />
       </section>
       <p className="mt-6 text-[1rem]">
         <Link href="/#vis=kommune" prefetch={false} className="inline-flex min-h-11 items-center">

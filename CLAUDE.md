@@ -336,3 +336,10 @@ No third-party requests, no cookies, no analytics.
   listed in. Never a prefix ("Nykøbing" alone names none) and never a big-city district that is no town of its own ("Viby J",
   "Hellerup", "Valby"). The list is a file of its own, fetched from the site once a search reaches 3 letters, never on load.
   Postcodes still name no kommune (DAWA is 410 Gone). The visitor still chooses with "Vælg"; nothing chosen or stored.
+- Funnel 2026-11-27 (b): most people know their town, not their kommune, and the kommune page (2026-11-27 (a)) named no town,
+  so a searcher for "netselskab Hinnerup" had no page to land on and a visitor could not check that their town is in the
+  kommune. Under the company list, each kommune page now lists its Danmarks Statistik BY1 towns in Danish order ("Byer i
+  Favrskov. Bor du i en af dem, er det svaret ovenfor, der gælder:"), a name listed in other kommuner too saying "(også i
+  <kommune>)" with links to their pages (`kommuneTowns` in `src/lib/meters.ts`); the Kilde adds BY1. Static HTML, read at
+  build time, never in the client bundle; the 11 kommuner with no town of their own in BY1 (København, Frederiksberg, ...)
+  show no list. Nothing above the list moves.

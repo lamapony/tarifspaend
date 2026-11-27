@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { andList, kommuneBySlug, kommuneCompanies, kommuneSlug, kommunerFor, mainCompany, majorCompanies, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { andList, kommuneBySlug, kommuneCompanies, kommuneSlug, kommuneTowns, kommunerFor, mainCompany, majorCompanies, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { data } from "@/lib/data";
+import byerJson from "../../data/byer.json";
 
 // Shaped like data/kommuner.json. The 791/740/016 counts are from the November 2026 snapshot (Cerius has one meter in
 // København, N1 016 a minority in Aalborg); the other counts are made up for the rules.
@@ -234,5 +235,29 @@ describe("kommune pages (funnel 2026-11-27 (a))", () => {
       expect(r.length).toBeGreaterThan(0);
       expect(r.reduce((a, x) => a + x.share, 0)).toBeCloseTo(100, 6);
     }
+  });
+});
+
+describe("kommuneTowns (kommune page: the towns in it)", () => {
+  const byer = { Aidt: ["710"], Hinnerup: ["710"], Svenstrup: ["330", "540", "710", "851"], Aabybro: ["849"], Ødum: ["710"] };
+  it("lists the kommune's towns in Danish order, each with the other kommuner listing that name", () => {
+    expect(kommuneTowns("710", byer)).toEqual([
+      { town: "Aidt", others: [] },
+      { town: "Hinnerup", others: [] },
+      { town: "Svenstrup", others: ["330", "540", "851"] },
+      { town: "Ødum", others: [] },
+    ]);
+    expect(kommuneTowns("849", byer)).toEqual([{ town: "Aabybro", others: [] }]);
+    expect(kommuneTowns("101", byer)).toEqual([]);
+  });
+  it("puts every BY1 town on the page of each kommune it is listed in, and on no other", () => {
+    const all = (byerJson as { byer: Record<string, string[]> }).byer;
+    // Favrskov (710): Hinnerup is the town the box maps to it (funnel 2026-11-26 (c)).
+    expect(kommuneTowns("710", all).map((t) => t.town)).toContain("Hinnerup");
+    for (const k of data.kommuner.list) {
+      for (const t of kommuneTowns(k.code, all)) expect(all[t.town]).toContain(k.code);
+    }
+    const placed = data.kommuner.list.reduce((n, k) => n + kommuneTowns(k.code, all).length, 0);
+    expect(placed).toBe(Object.values(all).reduce((n, codes) => n + codes.length, 0));
   });
 });

@@ -137,3 +137,16 @@ export function kommuneCompanies(k: { companies: { number: string; mps: number }
     .map((c) => ({ number: c.number, mps: c.mps, share: (c.mps / total) * 100 }))
     .sort((a, b) => b.mps - a.mps || a.number.localeCompare(b.number));
 }
+
+/**
+ * The towns Danmarks Statistik lists in a kommune (BY1, `data/byer.json`), in Danish name order, each with the codes of the
+ * other kommuner that list a town by the same name (a town split over a border, or another town with that name), in the
+ * order given. A searcher who knows the town, not the kommune ("netselskab Hinnerup"), had no page to land on: the kommune
+ * page named no town, so it could not be found by one and a visitor could not check that their town is in the kommune.
+ */
+export function kommuneTowns(code: string, byer: Record<string, string[]>): { town: string; others: string[] }[] {
+  return Object.entries(byer)
+    .filter(([, codes]) => codes.includes(code))
+    .map(([town, codes]) => ({ town, others: codes.filter((c) => c !== code) }))
+    .sort((a, b) => a.town.localeCompare(b.town, "da"));
+}

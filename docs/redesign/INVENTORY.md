@@ -94,7 +94,10 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
   <company>" to its page (sole or over 99 % only); when 2+ companies have meters, the address-finder caveat (elnet.dk) and
   `kommune-page-compare` "Sammenlign hele prisen kl. 18–19 hos de N selskaber" (`/#vis=kommune&kommune=<slug>`: the home
   helper opens on that kommune, the preset stays a preset); `kommune-page-company` rows, most meters first, name linked to
-  the company page, "<n> målere (<share> %)"; source line `kommuner`. Below the panel: "Find dit netselskab ud fra en anden
+  the company page, "<n> målere (<share> %)"; then `kommune-page-towns` (funnel 2026-11-27 (b), `kommuneTowns`): 14 px
+  muted "Byer i <kommune>. Bor du i en af dem, er det svaret ovenfor, der gælder:" and every BY1 town in the kommune, Danish
+  order, one `data-town` each, a name listed in other kommuner too followed by "(også i <kommune>)" linked to their pages;
+  hidden for the 11 kommuner with no BY1 town of their own; source line `kommuner` (+ `bynavne` with the list). Below the panel: "Find dit netselskab ud fra en anden
   kommune eller adresse" (`/#vis=kommune`). No price on the page: meter counts do not depend on the visitor's date.
 - Title "Netselskab i <kommune>: hvem ejer elnettet | Tarifspænd"; description = the answer + the meter month. In the
   sitemap (monthly, 0.5). Linked from every kommune name in a company page's "Har målere i …" list.
