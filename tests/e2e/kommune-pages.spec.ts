@@ -101,3 +101,49 @@ test("an unknown kommune page is the 404", async ({ page }) => {
   const res = await page.goto("/kommune/findes-ikke");
   expect(res?.status()).toBe(404);
 });
+
+// Funnel 2026-11-27 (c): a kommune address as people write it (ø as o, the Danish letters, capitals, "-kommune") landed on
+// the 404 with no guess or a wrong company ("Mente du NOE Net" for /kommune/hoje-taastrup). Under the kommune folder the 404
+// now offers the kommune page, in the static HTML (shown by the inline script before the first paint) and after mount alike.
+test("a mistyped kommune address offers its kommune page and no company, with or without the bundle", async ({ page }) => {
+  const kbh = kommuner.find((k) => k.name === "København");
+  const hoeje = kommuner.find((k) => k.name === "Høje-Taastrup");
+  test.skip(!kbh || !hoeje, "København or Høje-Taastrup missing in this snapshot");
+  const cases: [string, string, string][] = [
+    ["/kommune/kobenhavn", "København", "/kommune/koebenhavn"],
+    ["/kommune/K%C3%B8benhavns-Kommune", "København", "/kommune/koebenhavn"],
+    ["/kommune/hoje-taastrup", "Høje-Taastrup", "/kommune/hoeje-taastrup"],
+    ["/kommune/Aarhus-kommune/", "Aarhus", "/kommune/aarhus"],
+  ];
+  for (const blocked of [true, false]) {
+    if (blocked) await page.route("**/_next/static/chunks/**", (route) => route.abort());
+    else await page.unroute("**/_next/static/chunks/**");
+    for (const [path, name, href] of cases) {
+      const resp = await page.goto(path);
+      expect(resp?.status(), path).toBe(404);
+      if (!blocked) await page.waitForLoadState("networkidle");
+      const guess = page.getByTestId("guess");
+      await expect(guess, path).toBeVisible();
+      await expect(guess.getByRole("link"), path).toHaveCount(1);
+      const link = guess.getByRole("link", { name: `Netselskab i ${name}`, exact: true });
+      await expect(link, path).toHaveAttribute("href", href);
+      await expect(link).toBeInViewport();
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+  }
+  await page.goto("/kommune/kobenhavn");
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("guess").getByRole("link", { name: "Netselskab i København" }).click();
+  await expect(page).toHaveURL(/\/kommune\/koebenhavn$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Netselskab i København");
+});
+
+test("a far miss under /kommune/ shows no guess row, and a company address keeps its company guess", async ({ page }) => {
+  await page.goto("/kommune/xyzxyzxyz");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("guess")).toBeHidden();
+  const c = companies[0];
+  await page.goto(`/netselskab/${c.slug.slice(0, -1)}`);
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByTestId("guess").getByRole("link", { name: /^Netselskab i / })).toHaveCount(0);
+});

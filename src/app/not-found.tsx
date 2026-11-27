@@ -3,7 +3,8 @@ import Link from "next/link";
 import { GuessCompany } from "@/components/GuessCompany";
 import { Page } from "@/components/Site";
 import { data } from "@/lib/data";
-import { GUESS_SCRIPT } from "@/lib/guess";
+import { GUESS_SCRIPT, kommuneKeys } from "@/lib/guess";
+import { kommuneSlug } from "@/lib/meters";
 
 export const metadata: Metadata = {
   title: "Siden findes ikke | Tarifspænd",
@@ -17,11 +18,15 @@ export default function NotFound() {
   // Most broken links point at a company page with a mistyped name, so the 404 lists every company page (static links,
   // no JavaScript needed).
   const companies = [...data.companies].sort((a, b) => a.name.localeCompare(b.name, "da"));
+  // A mistyped kommune page address ("/kommune/kobenhavn") is offered its kommune page (GuessCompany, KOMMUNE_PATH).
+  const kommuner = [...data.kommuner.list]
+    .sort((a, b) => a.name.localeCompare(b.name, "da"))
+    .map((k) => ({ slug: kommuneSlug(k.name), name: k.name, keys: kommuneKeys(k.name) }));
   return (
     <Page>
       <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-[2.25rem]">Siden findes ikke</h1>
       <p className="mt-2 text-[1rem] text-muted">Adressen er forkert, eller siden er flyttet.</p>
-      <GuessCompany companies={companies.map((c) => ({ slug: c.slug, name: c.name, number: c.number }))} />
+      <GuessCompany companies={companies.map((c) => ({ slug: c.slug, name: c.name, number: c.number }))} kommuner={kommuner} />
       {/* Shows the guess from the address before the first paint, so it does not push the links below down later. */}
       <script dangerouslySetInnerHTML={{ __html: GUESS_SCRIPT }} />
       {/* The two ways back as 44 px rows, not inline links in a sentence. */}

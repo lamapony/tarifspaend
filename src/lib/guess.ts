@@ -144,6 +144,78 @@ export function typedFromPath(pathname: string): string {
  */
 export const LIST_PATH = /^\/netselskab(?:er)?\/*$/i;
 
+/**
+ * Funnel 2026-11-27 (c): a kommune page address ("/kommune/<navn>", 2026-11-27 (a)) as people write it. The pages use
+ * æ -> ae, ø -> oe, å -> aa ("/kommune/koebenhavn"), but 25 of the 98 names are just as often written with o and a
+ * ("kobenhavn", "hoje-taastrup", "ringkobing-skjern"), with the Danish letters ("københavn"), in capitals ("Aarhus") or
+ * with "kommune" after the name ("aarhus-kommune"). Each landed on the 404 with no guess or with a wrong company ("Mente
+ * du NOE Net" for Høje-Taastrup, Cerius and Radius for "aarhus-kommune"). Under the kommune folder the 404 now offers the
+ * kommune page and never a company.
+ */
+export const KOMMUNE_PATH = /^\/kommuner?\/+[^/]+\/*$/i;
+
+/**
+ * The comparison key of a kommune name or a typed address word: lower case, the Danish letters as their usual ASCII pairs,
+ * a trailing "kommune" / "regionskommune" dropped, then aa, ae and oe read as a, a and o and hyphens removed, so the
+ * page spelling ("hoeje-taastrup") and the plain one ("hoje-taastrup", "Høje Taastrup") meet. Unique over the 98 names
+ * (unit test). Also read by GUESS_SCRIPT, which repeats it.
+ */
+export function kommuneKey(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/æ/g, "ae")
+    .replace(/ø/g, "oe")
+    .replace(/å/g, "aa")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .replace(/-(?:regions)?kommune$/, "")
+    .replace(/aa/g, "a")
+    .replace(/ae/g, "a")
+    .replace(/oe/g, "o")
+    .replace(/-/g, "");
+}
+
+/** A kommune's keys: its whole name, then each part of a hyphenated name of four letters or more ("Lyngby", "Ringkøbing"). */
+export function kommuneKeys(name: string): string[] {
+  const parts = name.split(/[-\s]+/);
+  const own = parts.length > 1 ? parts.map(kommuneKey).filter((p) => p.length >= 4) : [];
+  return [kommuneKey(name), ...own];
+}
+
+/**
+ * True when `a` and `b` differ by one dropped or added letter, or two swapped neighbours. A replaced letter does not count:
+ * that is how real towns differ from a kommune's name (Hørning and Herning), the same rule as `placeGuesses`.
+ */
+export function oneOff(a: string, b: string): boolean {
+  if (a.length === b.length) {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return i < a.length - 1 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+  }
+  const [s, l] = a.length < b.length ? [a, b] : [b, a];
+  if (l.length - s.length !== 1) return false;
+  let i = 0;
+  while (i < s.length && s[i] === l[i]) i++;
+  return s.slice(i) === l.slice(i + 1);
+}
+
+/**
+ * The kommune pages a 404 address under the kommune folder most likely meant. An exact key (whole name or a part) wins;
+ * else one dropped, added or swapped letter with the same first letter ("koebenhavns-kommune", "kobnhavn", "odense-c"),
+ * from four letters. More than three equally close kommuner is no guess, as for companies.
+ */
+export function guessKommuner<K extends { keys: string[] }>(raw: string, kommuner: K[]): K[] {
+  const typed = kommuneKey(raw);
+  if (typed.length < 3) return [];
+  const exact = kommuner.filter((k) => k.keys.includes(typed));
+  if (exact.length > 0) return exact.length > MAX_GUESSES ? [] : exact;
+  if (typed.length < 4) return [];
+  const near = kommuner.filter((k) => k.keys.some((w) => w[0] === typed[0] && oneOff(typed, w)));
+  return near.length > MAX_GUESSES ? [] : near;
+}
+
 // The 404 guess used to be added after the bundle mounted, above the two ways back and the company list, so on a phone
 // everything under it jumped down (CLS 0.10 for "/netselskab/trefor" at 375 px) just as the visitor reached for a link.
 // Now the static 404 prints the "Mente du" row with one hidden link per company (GuessCompany), and this inline script,
@@ -157,6 +229,22 @@ export const GUESS_SCRIPT = [
   `if(/`,
   LIST_PATH.source,
   `/i.test(location.pathname)){var a=r.querySelector("[data-guess-list]");if(a){a.hidden=false;r.hidden=false}return}`,
+  `function O(a,b){var i=0,s,l;if(a.length===b.length){while(i<a.length&&a.charAt(i)===b.charAt(i))i++;`,
+  `return i<a.length-1&&a.charAt(i)===b.charAt(i+1)&&a.charAt(i+1)===b.charAt(i)&&a.slice(i+2)===b.slice(i+2)}`,
+  `if(a.length<b.length){s=a;l=b}else{s=b;l=a}if(l.length-s.length!==1)return false;`,
+  `while(i<s.length&&s.charAt(i)===l.charAt(i))i++;return s.slice(i)===l.slice(i+1)}`,
+  `if(/`,
+  KOMMUNE_PATH.source,
+  `/i.test(location.pathname)){var K=r.querySelectorAll("[data-guess-kommune]"),q=location.pathname.replace(/\\/+$/,"").split("/").pop()||"",e=[],z=[],o,y;`,
+  `try{q=decodeURIComponent(q)}catch(e2){}`,
+  `q=q.toLowerCase().replace(/\\u00e6/g,"ae").replace(/\\u00f8/g,"oe").replace(/\\u00e5/g,"aa").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")`,
+  `.replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").replace(/-(?:regions)?kommune$/,"").replace(/aa/g,"a").replace(/ae/g,"a").replace(/oe/g,"o").replace(/-/g,"");`,
+  `if(q.length<3)return;`,
+  `for(o=0;o<K.length;o++){y=K[o].getAttribute("data-guess-kommune").split(" ");if(y.indexOf(q)>=0)e.push(K[o]);`,
+  `else if(q.length>=4)for(var u=0;u<y.length;u++)if(y[u].charAt(0)===q.charAt(0)&&O(q,y[u])){z.push(K[o]);break}}`,
+  `if(e.length)z=e;if(!z.length||z.length>`,
+  String(MAX_GUESSES),
+  `)return;for(o=0;o<z.length;o++)z[o].hidden=false;r.hidden=false;return}`,
   `var l=r.querySelectorAll("[data-guess-slug]"),s=location.pathname.replace(/\\/+$/,"").split("/").pop()||"";`,
   `try{s=decodeURIComponent(s)}catch(e){}`,
   `var t=s.toLowerCase().trim().replace(/[\\s_]+/g,"-").replace(/\\u00e6/g,"ae").replace(/\\u00f8/g,"oe").replace(/\\u00e5/g,"aa").replace(/[^a-z0-9-]/g,"");`,

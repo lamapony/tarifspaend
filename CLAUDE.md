@@ -343,3 +343,11 @@ No third-party requests, no cookies, no analytics.
   <kommune>)" with links to their pages (`kommuneTowns` in `src/lib/meters.ts`); the Kilde adds BY1. Static HTML, read at
   build time, never in the client bundle; the 11 kommuner with no town of their own in BY1 (København, Frederiksberg, ...)
   show no list. Nothing above the list moves.
+- Funnel 2026-11-27 (c): the kommune pages spell æ, ø, å as ae, oe, aa ("/kommune/koebenhavn"), but 25 of the 98 names are as
+  often written with o and a ("kobenhavn", "hoje-taastrup"), and people also type the Danish letters, capitals or "-kommune".
+  Each landed on the 404 with no guess or a wrong company ("Mente du NOE Net" for "/kommune/hoje-taastrup", Cerius and Radius
+  for "/kommune/aarhus-kommune"). Under the kommune folder (`KOMMUNE_PATH` in `src/lib/guess.ts`) the 404 now offers "Mente du
+  **Netselskab i <kommune>**" and never a company: an exact `kommuneKey` (aa/ae/oe read as a/a/o, trailing "kommune" dropped;
+  the whole name or a hyphen part of four letters or more, so "lyngby" offers Lyngby-Taarbæk) wins, else one dropped, added
+  or swapped letter with the same first letter (`oneOff`, never a replaced letter: "horning" offers no Herning). Static HTML
+  with one hidden link per kommune, shown by `GUESS_SCRIPT` before the first paint (unit test: same result as `guessKommuner`).
