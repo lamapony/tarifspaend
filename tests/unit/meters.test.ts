@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andList, kommunerFor, mainCompany, majorCompanies, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { andList, kommuneBySlug, kommuneCompanies, kommuneSlug, kommunerFor, mainCompany, majorCompanies, mostMeters, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { data } from "@/lib/data";
 
 // Shaped like data/kommuner.json. The 791/740/016 counts are from the November 2026 snapshot (Cerius has one meter in
@@ -207,6 +207,32 @@ describe("majorCompanies (kommune helper: 2+ companies hold over 99 % alongside 
       expect(m.mps + m.minorMps).toBe(m.total);
       expect(m.minorMps).toBeGreaterThan(0);
       for (const n of m.numbers) expect(known.has(n)).toBe(true);
+    }
+  });
+});
+
+describe("kommune pages (funnel 2026-11-27 (a))", () => {
+  it("each kommune name gets a plain ASCII address, unique over the snapshot, that leads back to it", () => {
+    expect(kommuneSlug("København")).toBe("koebenhavn");
+    expect(kommuneSlug("Lyngby-Taarbæk")).toBe("lyngby-taarbaek");
+    expect(kommuneSlug("Ærø")).toBe("aeroe");
+    expect(kommuneSlug("Tårnby")).toBe("taarnby");
+    const slugs = data.kommuner.list.map((k) => kommuneSlug(k.name));
+    expect(new Set(slugs).size).toBe(data.kommuner.list.length);
+    for (const s of slugs) expect(s).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    for (const k of data.kommuner.list) expect(kommuneBySlug(kommuneSlug(k.name), data.kommuner.list)).toBe(k);
+    expect(kommuneBySlug("findes-ikke", data.kommuner.list)).toBeUndefined();
+  });
+  it("lists the companies with meters, most first, with shares that add up to 100", () => {
+    const [kbh] = list;
+    const rows = kommuneCompanies(kbh);
+    expect(rows.map((r) => r.number)).toEqual(["791", "740"]);
+    expect(rows[1].share).toBeCloseTo((1 / 381348) * 100, 9);
+    expect(kommuneCompanies(list[5]).map((r) => r.number)).toEqual(["740"]); // 0 meters left out
+    for (const k of data.kommuner.list) {
+      const r = kommuneCompanies(k);
+      expect(r.length).toBeGreaterThan(0);
+      expect(r.reduce((a, x) => a + x.share, 0)).toBeCloseTo(100, 6);
     }
   });
 });

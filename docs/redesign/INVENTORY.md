@@ -16,7 +16,7 @@ Legend: **[fig]** shows figures from `data/` or `src/lib/constants.ts` (must sit
 | Header | Approved mark (`Mark.tsx`, 18 px) + live "Tarifspænd" linking to `/` (aria-label "Tarifspænd, forside"); nav "Netselskaber" (`/netselskaber`), "Metode" (`/metode`), each 44 px tall. Surface background, hairline under. |
 | Footer | Bold "Uafhængigt værktøj. Ikke tilknyttet Energinet eller netselskaberne." (`FOOTER_DISCLAIMER`); "Tariffer pr. <asOf> fra Energinets DataHub-prisliste" + the licence line verbatim; "Ingen cookies, ingen sporing …" + link "Sådan regner vi" (`/metode`). |
 | Head | Per-page title, description, canonical; OG/Twitter card (`/og.png` 1200×630); icons `icon.svg`, `icon-32/64.png`, `apple-touch-icon.png`; `theme-color` light/dark; `robots` noindex until `NEXT_PUBLIC_SITE_URL` is a real domain. |
-| Files | `robots.txt` (disallow all until real domain), `sitemap.xml` (`/`, `/netselskaber`, `/metode`, 35 company pages, lastmod = asOf), `_headers` (security headers, no third-party). |
+| Files | `robots.txt` (disallow all until real domain), `sitemap.xml` (`/`, `/netselskaber`, `/metode`, 35 company pages, 98 kommune pages, lastmod = asOf), `_headers` (security headers, no third-party). |
 | Dark mode | Every token has a dark value (`globals.css`); mark bars switch to mid petrol. |
 
 ## `/` Home (`src/app/page.tsx`, `Explorer.tsx`)
@@ -83,6 +83,21 @@ Elbil preset. Picker, kommune select, season toggle, prev/next and presets do no
 - "Andre takster i selskabets prisliste, som ikke er lagt til" (extras, with periods and runs) when present.
 - "Krydstjek: <result>" when recorded; source line (pricelist, GLN, ChargeType D03).
 - Metadata: title "<navn>: nettarif time for time | Tarifspænd" (no season), description with the 18-hour price ekskl. moms and the seasons present.
+
+## `/kommune/[slug]` Kommune page (98 pages, `src/app/kommune/[slug]/page.tsx`, funnel 2026-11-27 (a))
+
+- For a searcher who knows the kommune, not the company (T4 from a search, works without JavaScript). Address: the kommune
+  name in ASCII (`kommuneSlug` in `src/lib/meters.ts`: "koebenhavn", "lyngby-taarbaek", "aeroe"); unknown names are the 404.
+- H1 "Netselskab i <kommune>", lead "Forbrugsmålere pr. netselskab i kommunen, <month>."; one panel **[fig]**:
+  `kommune-page-answer` in the helper's words (sole company, over 99 %, the over-99 % group, else "N netselskaber har
+  forbrugsmålere i …: … Hvilket af dem du har, afhænger af adressen."); `kommune-page-next` outlined button "Se prisen hos
+  <company>" to its page (sole or over 99 % only); when 2+ companies have meters, the address-finder caveat (elnet.dk) and
+  `kommune-page-compare` "Sammenlign hele prisen kl. 18–19 hos de N selskaber" (`/#vis=kommune&kommune=<slug>`: the home
+  helper opens on that kommune, the preset stays a preset); `kommune-page-company` rows, most meters first, name linked to
+  the company page, "<n> målere (<share> %)"; source line `kommuner`. Below the panel: "Find dit netselskab ud fra en anden
+  kommune eller adresse" (`/#vis=kommune`). No price on the page: meter counts do not depend on the visitor's date.
+- Title "Netselskab i <kommune>: hvem ejer elnettet | Tarifspænd"; description = the answer + the meter month. In the
+  sitemap (monthly, 0.5). Linked from every kommune name in a company page's "Har målere i …" list.
 
 ## `/netselskaber` Leaderboard
 - H1 "Nettarif kl. 18 hos alle netselskaber"; lead (C-kunder, gældende asOf, ekskl. moms, nr. 1 lowest, other parts equal per zone).

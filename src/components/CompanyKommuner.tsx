@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { SourceLine } from "@/components/SourceLine";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { companyByNumber, data } from "@/lib/data";
-import { andList, kommunerFor, mostMeters, shareDa } from "@/lib/meters";
+import { andList, kommuneSlug, kommunerFor, mostMeters, shareDa } from "@/lib/meters";
 
 /**
  * Company page (T5, "is this my company?"): where the company has consumption meters. The summary names the kommuner
@@ -51,7 +51,10 @@ export function CompanyKommuner({ number }: { number: string }) {
         <ul className={shared ? "space-y-2" : "space-y-1"}>
           {rows.map((r) => (
             <li key={r.code} className="flex flex-wrap justify-between gap-x-3" data-kommune={r.code}>
-              <span>{r.name}</span>
+              {/* Funnel 2026-11-27 (a): the kommune's own page names the company it all but decides, or every candidate. */}
+              <Link href={`/kommune/${kommuneSlug(r.name)}`} prefetch={false}>
+                {r.name}
+              </Link>
               <span className="text-[0.875rem] text-muted">
                 <span data-figure="mps">{r.mps.toLocaleString("da-DK")}</span> {r.mps === 1 ? "måler" : "målere"}{" "}
                 <span className="whitespace-nowrap">({shareDa(r.share)} %)</span>

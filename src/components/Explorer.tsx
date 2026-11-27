@@ -13,7 +13,7 @@ import { SourceLine } from "@/components/SourceLine";
 import { ChartNotes, TariffChart } from "@/components/TariffChart";
 import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
-import { mainCompany, majorCompanies, priceSpread, shareDa, soleCompany } from "@/lib/meters";
+import { kommuneBySlug, mainCompany, majorCompanies, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
 import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
@@ -45,7 +45,7 @@ function defaultIsLargest(): boolean {
 /** The state link: the company, and the season only when the visitor chose one (else the row in force on opening). */
 const linkHash = (c: Company, s: Season | null) => `#selskab=${c.slug}${s ? `&saeson=${s}` : ""}`;
 
-function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string; move?: MoveInputs | null } {
+function readHash(): { ours: boolean; slug?: string; season?: Season; show?: string; move?: MoveInputs | null; kommune?: string } {
   if (typeof window === "undefined") return { ours: false };
   const p = new URLSearchParams(window.location.hash.slice(1));
   const season = p.get("saeson");
@@ -60,6 +60,8 @@ function readHash(): { ours: boolean; slug?: string; season?: Season; show?: str
     show: p.get("vis") ?? undefined,
     // The calculator inputs a "Del linket" link carries (&flyt=elbil&kwh=40&gange=5), else null.
     move: readMoveParams(p),
+    // A kommune page's "Sammenlign hele prisen" (`#vis=kommune&kommune=aarhus`): the helper opens on that kommune.
+    kommune: p.get("kommune")?.toLowerCase() ?? undefined,
   };
 }
 
@@ -130,7 +132,12 @@ export function Explorer() {
       // "Beregn besparelsen" on a company page links here with vis=flyt: bring the calculator into view.
       if (h.show === "flyt") setReveal("flyt");
       // The ranking's visitor who does not know their company: open the kommune helper on the preset, still called a preset.
-      else if (h.show === "kommune" && !h.slug) setReveal("kommune");
+      // A kommune page names its kommune (funnel 2026-11-27 (a)); an unknown name leaves the select as it was.
+      else if (h.show === "kommune" && !h.slug) {
+        const k = h.kommune ? kommuneBySlug(h.kommune, data.kommuner.list) : undefined;
+        if (k) setKommune(k.code);
+        setReveal("kommune");
+      }
       // A "Del linket" link that carries a calculation (&flyt=…) was sent for that saving, which opened 1.94 screens down
       // on a phone (1.42 at 768, 1.05 at 1440): open on it. Only on load, so Back to such an entry never jumps, and not
       // under the unknown-link notice, which the visitor must read first.

@@ -103,3 +103,37 @@ export function priceSpread(prices: (number | null)[]): { low: number; high: num
   const high = Math.max(...known);
   return { low: low / 100, high: high / 100, gap: (high - low) / 100 };
 }
+
+/**
+ * A kommune's page address: "Aarhus" -> "aarhus", "København" -> "koebenhavn", "Lyngby-Taarbæk" -> "lyngby-taarbaek",
+ * "Ærø" -> "aeroe". Plain ASCII, so a searcher or a shared link never meets a percent-encoded path; unique over the 98
+ * names (unit test).
+ */
+export function kommuneSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/æ/g, "ae")
+    .replace(/ø/g, "oe")
+    .replace(/å/g, "aa")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** The kommune whose page address is `slug`, or undefined. */
+export function kommuneBySlug<K extends { name: string }>(slug: string, list: K[]): K | undefined {
+  return list.find((k) => kommuneSlug(k.name) === slug);
+}
+
+/**
+ * A kommune's companies with consumption meters (E17), most meters first (ties by number), with their share of the
+ * kommune's meters (0–100). Companies with 0 meters are left out, as everywhere else.
+ */
+export function kommuneCompanies(k: { companies: { number: string; mps: number }[] }): OtherMeters[] {
+  const withMeters = k.companies.filter((c) => c.mps > 0);
+  const total = withMeters.reduce((a, c) => a + c.mps, 0);
+  return withMeters
+    .map((c) => ({ number: c.number, mps: c.mps, share: (c.mps / total) * 100 }))
+    .sort((a, b) => b.mps - a.mps || a.number.localeCompare(b.number));
+}

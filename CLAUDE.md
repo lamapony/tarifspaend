@@ -46,6 +46,9 @@ No third-party requests, no cookies, no analytics.
 - An address typed in the company box ("Vestergade 12, 8000 Aarhus C") is read by its postal town, the words after the last
   postnummer (`addressTown` in src/lib/search.ts), so it offers that kommune; a postal town that is no kommune name says so
   ("Postbyen «Hellerup» er ikke navnet på en kommune."), never the supplier note. A postnummer alone still names no kommune.
+- Each kommune has a static page, `/kommune/<ascii-navn>` (`kommuneSlug`), answering "which company?" from the E17 meter
+  counts in the helper's words, with no price (prices depend on the visitor's date, meter counts do not); where 2+ companies
+  have meters it opens the home helper on that kommune (`#vis=kommune&kommune=<slug>`), the preset still a preset.
 - The kommune helper prices each listed company with the whole price kl. 18–19 inkl. moms it shows once chosen (same season),
   and opens with the range across them ("ligger mellem X og Y kr./kWh ..., en forskel på Z"), or "den samme ... så det ændrer
   ikke prisen" only when every listed company is priced. A row published as 0 gets no price and no conclusion is drawn over it.

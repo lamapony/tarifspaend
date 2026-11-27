@@ -18,7 +18,7 @@ async function axe(page: Page) {
   expect(serious.map((v) => v.id), summary.join("\n")).toEqual([]);
 }
 
-for (const path of ["/", "/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, `/netselskab/${flagged.slug}`, "/findes-ikke"]) {
+for (const path of ["/", "/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, `/netselskab/${flagged.slug}`, "/kommune/vejle", "/kommune/koebenhavn", "/findes-ikke"]) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
     await axe(page);
@@ -79,7 +79,7 @@ test("axe: dark mode", async ({ page }) => {
 
 test("reflow at 320 px: no horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const p of ["/", "/netselskaber", `/netselskab/${longest.slug}`, "/metode"]) {
+  for (const p of ["/", "/netselskaber", `/netselskab/${longest.slug}`, "/metode", "/kommune/ringkoebing-skjern"]) {
     await page.goto(p);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(320);
   }

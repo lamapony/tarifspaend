@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const out = path.resolve(__dirname, "../../out");
-import { companies, defaultCompany } from "./live-data";
+import { companies, defaultCompany, kommuner } from "./live-data";
+import { kommuneSlug } from "../../src/lib/meters";
 
 const other = companies.find((c) => c.number !== defaultCompany.number)!;
 const last = companies[companies.length - 1];
@@ -12,7 +13,9 @@ test("static export contains every page, sitemap and robots", async () => {
   for (const f of ["index.html", "netselskaber.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "icon-32.png", "icon-64.png", "apple-touch-icon.png"]) expect(existsSync(path.join(out, f)), f).toBe(true);
   for (const c of companies) expect(existsSync(path.join(out, "netselskab", `${c.slug}.html`)), c.slug).toBe(true);
   const sitemap = readFileSync(path.join(out, "sitemap.xml"), "utf8");
-  expect(sitemap.match(/<loc>/g)?.length).toBe(3 + companies.length);
+  for (const k of kommuner) expect(existsSync(path.join(out, "kommune", `${kommuneSlug(k.name)}.html`)), k.name).toBe(true);
+  expect(sitemap.match(/<loc>/g)?.length).toBe(3 + companies.length + kommuner.length);
+  expect(sitemap).toContain("/kommune/koebenhavn</loc>");
   // No real domain configured in CI: robots must keep crawlers out.
   expect(readFileSync(path.join(out, "robots.txt"), "utf8")).toContain("Disallow: /");
 });
