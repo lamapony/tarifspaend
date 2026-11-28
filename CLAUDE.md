@@ -351,3 +351,12 @@ No third-party requests, no cookies, no analytics.
   the whole name or a hyphen part of four letters or more, so "lyngby" offers Lyngby-Taarbæk) wins, else one dropped, added
   or swapped letter with the same first letter (`oneOff`, never a replaced letter: "horning" offers no Herning). Static HTML
   with one hidden link per kommune, shown by `GUESS_SCRIPT` before the first paint (unit test: same result as `guessKommuner`).
+- Funnel 2026-11-28 (a): five of the 35 companies (268,680 of 3,652,249 E17 meters, 7.36 %: Konstant Net 151 and 245 with a
+  -0,0996 kr./kWh kl. 18–19 rebate, Forsyning Elnet with +0,0375 kr./kWh regional tariff, Aal El-Net with +0,3281 kr./kWh
+  transport tariff, Hurup Elværk Net with +0,063 kr./kWh) publish a non-zero extra charge in DataHub (`extraCharges` in
+  `src/lib/cost.ts`), while five others publish only a 0 kr. rebate. The company page already named the non-zero ones (#49),
+  but the home page hid them completely (`CompanyFlags compact`) and the ranking only noted "Nogle selskaber" in the
+  footnote without marking the rows. On the home page, "Om tallene" now adds an "Andre takster:" line (`extras-note`) for
+  companies with a non-zero extra, naming each and linking to `/netselskab/<slug>#andre-takster` (below T1 and T2, so
+  nothing above the fold moves). On `/netselskaber`, only those rows carry "Ekstra takst ikke med", explained once in the
+  labelled note above the table (`extras-leaderboard-note`) and counted in the footnote. Zero-only extras stay silent on both.

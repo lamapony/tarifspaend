@@ -15,7 +15,7 @@ import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { kommuneBySlug, mainCompany, majorCompanies, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
-import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, extraCharges, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
@@ -569,6 +569,9 @@ export function Explorer() {
               <p className="mt-4 text-[1rem]">Der findes ingen offentliggjort C-tarif for {company.name} i prislisten.</p>
             </section>
           );
+        // Non-zero extra charges in the price list (rebate, regional or transport tariff): named in "Om tallene" so T1/T2
+        // above the fold never move, and linked straight to #andre-takster on the company page. Zero-only extras stay silent.
+        const chargedExtras = company.extras.filter(extraCharges);
         const tariffNote = (
           <>
             <p data-testid="validity">
@@ -578,6 +581,21 @@ export function Explorer() {
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>.{" "}
               <CarryLink to="metode">Sådan regner vi</CarryLink>
             </p>
+            {chargedExtras.length > 0 && (
+              <p data-testid="extras-note">
+                <span className="font-semibold">Andre takster:</span> Prislisten har også{" "}
+                {chargedExtras.map((e, i) => (
+                  <span key={e.code + e.validFrom}>
+                    {i > 0 ? (i === chargedExtras.length - 1 ? " og " : ", ") : ""}«{e.note ?? e.code}»
+                  </span>
+                ))}{" "}
+                for selskabet. {chargedExtras.length > 1 ? "De er" : "Den er"} ikke lagt til her; se{" "}
+                <Link href={`/netselskab/${company.slug}#andre-takster`} prefetch={false}>
+                  alle takster for {company.name}
+                </Link>
+                .
+              </p>
+            )}
             <CheckLine company={company} row={shown.row} />
             {inForce && isStale(data.asOf, today) && (
               <p data-testid="data-age">
