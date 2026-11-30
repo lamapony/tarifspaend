@@ -216,6 +216,35 @@ export function nextPeakChange(row: PriceRow, next: PriceRow | null, hour = 18):
   return `Da ${b > a ? "stiger" : "falder"} nettariffen ${at} fra ${published(a)} til ${published(b)}${unit}.`;
 }
 
+/**
+ * The next published tariff after the row shown on screen (`shown`), for the home page's Tarif note.
+ * - Current or upcoming row: the earliest published row starting strictly after both `date` and `shown.row.validFrom`,
+ *   with `change` comparing kl. 18–19 (`nextPeakChange`).
+ * - Expired row while another row is already in force on `date`: null. Looking up `validFrom > shown.row.validFrom`
+ *   named an already-active or already-expired past row as "Næste offentliggjorte tarif" on 17 of 35 companies
+ *   (976,844 meters), and comparing an expired season against a future tariff skips the row in force between them.
+ * - Expired row with no row in force on `date` (a publication gap): the earliest future row (`validFrom > date`),
+ *   with `change: null` so no rise or fall is drawn across an unpriced gap.
+ */
+export function nextTariffInfo(
+  rows: PriceRow[],
+  shown: Shown | null,
+  date: string,
+  inForce: PriceRow | null,
+): { row: PriceRow; change: string | null } | null {
+  if (!shown) return null;
+  const earliestAfter = (after: string) =>
+    rows.filter((r) => r.validFrom > after).sort((a, b) => (a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0))[0] ?? null;
+  if (shown.status === "expired") {
+    if (inForce) return null;
+    const row = earliestAfter(date);
+    return row ? { row, change: null } : null;
+  }
+  const after = shown.row.validFrom > date ? shown.row.validFrom : date;
+  const row = earliestAfter(after);
+  return row ? { row, change: nextPeakChange(shown.row, row) } : null;
+}
+
 /** Grid tariff at a clock hour for the row in force on asOf, or null. */
 export function gridAt(company: Company, asOf: string, hour: number): number | null {
   const r = currentRow(company.rows, asOf);

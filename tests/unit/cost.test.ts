@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, leaderboardSnippet, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, priceGap, rankLine, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
+import { band, chargeDate, rowSavingLabel, cheapestStart, chargesOn, dayProfile, extraCharges, fromMiddle, hourComponents, isChecked, leaderboard, leaderboardSnippet, loadCost, medianPeak, monthsLabel, moveSaving, nextPeakChange, nextTariffInfo, priceGap, rankLine, rankWords, rowForSeason, savingLabel, savingPeriod, shownRow, wholeParts, yearlySaving, zeroGrid } from "@/lib/cost";
 import { ELAFGIFT_2026, MOMS } from "@/lib/constants";
 import { effectiveDate } from "@/lib/today";
 import { companyByNumber, data } from "@/lib/data";
@@ -497,6 +497,70 @@ describe("nextPeakChange (T6: does kl. 18–19 change with the next tariff?)", (
       expect(s, c.name).toMatch(b > a ? /stiger/ : b < a ? /falder/ : /den samme/);
     }
     expect(said).toBeGreaterThan(0);
+  });
+});
+
+describe("nextTariffInfo (expired rows never name a past row as 'Næste offentliggjorte tarif')", () => {
+  const mk = (validFrom: string, validTo: string | null, peak: number): PriceRow => ({
+    code: "C",
+    note: null,
+    validFrom,
+    validTo,
+    prices: shaped(0.1, 0.3, peak),
+  });
+
+  it("current and upcoming rows name the earliest strictly-future row and its peak change", () => {
+    const som = mk("2026-05-01", "2026-10-01", 0.24);
+    const cur = mk("2026-10-01", "2027-01-01", 0.5539);
+    const jan = mk("2027-01-01", "2027-04-01", 0.6188);
+    const apr = mk("2027-04-01", "2027-10-01", 0.2947);
+    const oct = mk("2027-10-01", "2028-01-01", 0.6801);
+    const rows = [oct, som, apr, cur, jan]; // unsorted to verify earliest-after sorting
+
+    const fromCur = nextTariffInfo(rows, { row: cur, status: "current", season: "vinter" }, "2026-11-18", cur);
+    expect(fromCur?.row).toBe(jan);
+    expect(fromCur?.change).toContain("fra 0,5539 til 0,6188");
+
+    const fromUp = nextTariffInfo(rows, { row: apr, status: "upcoming", season: "sommer" }, "2026-11-18", cur);
+    expect(fromUp?.row).toBe(oct);
+    expect(fromUp?.change).toContain("fra 0,2947 til 0,6801");
+
+    expect(nextTariffInfo(rows, { row: oct, status: "upcoming", season: "vinter" }, "2026-11-18", cur)).toBeNull();
+  });
+
+  it("an expired season while another row is in force returns null instead of naming an already-active or already-expired row", () => {
+    // Mirrors Elektrus / Hurup: expired summer -> expired October -> current November -> upcoming January.
+    const som = mk("2026-08-01", "2026-10-01", 0.2531);
+    const oct = mk("2026-10-01", "2026-11-01", 0.5841);
+    const nov = mk("2026-11-01", "2027-01-01", 0.3263);
+    const jan = mk("2027-01-01", "2027-02-01", 0.668);
+    expect(nextTariffInfo([som, oct, nov, jan], { row: som, status: "expired", season: "sommer" }, "2026-11-18", nov)).toBeNull();
+  });
+
+  it("an expired row during a publication gap names the next future row without drawing a rise/fall across the gap", () => {
+    const old = mk("2026-10-01", "2027-01-01", 0.5);
+    const apr = mk("2027-04-01", "2027-10-01", 0.25);
+    const gap = nextTariffInfo([old, apr], { row: old, status: "expired", season: "vinter" }, "2027-01-15", null);
+    expect(gap).toEqual({ row: apr, change: null });
+    expect(nextTariffInfo([old], { row: old, status: "expired", season: "vinter" }, "2027-01-15", null)).toBeNull();
+    expect(nextTariffInfo([old], null, "2027-01-15", null)).toBeNull();
+  });
+
+  it("on the live data, no company and season ever names a past row as 'Næste offentliggjorte tarif'", () => {
+    let expiredChecked = 0;
+    for (const c of data.companies) {
+      const inForce = currentRow(c.rows, data.asOf);
+      for (const s of ["vinter", "sommer"] as const) {
+        const shown = shownRow(c, s, data.asOf);
+        const info = nextTariffInfo(c.rows, shown, data.asOf, inForce);
+        if (info) expect(info.row.validFrom > data.asOf, `${c.name} ${s}`).toBe(true);
+        if (shown?.status === "expired" && inForce) {
+          expiredChecked++;
+          expect(info, `${c.name} ${s}`).toBeNull();
+        }
+      }
+    }
+    expect(expiredChecked).toBeGreaterThan(0);
   });
 });
 
