@@ -15,7 +15,7 @@ import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { kommuneBySlug, mainCompany, majorCompanies, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
-import { chargeDate, dayProfile, extraCharges, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, extraCharges, leaderboard, monthsLabel, nextTariffInfo, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
@@ -234,9 +234,8 @@ export function Explorer() {
   const rowKey = `${company.number}-${shown?.row.validFrom ?? ""}`;
   const hour = hourState.key === rowKey ? hourState.hour : 18;
   const setHour = (h: number) => setHourState({ key: rowKey, hour: h });
-  // The next published row after the one shown (any season), so a January change is not hidden behind "Sommer (fra apr.)".
-  const nextRow = shown ? (company.rows.find((r) => r.validFrom > shown.row.validFrom) ?? null) : null;
-  const nextChange = shown ? nextPeakChange(shown.row, nextRow) : null;
+  // The next published row after the one shown (strictly in the future; never a past row when viewing an expired season).
+  const nextTariff = nextTariffInfo(company.rows, shown, date, inForce);
   const rank = rankLine(board, company, shown?.row);
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
@@ -577,7 +576,7 @@ export function Explorer() {
             <p data-testid="validity">
               <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {/* Before mount the visitor's date is unknown (static HTML, no JS): the snapshot date is named, never "nu". */}
               {today === null && shown.status === "current" ? `gælder pr. ${dateDa(data.asOf)}` : STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.
-              {nextRow && <> Næste offentliggjorte tarif gælder fra {dateDa(nextRow.validFrom)}.{nextChange && <> {nextChange}</>}</>}{" "}
+              {nextTariff && <> Næste offentliggjorte tarif gælder fra {dateDa(nextTariff.row.validFrom)}.{nextTariff.change && <> {nextTariff.change}</>}</>}{" "}
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>.{" "}
               <CarryLink to="metode">Sådan regner vi</CarryLink>
             </p>
