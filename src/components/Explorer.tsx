@@ -15,7 +15,7 @@ import { setCarried } from "@/lib/carried";
 import { ADDRESS_FINDER_URL } from "@/lib/constants";
 import { kommuneBySlug, mainCompany, majorCompanies, priceSpread, shareDa, soleCompany } from "@/lib/meters";
 import { DEFAULT_MOVE, moveWhat, readMoveParams, shareHash, type MoveInputs } from "@/lib/moveLink";
-import { chargeDate, dayProfile, leaderboard, monthsLabel, nextPeakChange, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
+import { chargeDate, dayProfile, extraCharges, leaderboard, monthsLabel, nextTariffInfo, rankLine, rowForSeason, SHORT_MONTHS_DA, shownRow } from "@/lib/cost";
 import { data, DEFAULT_COMPANY } from "@/lib/data";
 import { dateDa, fixed, periodDa } from "@/lib/format";
 import { guessCompanies } from "@/lib/guess";
@@ -234,9 +234,8 @@ export function Explorer() {
   const rowKey = `${company.number}-${shown?.row.validFrom ?? ""}`;
   const hour = hourState.key === rowKey ? hourState.hour : 18;
   const setHour = (h: number) => setHourState({ key: rowKey, hour: h });
-  // The next published row after the one shown (any season), so a January change is not hidden behind "Sommer (fra apr.)".
-  const nextRow = shown ? (company.rows.find((r) => r.validFrom > shown.row.validFrom) ?? null) : null;
-  const nextChange = shown ? nextPeakChange(shown.row, nextRow) : null;
+  // The next published row after the one shown (strictly in the future; never a past row when viewing an expired season).
+  const nextTariff = nextTariffInfo(company.rows, shown, date, inForce);
   const rank = rankLine(board, company, shown?.row);
   const kom = data.kommuner.list.find((k) => k.code === kommune);
   const komTotal = kom ? kom.companies.reduce((a, b) => a + b.mps, 0) : 0;
@@ -569,15 +568,33 @@ export function Explorer() {
               <p className="mt-4 text-[1rem]">Der findes ingen offentliggjort C-tarif for {company.name} i prislisten.</p>
             </section>
           );
+        // Non-zero extra charges in the price list (rebate, regional or transport tariff): named in "Om tallene" so T1/T2
+        // above the fold never move, and linked straight to #andre-takster on the company page. Zero-only extras stay silent.
+        const chargedExtras = company.extras.filter(extraCharges);
         const tariffNote = (
           <>
             <p data-testid="validity">
               <span className="font-semibold">Tarif:</span> «{shown.row.note ?? shown.row.code}» ({shown.row.code}), {/* Before mount the visitor's date is unknown (static HTML, no JS): the snapshot date is named, never "nu". */}
               {today === null && shown.status === "current" ? `gælder pr. ${dateDa(data.asOf)}` : STATUS_TEXT[shown.status]}, gyldig {periodDa(shown.row.validFrom, shown.row.validTo)}.
-              {nextRow && <> Næste offentliggjorte tarif gælder fra {dateDa(nextRow.validFrom)}.{nextChange && <> {nextChange}</>}</>}{" "}
+              {nextTariff && <> Næste offentliggjorte tarif gælder fra {dateDa(nextTariff.row.validFrom)}.{nextTariff.change && <> {nextTariff.change}</>}</>}{" "}
               <Link href={`/netselskab/${company.slug}`}>Alle perioder for {company.name}</Link>.{" "}
               <CarryLink to="metode">Sådan regner vi</CarryLink>
             </p>
+            {chargedExtras.length > 0 && (
+              <p data-testid="extras-note">
+                <span className="font-semibold">Andre takster:</span> Prislisten har også{" "}
+                {chargedExtras.map((e, i) => (
+                  <span key={e.code + e.validFrom}>
+                    {i > 0 ? (i === chargedExtras.length - 1 ? " og " : ", ") : ""}«{e.note ?? e.code}»
+                  </span>
+                ))}{" "}
+                for selskabet. {chargedExtras.length > 1 ? "De er" : "Den er"} ikke lagt til her; se{" "}
+                <Link href={`/netselskab/${company.slug}#andre-takster`} prefetch={false}>
+                  alle takster for {company.name}
+                </Link>
+                .
+              </p>
+            )}
             <CheckLine company={company} row={shown.row} />
             {inForce && isStale(data.asOf, today) && (
               <p data-testid="data-age">

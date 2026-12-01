@@ -78,12 +78,13 @@ export function loadCost(totals: (number | null)[], kwh: number, hours: number, 
   return cost;
 }
 
-/** The start hour with the lowest cost for that load (first one on ties). */
+/** The start hour with the lowest cost (first on ties). Unknown candidates make the comparison unknown. */
 export function cheapestStart(totals: (number | null)[], kwh: number, hours: number): { start: number; cost: number } | null {
   let best: { start: number; cost: number } | null = null;
   for (let s = 0; s < 24; s++) {
     const c = loadCost(totals, kwh, hours, s);
-    if (c === null) continue;
+    // Skipping an unknown start would call the cheapest known start the cheapest of the whole day.
+    if (c === null) return null;
     if (!best || c < best.cost - 1e-12) best = { start: s, cost: c };
   }
   return best;
@@ -214,6 +215,35 @@ export function nextPeakChange(row: PriceRow, next: PriceRow | null, hour = 18):
   const unit = "\u00a0kr./kWh ekskl. moms";
   if (a === b) return `Da er nettariffen ${at} den samme, ${published(b)}${unit}.`;
   return `Da ${b > a ? "stiger" : "falder"} nettariffen ${at} fra ${published(a)} til ${published(b)}${unit}.`;
+}
+
+/**
+ * The next published tariff after the row shown on screen (`shown`), for the home page's Tarif note.
+ * - Current or upcoming row: the earliest published row starting strictly after both `date` and `shown.row.validFrom`,
+ *   with `change` comparing kl. 18–19 (`nextPeakChange`).
+ * - Expired row while another row is already in force on `date`: null. Looking up `validFrom > shown.row.validFrom`
+ *   named an already-active or already-expired past row as "Næste offentliggjorte tarif" on 17 of 35 companies
+ *   (976,844 meters), and comparing an expired season against a future tariff skips the row in force between them.
+ * - Expired row with no row in force on `date` (a publication gap): the earliest future row (`validFrom > date`),
+ *   with `change: null` so no rise or fall is drawn across an unpriced gap.
+ */
+export function nextTariffInfo(
+  rows: PriceRow[],
+  shown: Shown | null,
+  date: string,
+  inForce: PriceRow | null,
+): { row: PriceRow; change: string | null } | null {
+  if (!shown) return null;
+  const earliestAfter = (after: string) =>
+    rows.filter((r) => r.validFrom > after).sort((a, b) => (a.validFrom < b.validFrom ? -1 : a.validFrom > b.validFrom ? 1 : 0))[0] ?? null;
+  if (shown.status === "expired") {
+    if (inForce) return null;
+    const row = earliestAfter(date);
+    return row ? { row, change: null } : null;
+  }
+  const after = shown.row.validFrom > date ? shown.row.validFrom : date;
+  const row = earliestAfter(after);
+  return row ? { row, change: nextPeakChange(shown.row, row) } : null;
 }
 
 /** Grid tariff at a clock hour for the row in force on asOf, or null. */

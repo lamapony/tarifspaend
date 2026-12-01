@@ -8,7 +8,7 @@ import { GridFixed } from "@/components/GridFixed";
 import { Page } from "@/components/Site";
 import { RowNotes, SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
-import { isChecked, leaderboard, leaderboardSnippet, medianPeak } from "@/lib/cost";
+import { extraCharges, isChecked, leaderboard, leaderboardSnippet, medianPeak } from "@/lib/cost";
 import { data } from "@/lib/data";
 import { dateDa, published } from "@/lib/format";
 import { pageMeta } from "@/lib/seo";
@@ -35,6 +35,9 @@ export default function Leaderboard() {
   const hi = Math.max(...rankedPeaks);
   // Funnel 2026-11-24 (n): the middle of the ranking, so a row can be read as above or below a typical company.
   const median = ranked > 2 ? medianPeak(rankedPeaks) : null;
+  // Companies with a non-zero extra charge in DataHub (rebate, regional or transport tariff): marked per row so the
+  // reader knows which rows carry an un-added charge instead of only a footnote saying "some companies".
+  const extrasCount = lb.filter((x) => x.company.extras.some(extraCharges)).length;
   return (
     <Page current="netselskaber">
       {/* The finding, built from the ranked rows below (v2-r2: the label H1 left "by how much" to mental arithmetic). */}
@@ -94,6 +97,11 @@ export default function Leaderboard() {
           <p>
             <strong className="font-semibold">Krydstjekket:</strong> perioden er sammenlignet med selskabets eget prisblad; de øvrige er ikke krydstjekket.
           </p>
+          {extrasCount > 0 && (
+            <p data-testid="extras-leaderboard-note">
+              <strong className="font-semibold">Ekstra takst ikke med:</strong> prislisten har også en regional nettarif, transporttakst eller rabat for selskabet, som ikke er lagt til her; den står på selskabets side.
+            </p>
+          )}
           {/* Only while two ranked companies publish the same price kl. 18–19 (src/lib/cost.ts): "12, 12, 14" explained once. */}
           {lb.some((x) => x.tiedWith.length > 0) && (
             <p data-testid="rank-shared-note">
@@ -131,6 +139,7 @@ export default function Leaderboard() {
               const after = [
                 x.status === "zero" && "Prislisten viser 0 i alle timer. Ikke rangeret",
                 x.status === "missing" && "Ingen gældende tarif. Ikke rangeret",
+                x.company.extras.some(extraCharges) && "Ekstra takst ikke med",
                 isChecked(x.company, x.row) && "Krydstjekket",
               ].filter((n): n is string => !!n);
               return (
@@ -206,7 +215,9 @@ export default function Leaderboard() {
           </tbody>
         </table>
         <p className="mt-3 text-[0.875rem] text-muted">
-          {ranked} selskaber er rangeret. Nogle selskaber har ekstra takster (fx regional nettarif eller rabat), som ikke er med her; de står på selskabets side.
+          {ranked} selskaber er rangeret.
+          {extrasCount > 0 &&
+            ` De ${extrasCount} selskaber med en ekstra takst i prislisten (fx regional nettarif eller rabat) er mærket i listen; taksten står på selskabets side.`}
         </p>
         <SourceLine kinds={["pricelist", "companies"]} />
       </section>
