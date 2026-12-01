@@ -78,12 +78,13 @@ export function loadCost(totals: (number | null)[], kwh: number, hours: number, 
   return cost;
 }
 
-/** The start hour with the lowest cost for that load (first one on ties). */
+/** The start hour with the lowest cost (first on ties). Unknown candidates make the comparison unknown. */
 export function cheapestStart(totals: (number | null)[], kwh: number, hours: number): { start: number; cost: number } | null {
   let best: { start: number; cost: number } | null = null;
   for (let s = 0; s < 24; s++) {
     const c = loadCost(totals, kwh, hours, s);
-    if (c === null) continue;
+    // Skipping an unknown start would call the cheapest known start the cheapest of the whole day.
+    if (c === null) return null;
     if (!best || c < best.cost - 1e-12) best = { start: s, cost: c };
   }
   return best;

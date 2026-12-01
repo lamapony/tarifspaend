@@ -38,6 +38,24 @@ describe("loads (docs/MODEL.md, case B)", () => {
     expect(cheapestStart(totals, 10, 2)).toEqual({ start: 0, cost: 10 });
     expect(moveSaving(totals, 10, 2, 18)).toEqual({ from: 18, fromCost: 40, to: 0, toCost: 10, saving: 30 });
   });
+  it("does not claim a cheapest start or saving when any candidate has missing prices", () => {
+    // The chosen 18:00 load is known, but an unknown 05:00 price could change the cheapest start.
+    const incomplete = totals.map((p, h) => h === 5 ? null : p);
+    expect(loadCost(incomplete, 10, 2, 18)).toBe(40);
+    for (let hours = 1; hours <= 23; hours++) {
+      expect(cheapestStart(incomplete, 10, hours)).toBeNull();
+      expect(moveSaving(incomplete, 10, hours, 18)).toBeNull();
+    }
+    expect(cheapestStart(totals.slice(0, 23), 10, 2)).toBeNull();
+    expect(cheapestStart(Array(24).fill(null), 10, 2)).toBeNull();
+  });
+  it("keeps published zero and negative prices in a complete comparison", () => {
+    const known = Array(24).fill(2);
+    known[5] = 0;
+    known[6] = -1;
+    expect(cheapestStart(known, 10, 2)).toEqual({ start: 5, cost: -5 });
+    expect(moveSaving(known, 10, 2, 18)?.saving).toBe(25);
+  });
   it("has nothing to move for a load that fills the day", () => {
     // 23 hours still leave one hour out, so a start can skip the dearest hour.
     expect(moveSaving(totals, 23, 23, 18)).not.toBeNull();
@@ -130,6 +148,12 @@ describe("yearlySaving (docs/MODEL.md, case D)", () => {
     expect(yearlySaving(c, spot, en, "2026-11-18", 1, 1, 1).days).toBe(0);
   });
   const flatCharges = { transmission: [{ code: "40000", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }], system: [{ code: "41000", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }], elafgift: [{ code: "EA-001", note: null, validFrom: "2026-01-01", validTo: null, prices: [0] }] };
+  it("counts no saving days when a spot hour is missing, even if the original load is priced", () => {
+    const c = company([{ code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.2, 0.4, 1.0) }]);
+    const incomplete = spot.map((p) => p.hour === 5 ? { ...p, avg: null, min: null, max: null, days: 0 } : p);
+    const y = yearlySaving(c, incomplete, flatCharges, "2026-11-18", 1, 2, 7);
+    expect(y).toMatchObject({ total: 0, days: 0, firstDate: null, lastDate: null, parts: [] });
+  });
   it("uses each day's own row: 44 days at one price, 90 at another, stops where publication stops", () => {
     const c = company([
       { code: "C", note: null, validFrom: "2026-10-01", validTo: "2027-01-01", prices: prof(0.2, 0.4, 1.0) }, // saving 0.8 × 1.25 = 1.0

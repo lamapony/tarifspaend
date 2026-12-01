@@ -57,6 +57,11 @@ Hours past midnight wrap to 00:00 of the same representative day. The cheapest s
 it covers every clock hour, and past 24 the wrap-around counts some hours twice. On the 11 kW charger that caps a typed
 EV charge at 23 × 11 = 253 kWh; above it the calculator asks for one charge instead of showing a figure.
 
+A cheapest-start comparison requires prices for every candidate start. If any candidate includes a missing hour,
+`cheapestStart` and `moveSaving` return null: the unknown start could be cheaper than every known one. A known original
+load can still have a `loadCost`, but it cannot establish a saving against an unknown daily minimum. The period saving
+also leaves those days out. Published zero and negative prices remain valid inputs.
+
 Longer-term figure (`yearlySaving`): counted day by day over the next 364 days (52 weeks). Runs per week are spread
 evenly over the 7 days, so each day earns per-run saving × runs per week ÷ 7 at the row in force on that day. Runs per
 week are at most 7 (`MAX_PER_WEEK`): each counted run moves one start away from 18:00, and a day has one 18:00, so
