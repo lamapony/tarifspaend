@@ -85,10 +85,12 @@ Energi, Vores Elnet, Zeanet, FLOW, Forsyning, Hurup and Aal were read but not co
   published 1 January row takes over on 1 January even before the refresh PR is merged. The static company page and
   the leaderboard say "pr. <asOf>" and show a notice once the row they present has ended. If no published row covers
   the visitor's date, the explorer says so instead of calling an expired row current.
-- The spot snapshot and the company/kommune lists are not part of the tariff diff. The refresh still replaces the spot
+- The spot snapshot and the company list are not part of the tariff diff. The refresh still replaces the spot
   snapshot when the committed one is more than 28 days older than a fresh fetch (`spotAgeGap` in
-  `scripts/data-changes.mjs`); company and kommune changes alone never open a refresh PR, so they only move with the
-  next tariff or spot change.
+  `scripts/data-changes.mjs`). The kommune snapshot now independently triggers a refresh for a new source month,
+  revised meter counts, company membership, or added/removed/renamed kommuner (`--old-kommuner`); serialization order
+  alone does not. This keeps the helper's meter shares and single-company conclusions tied to the latest fetched
+  E17 snapshot even when tariffs are unchanged. Company metadata changes alone still do not trigger a refresh.
 - Seasons for rows are by start month; a row starting 1 January is "winter".
 
 ## Next (not in this track)

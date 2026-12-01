@@ -4,8 +4,10 @@
 // plus a change of the row in force, each snapshot judged on its own asOf (a published 1 January row that takes
 // effect without any source edit still needs a refresh, or the site keeps marking the old tariff as current).
 // With --old-spot, a spot snapshot more than SPOT_MAX_AGE_DAYS older than the fresh one also counts as a change.
+// With --old-kommuner, a new meter-count month or changed kommune/company counts also triggers a refresh.
 // Exit code 0 = something changed (summary on stdout), 3 = nothing changed. Used by .github/workflows/data-refresh.yml.
 // Usage: node scripts/data-changes.mjs <old-tariffs.json> [<new-tariffs.json>] [--old-spot <old-spot.json>]
+//        [--old-kommuner <old-kommuner.json>]
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,23 +89,51 @@ export function spotAgeGap(oldTo, newTo, max = SPOT_MAX_AGE_DAYS) {
   return days > max ? days : null;
 }
 
+/** Compare published kommune membership and meter counts, ignoring serialization order and fetch notes. */
+export function kommuneSummary(before, after) {
+  const signature = (k) => JSON.stringify([
+    k.name,
+    k.companies.map(({ number, mps }) => [number, mps]).sort((a, b) => a[0].localeCompare(b[0])),
+  ]);
+  const changes = [];
+  for (const code of [...new Set([...Object.keys(before.kommuner), ...Object.keys(after.kommuner)])].sort()) {
+    const old = before.kommuner[code];
+    const next = after.kommuner[code];
+    if (!old) changes.push(`${code}: added`);
+    else if (!next) changes.push(`${code}: removed`);
+    else if (signature(old) !== signature(next)) changes.push(`${code}: changed`);
+  }
+  if (before.month === after.month && changes.length === 0) return null;
+  return `Kommune meter snapshot ${before.month} -> ${after.month}. ` +
+    (changes.length ? `Changed kommuner (${changes.length}): ${changes.join(", ")}.` : "No membership or meter-count changes.");
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
+  const kommuneAt = args.indexOf("--old-kommuner");
+  const oldKommunePath = kommuneAt >= 0 ? args.splice(kommuneAt, 2)[1] : null;
   const spotAt = args.indexOf("--old-spot");
   const oldSpotPath = spotAt >= 0 ? args.splice(spotAt, 2)[1] : null;
   const [oldPath, newPath = "data/tariffs.json"] = args;
   const changes = diffTariffs(JSON.parse(await readFile(oldPath, "utf8")), JSON.parse(await readFile(newPath, "utf8")));
   let spotLine = null;
+  let kommuneLine = null;
+  if (oldKommunePath) {
+    const oldKommuner = JSON.parse(await readFile(oldKommunePath, "utf8"));
+    const newKommuner = JSON.parse(await readFile(path.join(path.dirname(newPath), "kommuner.json"), "utf8"));
+    kommuneLine = kommuneSummary(oldKommuner, newKommuner);
+  }
   if (oldSpotPath) {
     const oldSpot = JSON.parse(await readFile(oldSpotPath, "utf8"));
     const newSpot = JSON.parse(await readFile(path.join(path.dirname(newPath), "spot.json"), "utf8"));
     const gap = spotAgeGap(oldSpot.to, newSpot.to);
     if (gap !== null) spotLine = `Spot snapshot ${oldSpot.from}..${oldSpot.to} replaced by ${newSpot.from}..${newSpot.to} (${gap} days newer).`;
   }
-  if (!changes.length && !spotLine) {
-    console.error("No tariff or validity date changed, and the spot snapshot is recent.");
+  if (!changes.length && !spotLine && !kommuneLine) {
+    console.error("No tariff, validity date or kommune snapshot changed, and the spot snapshot is recent.");
     process.exit(3);
   }
   if (changes.length) console.log(summary(changes));
   if (spotLine) console.log(`${changes.length ? "\n" : ""}${spotLine}`);
+  if (kommuneLine) console.log(`${changes.length || spotLine ? "\n" : ""}${kommuneLine}`);
 }

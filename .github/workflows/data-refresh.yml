@@ -1,8 +1,9 @@
 name: Data refresh
 
 # Re-fetch from Energi Data Service. If a household C tariff, an Energinet tariff, elafgift, a validity date or the row
-# in force changed (or the spot snapshot is more than 28 days old), the workflow re-runs every check on the new data and
-# opens or updates ONE pull request (branch data-refresh/auto) with the diff against main. Nothing is deployed.
+# in force changed, the kommune meter snapshot changed, or the spot snapshot is more than 28 days old, the workflow
+# re-runs every check on the new data and opens or updates ONE pull request (branch data-refresh/auto) with the diff
+# against main. Nothing is deployed.
 #
 # Runs every Monday, plus on 1 January, 1 April and 1 October, the dates most tariffs change, so the snapshot date
 # (asOf) never lags a tariff change by up to a week. The site also decides "gælder nu" on the visitor's own date
@@ -43,12 +44,13 @@ jobs:
       - run: |
           cp data/tariffs.json "$RUNNER_TEMP/tariffs.old.json"
           cp data/spot.json "$RUNNER_TEMP/spot.old.json"
+          cp data/kommuner.json "$RUNNER_TEMP/kommuner.old.json"
       - run: npm run data
       - name: Compare with the committed data
         id: diff
         run: |
           set +e
-          node scripts/data-changes.mjs "$RUNNER_TEMP/tariffs.old.json" data/tariffs.json --old-spot "$RUNNER_TEMP/spot.old.json" > "$RUNNER_TEMP/summary.md"
+          node scripts/data-changes.mjs "$RUNNER_TEMP/tariffs.old.json" data/tariffs.json --old-spot "$RUNNER_TEMP/spot.old.json" --old-kommuner "$RUNNER_TEMP/kommuner.old.json" > "$RUNNER_TEMP/summary.md"
           code=$?
           set -e
           if [ "$code" = "3" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -82,7 +84,7 @@ jobs:
           # The branch only ever holds the latest refresh on top of main: replace it instead of stacking weekly PRs.
           git push --force origin "$BRANCH"
           {
-            echo "Energi Data Service changed these rows (current or upcoming) compared with main:"
+            echo "Energi Data Service changed these tariffs (current or upcoming) or data snapshots compared with main:"
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo

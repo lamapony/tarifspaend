@@ -1,8 +1,66 @@
 import { describe, expect, it } from "vitest";
-import { diffTariffs, spotAgeGap, SPOT_MAX_AGE_DAYS, summary } from "../../scripts/data-changes.mjs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { diffTariffs, kommuneSummary, spotAgeGap, SPOT_MAX_AGE_DAYS, summary } from "../../scripts/data-changes.mjs";
 
 const r = (validFrom: string, validTo: string | null, p: number, code = "C") => ({ code, validFrom, validTo, prices: [p, ...Array(23).fill(null)] });
 const t = (asOf: string, rows: ReturnType<typeof r>[], energinet: ReturnType<typeof r>[] = []) => ({ asOf, tariffs: { "791": { rows } }, energinet: { "40000": energinet } });
+
+describe("kommune snapshot refresh", () => {
+  const k = (companies = [{ number: "791", mps: 100 }, { number: "740", mps: 1 }], name = "København") => ({ name, companies });
+  const snapshot = (kommuner: Record<string, ReturnType<typeof k>> = { "101": k() }, month = "2026-11") => ({ month, kommuner });
+
+  it("ignores company order, object order and fetch notes", () => {
+    const before = snapshot({ "101": k(), "147": k([], "Frederiksberg") });
+    const after = { ...snapshot({ "147": k([], "Frederiksberg"), "101": k([...k().companies].reverse()) }), note: "new fetch" };
+    expect(kommuneSummary(before, after)).toBeNull();
+  });
+
+  it("refreshes the source month even when the counts are unchanged", () => {
+    expect(kommuneSummary(snapshot(), snapshot(undefined, "2026-12"))).toContain("2026-11 -> 2026-12");
+  });
+
+  it.each([
+    ["revised count", k([{ number: "791", mps: 99 }, { number: "740", mps: 1 }])],
+    ["removed company", k([{ number: "791", mps: 100 }])],
+    ["added company", k([...k().companies, { number: "016", mps: 1 }])],
+    ["renamed kommune", k(undefined, "Updated name")],
+  ])("detects a %s in the same source month", (_, kommune) => {
+    expect(kommuneSummary(snapshot(), snapshot({ "101": kommune }))).toContain("101: changed");
+  });
+
+  it("reports added and removed kommuner", () => {
+    expect(kommuneSummary(snapshot(), snapshot({ "147": k() }))).toContain("101: removed, 147: added");
+  });
+
+  it("CLI returns changed for a kommune-only revision and unchanged for identical data", () => {
+    const root = path.resolve(__dirname, "../..");
+    mkdirSync(path.join(root, ".orchestra"), { recursive: true });
+    const dir = mkdtempSync(path.join(root, ".orchestra", "kommune-diff-"));
+    const save = (name: string, value: unknown) => writeFileSync(path.join(dir, name), JSON.stringify(value));
+    const rows = [r("2026-10-01", "2027-01-01", 1)];
+    const args = [path.join(root, "scripts/data-changes.mjs"), path.join(dir, "old.json"), path.join(dir, "tariffs.json"),
+      "--old-spot", path.join(dir, "spot.old.json"), "--old-kommuner", path.join(dir, "kommuner.old.json")];
+    try {
+      save("old.json", t("2026-11-18", rows));
+      save("tariffs.json", t("2026-11-19", rows));
+      save("spot.old.json", { to: "2026-11-17" });
+      save("spot.json", { to: "2026-11-18" });
+      save("kommuner.old.json", snapshot());
+      save("kommuner.json", snapshot({ "101": k([{ number: "791", mps: 100 }]) }));
+      const changed = spawnSync(process.execPath, args, { encoding: "utf8" });
+      expect(changed.status, changed.stderr).toBe(0);
+      expect(changed.stdout).toContain("101: changed");
+      expect(changed.stdout).not.toContain("| net 791 |");
+      save("kommuner.json", snapshot());
+      const unchanged = spawnSync(process.execPath, args, { encoding: "utf8" });
+      expect(unchanged.status, unchanged.stderr).toBe(3);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe("diffTariffs", () => {
   it("reports nothing when only the asOf date moves and the same row stays in force", () => {
