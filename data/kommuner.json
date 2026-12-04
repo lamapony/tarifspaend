@@ -1,0 +1,1200 @@
+{
+ "month": "2026-11",
+ "note": "Forbrugsmålepunkter (E17) pr. kommune og netselskab. Kommunekoder uden navn hos Danmarks Statistik og netselskaber uden for listen er udeladt.",
+ "kommuner": {
+  "101": {
+   "name": "København",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 381347
+    },
+    {
+     "number": "740",
+     "mps": 1
+    }
+   ]
+  },
+  "147": {
+   "name": "Frederiksberg",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 61427
+    }
+   ]
+  },
+  "151": {
+   "name": "Ballerup",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 31322
+    }
+   ]
+  },
+  "153": {
+   "name": "Brøndby",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 21296
+    }
+   ]
+  },
+  "155": {
+   "name": "Dragør",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 7783
+    }
+   ]
+  },
+  "157": {
+   "name": "Gentofte",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 39478
+    }
+   ]
+  },
+  "159": {
+   "name": "Gladsaxe",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 37799
+    }
+   ]
+  },
+  "161": {
+   "name": "Glostrup",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 15503
+    }
+   ]
+  },
+  "163": {
+   "name": "Herlev",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 17182
+    }
+   ]
+  },
+  "165": {
+   "name": "Albertslund",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 14285
+    }
+   ]
+  },
+  "167": {
+   "name": "Hvidovre",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 27926
+    }
+   ]
+  },
+  "169": {
+   "name": "Høje-Taastrup",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 30814
+    }
+   ]
+  },
+  "173": {
+   "name": "Lyngby-Taarbæk",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 30010
+    }
+   ]
+  },
+  "175": {
+   "name": "Rødovre",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 24619
+    }
+   ]
+  },
+  "183": {
+   "name": "Ishøj",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 12082
+    }
+   ]
+  },
+  "185": {
+   "name": "Tårnby",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 23320
+    }
+   ]
+  },
+  "187": {
+   "name": "Vallensbæk",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 8151
+    }
+   ]
+  },
+  "190": {
+   "name": "Furesø",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 20687
+    }
+   ]
+  },
+  "201": {
+   "name": "Allerød",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 12717
+    }
+   ]
+  },
+  "210": {
+   "name": "Fredensborg",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 21434
+    }
+   ]
+  },
+  "217": {
+   "name": "Helsingør",
+   "companies": [
+    {
+     "number": "757",
+     "mps": 19866
+    },
+    {
+     "number": "791",
+     "mps": 19757
+    }
+   ]
+  },
+  "219": {
+   "name": "Hillerød",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 29708
+    }
+   ]
+  },
+  "223": {
+   "name": "Hørsholm",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 13679
+    }
+   ]
+  },
+  "230": {
+   "name": "Rudersdal",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 28918
+    }
+   ]
+  },
+  "240": {
+   "name": "Egedal",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 21434
+    }
+   ]
+  },
+  "250": {
+   "name": "Frederikssund",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 30623
+    }
+   ]
+  },
+  "253": {
+   "name": "Greve",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 26145
+    },
+    {
+     "number": "740",
+     "mps": 17
+    }
+   ]
+  },
+  "259": {
+   "name": "Køge",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 33883
+    }
+   ]
+  },
+  "260": {
+   "name": "Halsnæs",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 24970
+    }
+   ]
+  },
+  "265": {
+   "name": "Roskilde",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 25947
+    },
+    {
+     "number": "740",
+     "mps": 25144
+    }
+   ]
+  },
+  "269": {
+   "name": "Solrød",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 11796
+    },
+    {
+     "number": "791",
+     "mps": 48
+    }
+   ]
+  },
+  "270": {
+   "name": "Gribskov",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 35025
+    }
+   ]
+  },
+  "306": {
+   "name": "Odsherred",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 43024
+    }
+   ]
+  },
+  "316": {
+   "name": "Holbæk",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 42738
+    },
+    {
+     "number": "791",
+     "mps": 1530
+    }
+   ]
+  },
+  "320": {
+   "name": "Faxe",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 21174
+    }
+   ]
+  },
+  "326": {
+   "name": "Kalundborg",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 36861
+    }
+   ]
+  },
+  "329": {
+   "name": "Ringsted",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 20392
+    }
+   ]
+  },
+  "330": {
+   "name": "Slagelse",
+   "companies": [
+    {
+     "number": "860",
+     "mps": 28164
+    },
+    {
+     "number": "740",
+     "mps": 25380
+    },
+    {
+     "number": "543",
+     "mps": 1
+    }
+   ]
+  },
+  "336": {
+   "name": "Stevns",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 13501
+    }
+   ]
+  },
+  "340": {
+   "name": "Sorø",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 17256
+    }
+   ]
+  },
+  "350": {
+   "name": "Lejre",
+   "companies": [
+    {
+     "number": "791",
+     "mps": 15629
+    },
+    {
+     "number": "740",
+     "mps": 54
+    }
+   ]
+  },
+  "360": {
+   "name": "Lolland",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 32112
+    }
+   ]
+  },
+  "370": {
+   "name": "Næstved",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 50755
+    }
+   ]
+  },
+  "376": {
+   "name": "Guldborgsund",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 45147
+    },
+    {
+     "number": "791",
+     "mps": 4
+    }
+   ]
+  },
+  "390": {
+   "name": "Vordingborg",
+   "companies": [
+    {
+     "number": "740",
+     "mps": 33086
+    }
+   ]
+  },
+  "400": {
+   "name": "Bornholm",
+   "companies": [
+    {
+     "number": "911",
+     "mps": 29415
+    }
+   ]
+  },
+  "410": {
+   "name": "Middelfart",
+   "companies": [
+    {
+     "number": "244",
+     "mps": 14311
+    },
+    {
+     "number": "543",
+     "mps": 10349
+    },
+    {
+     "number": "344",
+     "mps": 9
+    }
+   ]
+  },
+  "420": {
+   "name": "Assens",
+   "companies": [
+    {
+     "number": "543",
+     "mps": 24256
+    },
+    {
+     "number": "344",
+     "mps": 73
+    }
+   ]
+  },
+  "430": {
+   "name": "Faaborg-Midtfyn",
+   "companies": [
+    {
+     "number": "543",
+     "mps": 23776
+    },
+    {
+     "number": "584",
+     "mps": 7964
+    }
+   ]
+  },
+  "440": {
+   "name": "Kerteminde",
+   "companies": [
+    {
+     "number": "531",
+     "mps": 12176
+    },
+    {
+     "number": "543",
+     "mps": 3387
+    }
+   ]
+  },
+  "450": {
+   "name": "Nyborg",
+   "companies": [
+    {
+     "number": "543",
+     "mps": 19654
+    },
+    {
+     "number": "531",
+     "mps": 800
+    }
+   ]
+  },
+  "461": {
+   "name": "Odense",
+   "companies": [
+    {
+     "number": "543",
+     "mps": 119521
+    },
+    {
+     "number": "531",
+     "mps": 4963
+    },
+    {
+     "number": "584",
+     "mps": 1
+    }
+   ]
+  },
+  "479": {
+   "name": "Svendborg",
+   "companies": [
+    {
+     "number": "533",
+     "mps": 34045
+    },
+    {
+     "number": "543",
+     "mps": 2643
+    }
+   ]
+  },
+  "480": {
+   "name": "Nordfyns",
+   "companies": [
+    {
+     "number": "543",
+     "mps": 19987
+    }
+   ]
+  },
+  "482": {
+   "name": "Langeland",
+   "companies": [
+    {
+     "number": "532",
+     "mps": 12613
+    }
+   ]
+  },
+  "492": {
+   "name": "Ærø",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 5436
+    }
+   ]
+  },
+  "510": {
+   "name": "Haderslev",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 34634
+    }
+   ]
+  },
+  "530": {
+   "name": "Billund",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 9739
+    },
+    {
+     "number": "341",
+     "mps": 5296
+    },
+    {
+     "number": "348",
+     "mps": 2126
+    },
+    {
+     "number": "131",
+     "mps": 70
+    },
+    {
+     "number": "244",
+     "mps": 16
+    }
+   ]
+  },
+  "540": {
+   "name": "Sønderborg",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 42011
+    }
+   ]
+  },
+  "550": {
+   "name": "Tønder",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 26475
+    }
+   ]
+  },
+  "561": {
+   "name": "Esbjerg",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 65436
+    },
+    {
+     "number": "371",
+     "mps": 3157
+    }
+   ]
+  },
+  "563": {
+   "name": "Fanø",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 5326
+    }
+   ]
+  },
+  "573": {
+   "name": "Varde",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 36337
+    },
+    {
+     "number": "370",
+     "mps": 1987
+    }
+   ]
+  },
+  "575": {
+   "name": "Vejen",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 15408
+    },
+    {
+     "number": "244",
+     "mps": 8905
+    }
+   ]
+  },
+  "580": {
+   "name": "Aabenraa",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 35087
+    }
+   ]
+  },
+  "607": {
+   "name": "Fredericia",
+   "companies": [
+    {
+     "number": "244",
+     "mps": 32087
+    }
+   ]
+  },
+  "615": {
+   "name": "Horsens",
+   "companies": [
+    {
+     "number": "245",
+     "mps": 37673
+    },
+    {
+     "number": "131",
+     "mps": 18213
+    },
+    {
+     "number": "233",
+     "mps": 337
+    }
+   ]
+  },
+  "621": {
+   "name": "Kolding",
+   "companies": [
+    {
+     "number": "244",
+     "mps": 53799
+    },
+    {
+     "number": "344",
+     "mps": 3044
+    }
+   ]
+  },
+  "630": {
+   "name": "Vejle",
+   "companies": [
+    {
+     "number": "244",
+     "mps": 46526
+    },
+    {
+     "number": "348",
+     "mps": 7394
+    },
+    {
+     "number": "344",
+     "mps": 6875
+    },
+    {
+     "number": "245",
+     "mps": 6370
+    },
+    {
+     "number": "131",
+     "mps": 4613
+    }
+   ]
+  },
+  "657": {
+   "name": "Herning",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 48955
+    },
+    {
+     "number": "396",
+     "mps": 2572
+    },
+    {
+     "number": "348",
+     "mps": 1069
+    },
+    {
+     "number": "347",
+     "mps": 1007
+    },
+    {
+     "number": "342",
+     "mps": 2
+    }
+   ]
+  },
+  "661": {
+   "name": "Holstebro",
+   "companies": [
+    {
+     "number": "351",
+     "mps": 20334
+    },
+    {
+     "number": "347",
+     "mps": 10497
+    },
+    {
+     "number": "348",
+     "mps": 4994
+    },
+    {
+     "number": "131",
+     "mps": 2188
+    }
+   ]
+  },
+  "665": {
+   "name": "Lemvig",
+   "companies": [
+    {
+     "number": "347",
+     "mps": 15263
+    },
+    {
+     "number": "348",
+     "mps": 4
+    }
+   ]
+  },
+  "671": {
+   "name": "Struer",
+   "companies": [
+    {
+     "number": "357",
+     "mps": 6396
+    },
+    {
+     "number": "347",
+     "mps": 5172
+    },
+    {
+     "number": "331",
+     "mps": 2581
+    }
+   ]
+  },
+  "706": {
+   "name": "Syddjurs",
+   "companies": [
+    {
+     "number": "151",
+     "mps": 31294
+    },
+    {
+     "number": "131",
+     "mps": 3837
+    }
+   ]
+  },
+  "707": {
+   "name": "Norddjurs",
+   "companies": [
+    {
+     "number": "151",
+     "mps": 18691
+    },
+    {
+     "number": "131",
+     "mps": 10048
+    }
+   ]
+  },
+  "710": {
+   "name": "Favrskov",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 14396
+    },
+    {
+     "number": "233",
+     "mps": 4489
+    },
+    {
+     "number": "141",
+     "mps": 4135
+    },
+    {
+     "number": "151",
+     "mps": 2035
+    }
+   ]
+  },
+  "727": {
+   "name": "Odder",
+   "companies": [
+    {
+     "number": "233",
+     "mps": 14631
+    },
+    {
+     "number": "131",
+     "mps": 530
+    },
+    {
+     "number": "151",
+     "mps": 220
+    }
+   ]
+  },
+  "730": {
+   "name": "Randers",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 62337
+    },
+    {
+     "number": "151",
+     "mps": 1
+    }
+   ]
+  },
+  "740": {
+   "name": "Silkeborg",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 55679
+    },
+    {
+     "number": "233",
+     "mps": 908
+    },
+    {
+     "number": "348",
+     "mps": 1
+    }
+   ]
+  },
+  "741": {
+   "name": "Samsø",
+   "companies": [
+    {
+     "number": "151",
+     "mps": 4397
+    }
+   ]
+  },
+  "746": {
+   "name": "Skanderborg",
+   "companies": [
+    {
+     "number": "233",
+     "mps": 30569
+    },
+    {
+     "number": "131",
+     "mps": 1501
+    }
+   ]
+  },
+  "751": {
+   "name": "Aarhus",
+   "companies": [
+    {
+     "number": "151",
+     "mps": 135827
+    },
+    {
+     "number": "233",
+     "mps": 66803
+    },
+    {
+     "number": "131",
+     "mps": 2
+    }
+   ]
+  },
+  "756": {
+   "name": "Ikast-Brande",
+   "companies": [
+    {
+     "number": "342",
+     "mps": 9689
+    },
+    {
+     "number": "348",
+     "mps": 7753
+    },
+    {
+     "number": "131",
+     "mps": 6941
+    },
+    {
+     "number": "396",
+     "mps": 1
+    }
+   ]
+  },
+  "760": {
+   "name": "Ringkøbing-Skjern",
+   "companies": [
+    {
+     "number": "348",
+     "mps": 33947
+    },
+    {
+     "number": "344",
+     "mps": 5173
+    },
+    {
+     "number": "131",
+     "mps": 2745
+    },
+    {
+     "number": "384",
+     "mps": 2465
+    }
+   ]
+  },
+  "766": {
+   "name": "Hedensted",
+   "companies": [
+    {
+     "number": "245",
+     "mps": 21916
+    },
+    {
+     "number": "131",
+     "mps": 7035
+    }
+   ]
+  },
+  "773": {
+   "name": "Morsø",
+   "companies": [
+    {
+     "number": "331",
+     "mps": 13126
+    }
+   ]
+  },
+  "779": {
+   "name": "Skive",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 32098
+    },
+    {
+     "number": "351",
+     "mps": 6
+    }
+   ]
+  },
+  "787": {
+   "name": "Thisted",
+   "companies": [
+    {
+     "number": "331",
+     "mps": 28605
+    },
+    {
+     "number": "381",
+     "mps": 1873
+    }
+   ]
+  },
+  "791": {
+   "name": "Viborg",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 35500
+    },
+    {
+     "number": "154",
+     "mps": 23813
+    }
+   ]
+  },
+  "810": {
+   "name": "Brønderslev",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 12633
+    },
+    {
+     "number": "031",
+     "mps": 8597
+    }
+   ]
+  },
+  "813": {
+   "name": "Frederikshavn",
+   "companies": [
+    {
+     "number": "051",
+     "mps": 22867
+    },
+    {
+     "number": "031",
+     "mps": 21693
+    },
+    {
+     "number": "344",
+     "mps": 13
+    }
+   ]
+  },
+  "820": {
+   "name": "Vesthimmerlands",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 20064
+    },
+    {
+     "number": "084",
+     "mps": 4661
+    },
+    {
+     "number": "344",
+     "mps": 282
+    }
+   ]
+  },
+  "825": {
+   "name": "Læsø",
+   "companies": [
+    {
+     "number": "085",
+     "mps": 2697
+    }
+   ]
+  },
+  "840": {
+   "name": "Rebild",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 17196
+    },
+    {
+     "number": "016",
+     "mps": 5
+    }
+   ]
+  },
+  "846": {
+   "name": "Mariagerfjord",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 29006
+    }
+   ]
+  },
+  "849": {
+   "name": "Jammerbugt",
+   "companies": [
+    {
+     "number": "344",
+     "mps": 29635
+    },
+    {
+     "number": "031",
+     "mps": 1804
+    },
+    {
+     "number": "331",
+     "mps": 773
+    }
+   ]
+  },
+  "851": {
+   "name": "Aalborg",
+   "companies": [
+    {
+     "number": "131",
+     "mps": 119813
+    },
+    {
+     "number": "031",
+     "mps": 28444
+    },
+    {
+     "number": "016",
+     "mps": 874
+    },
+    {
+     "number": "344",
+     "mps": 55
+    }
+   ]
+  },
+  "860": {
+   "name": "Hjørring",
+   "companies": [
+    {
+     "number": "031",
+     "mps": 41759
+    },
+    {
+     "number": "344",
+     "mps": 6056
+    }
+   ]
+  }
+ }
+}
