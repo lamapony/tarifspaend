@@ -32,3 +32,5 @@ answer ends exactly at the bottom of the first screen). Viewports: 375 × 812, 7
 - T2: bottom of the per-run saving figure.
 - T3: the element that names the nettarif share of the evening–night gap (if any), else the readout's Nettarif row.
 - T5: the rank line and the first published nettarif table on the company page.
+
+Funnel 20261125g: T4 also covers a pasted postal address with `DK-` before the postcode. It must offer the same kommune as the unprefixed address, within the existing picker, and leave the company choice explicit.

@@ -299,3 +299,7 @@ New test ids: `answer`, `answer-title`, `answer-figures`, `gap`, `move`, `move-s
 New test ids: `bad-slug`, `hour-announce`, `year-none`, `kwh-fixed` (id), `rank-spread`, `worked-example`, `guess`;
 attributes `data-night-level`, `data-spread`, `data-hash-slow-note`. New units: `rowSavingLabel`, `yearlySaving(…, only)`,
 `chargeDate` for ended rows, `keepTogether`, stricter `parseNum`. New e2e: `tests/e2e/review-r2.spec.ts` (8 tests).
+
+## Funnel 20261125g: DK-prefixed postal address
+
+The home company picker accepts `DK-8000 Aarhus C` (also lowercase `dk-`) through the existing kommune option. Choosing it opens the kommune helper and preserves the preset until a company is chosen. A prefixed postcode without a town offers the existing helper only. No routes, controls, figures or data sources were added or removed.

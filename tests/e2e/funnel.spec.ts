@@ -100,6 +100,23 @@ test("a typed address opens the helper on the kommune of its postal town, and an
   await expect(page.getByRole("listbox").getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" })).toBeVisible();
 });
 
+test("a DK-prefixed address offers its kommune and keeps the company choice explicit", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Dit netselskab" });
+  await box.click();
+  await box.fill("Vestergade 12, DK-8000 Aarhus C");
+  await expect(page.getByTestId("no-match")).toHaveCount(0);
+  await page.getByRole("listbox").getByRole("option", { name: "Netselskaber i Aarhus" }).click();
+  await expect(page.getByLabel("Kommune").locator("option:checked")).toHaveText("Aarhus");
+  await expect(page.getByTestId("kommune-result")).toBeVisible();
+  await expect(box).toHaveValue(defaultCompany.name);
+
+  await box.click();
+  await box.fill("DK-8000");
+  await expect(page.getByRole("option", { name: "Find dit netselskab ud fra kommune eller adresse" })).toBeVisible();
+  await expect(page.getByRole("option", { name: "Netselskaber i Aarhus" })).toHaveCount(0);
+});
+
 // "Kbh" is how København is often written, in the town and in the postal line ("2200 Kbh N"). It found nothing and was told
 // the grid company is not the supplier, though København has the most meters of any kommune (November 2026).
 test('"Kbh" and an address with it open the helper on København and choose nothing', async ({ page }) => {

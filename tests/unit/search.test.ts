@@ -150,6 +150,18 @@ describe("matchesPlace (a town typed in the company box)", () => {
     expect(places("Strandvejen 100, 2900 Hellerup")).toEqual([]);
     expect(places("8000")).toEqual([]);
   });
+  it("reads a DK-prefixed postal line without choosing a grid company", () => {
+    for (const q of ["DK-8000 Aarhus C", "Vestergade 12, DK-8000 Aarhus C", "dk-8000 Aarhus C", "DK 8000 Aarhus C"]) {
+      expect(addressTown(q), q).toBe("Aarhus C");
+      expect(places(q), q).toEqual(["Aarhus"]);
+      expect(searchCompanies(q, all), q).toEqual([]);
+    }
+    expect(places("Nørrebrogade 1, DK-2200 København N")).toEqual(["København"]);
+    for (const q of ["DK-8000", "DE-8000 Aarhus C", "XDK-8000 Aarhus C", "DK-18000 Aarhus C"]) {
+      expect(addressTown(q), q).toBeNull();
+      expect(places(q), q).toEqual([]);
+    }
+  });
   it("addressTown reads the town after the last postnummer, never a house number", () => {
     expect(addressTown("Vestergade 12, 8000 Aarhus C")).toBe("Aarhus C");
     expect(addressTown("Vej 1234 A, 8000 Aarhus C")).toBe("Aarhus C");

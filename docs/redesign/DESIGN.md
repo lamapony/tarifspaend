@@ -172,3 +172,5 @@ The critic fails a page that shows any of these. Named so they can be recognised
 - No horizontal overflow at 320 and 375; no control under 44 px; typing in "kWh pr. gang" moves nothing above it.
 - Lighthouse on `/` ≥ 0.9 in every category; axe clean light and dark; lint, typecheck, unit and e2e green.
 - `INVENTORY.md` re-checked: nothing dropped.
+
+Postal-address normalization: a `DK-` prefix before the four-digit postcode must use the existing town-to-kommune path, with no automatic company selection. Keep the boundary before the prefix; a foreign prefix or a longer number must not gain a Danish postal match.

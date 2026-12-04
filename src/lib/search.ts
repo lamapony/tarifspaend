@@ -108,8 +108,10 @@ const TOWN_SHORT = new Map([["kbh", "kobenhavn"]]);
 // All 98 kommuner matched nothing with "kommune" after their name and were told the grid company is not the supplier.
 const KOMMUNE_SUFFIX = new Set(["kommune", "regionskommune"]);
 
-// A postnummer followed by a town ("8000 Aarhus C"): the last one in the text, so a house number before it never counts.
-const POSTAL_LINE = /(?:^|[\s,])\d{4}\s+(?=\p{L})/gu;
+// A postnummer followed by a town, optionally with Denmark's DK- prefix ("DK-8000 Aarhus C").
+// Keep the boundary before the prefix and exactly four digits, so foreign prefixes and longer numbers do not match.
+// Use the last postal line, so a house number before it never counts.
+const POSTAL_LINE = /(?:^|[\s,])(?:DK-)?\d{4}\s+(?=\p{L})/giu;
 
 /**
  * The postal town of an address typed in the company box ("Vestergade 12, 8000 Aarhus C" gives "Aarhus C"), or null
