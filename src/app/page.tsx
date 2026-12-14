@@ -10,14 +10,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const HASH_PENDING =
+  "if(/(^#|&)selskab=/.test(location.hash)){var d=document.documentElement;d.setAttribute('data-hash-pending','');setTimeout(function(){d.removeAttribute('data-hash-pending')},3000)}";
+
 export default function Home() {
   return (
     <Page>
       <h1 className="text-[28px] font-semibold leading-tight tracking-tight sm:text-[36px]">Hvad koster en kWh hos dit netselskab, time for time?</h1>
       <p className="mt-3 max-w-[38rem] text-[16px] leading-relaxed text-muted">
-        Vælg dit netselskab og se, hvor kronen går hen: nettarif, spotpris, Energinet, elafgift og moms. Tariffer gældende {dateDa(data.asOf)} fra Energinets
-        DataHub.
+        Vælg dit netselskab og se, hvor kronen går hen: nettarif, spotpris, Energinet, elafgift og moms. Tariffer fra Energinets DataHub, hentet{" "}
+        {dateDa(data.asOf)}.
       </p>
+      {/* A shared link (#selskab=…) would first paint the default company until the bundle runs; hide the explorer until
+          it has read the hash (Explorer removes the attribute; the timeout keeps it visible if the bundle never loads). */}
+      <script dangerouslySetInnerHTML={{ __html: HASH_PENDING }} />
       <Explorer />
     </Page>
   );

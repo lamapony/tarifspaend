@@ -1,4 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { companies, defaultCompany, kommuner } from "./live-data";
+
+const chosen = companies.find((c) => c.number !== defaultCompany.number)!;
+const kommune = kommuner[kommuner.length - 1].name; // any kommune; its name must never leave the page
 
 const KWH = "73,25";
 
@@ -6,13 +10,13 @@ test("no request leaves the origin and nothing the user types is sent or stored"
   const requests: string[] = [];
   page.on("request", (r) => requests.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`));
 
-  for (const p of ["/netselskaber", "/metode", "/netselskab/radius-elnet", "/"]) await page.goto(p);
+  for (const p of ["/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, "/"]) await page.goto(p);
   const afterLoad = requests.length;
 
-  await page.getByRole("combobox", { name: "Dit netselskab" }).fill("dinel");
-  await page.getByRole("option", { name: /Dinel/ }).click();
+  await page.getByRole("combobox", { name: "Dit netselskab" }).fill(chosen.name.slice(0, 5).toLowerCase());
+  await page.getByRole("option", { name: chosen.name }).first().click();
   await page.getByText("Ved du ikke, hvilket netselskab du har?").click();
-  await page.getByLabel("Kommune").selectOption({ label: "Odense" });
+  await page.getByLabel("Kommune").selectOption({ label: kommune });
   await page.getByText("Elbil", { exact: true }).click();
   await page.getByLabel("kWh pr. gang").fill(KWH);
   await page.getByLabel("Gange om ugen").fill("4");
@@ -24,7 +28,7 @@ test("no request leaves the origin and nothing the user types is sent or stored"
   console.log("Requests after the last page load:\n" + (later.join("\n") || "(none)"));
   for (const r of requests) {
     for (const needle of ["73,25", "73.25", "73%2C25"]) expect(r).not.toContain(needle);
-    expect(r.toLowerCase()).not.toContain("odense");
+    expect(decodeURIComponent(r).toLowerCase()).not.toContain(kommune.toLowerCase());
   }
   expect(page.url()).not.toContain("73");
   const storage = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie);

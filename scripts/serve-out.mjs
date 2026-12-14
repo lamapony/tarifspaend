@@ -56,9 +56,17 @@ async function resolve(urlPath) {
 }
 
 createServer(async (req, res) => {
-  const file = await resolve(req.url ?? "/");
-  const target = file ?? path.join(ROOT, "404.html");
+  // Everything inside one try: a malformed URL (e.g. "/%E0%A4%A") makes decodeURIComponent throw, which must answer
+  // 400, not crash the server with an unhandled rejection.
   try {
+    let file;
+    try {
+      file = await resolve(req.url ?? "/");
+    } catch {
+      res.writeHead(400, { "content-type": "text/plain" }).end("Bad request");
+      return;
+    }
+    const target = file ?? path.join(ROOT, "404.html");
     let body = await readFile(target);
     const type = TYPES[path.extname(target)] ?? "application/octet-stream";
     const headers = { ...headersFor(req.url ?? "/"), "content-type": type };
@@ -70,6 +78,6 @@ createServer(async (req, res) => {
     res.writeHead(file ? 200 : 404, headers);
     res.end(body);
   } catch {
-    res.writeHead(404).end("Not found");
+    if (!res.headersSent) res.writeHead(404).end("Not found");
   }
 }).listen(PORT, () => console.log(`Serving out/ on http://localhost:${PORT}`));

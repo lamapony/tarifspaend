@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   images: { unoptimized: true },
   poweredByHeader: false,
-  // Inline the (small) Tailwind CSS into the HTML: one less render-blocking request on slow mobile networks.
-  experimental: { inlineCss: true },
+  // No experimental flags in the production build (experimental.inlineCss was dropped after the 20.11 review): the
+  // small Tailwind file is one cached, immutable request (public/_headers).
 };
 
 export default nextConfig;

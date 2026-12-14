@@ -6,7 +6,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkedRow, dedupeByPeriod, displayRows } from "../src/lib/tariff-core.mjs";
+import { checkedPeriod, dedupeByPeriod, displayRows } from "../src/lib/tariff-core.mjs";
 import { hourlyProfile } from "../src/lib/spot-core.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,7 +47,7 @@ const app = {
     const rows = dedupeByPeriod(t.rows, t.codes);
     // The one period a manual price-sheet check certifies, only while its 24 prices still match DataHub.
     const cc = crosscheck[c.number];
-    const checked = checkedRow(cc, rows);
+    const checked = checkedPeriod(cc, t.rows, t.codes);
     return {
       number: c.number, name: c.name, slug: c.slug, zone: c.zone, gln: c.gln,
       checked: checked ? { code: checked.code, validFrom: checked.validFrom, validTo: checked.validTo } : null,

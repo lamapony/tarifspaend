@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { band, type Components } from "@/lib/cost";
-import { fixed, hourRange, hh, published } from "@/lib/format";
+import { data } from "@/lib/data";
+import { fixed, hourRange, hh, periodDa, published } from "@/lib/format";
+import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
 import type { HourStat } from "@/lib/types";
 
 export const SERIES = [
@@ -28,11 +30,14 @@ function niceMax(v: number) {
 export function TariffChart({
   profile,
   spot,
+  chargeDate,
   idPrefix,
   initialHour = 18,
 }: {
   profile: Components[];
   spot: HourStat[];
+  /** The day Energinet's charges in `profile` were read for (cost.ts chargeDate); names the elafgift row in the note. */
+  chargeDate: string;
   idPrefix: string;
   initialHour?: number;
 }) {
@@ -46,6 +51,10 @@ export function TariffChart({
   const pct = (v: number) => (v / range) * 100;
   const zeroPct = pct(-minNeg);
   const sel = profile[hour];
+  // The elafgift line is read from the same EA-001 row the profile uses, never typed into the text.
+  const ea = currentRow(data.energinet.elafgift, chargeDate);
+  const eaValue = ea ? hourlyPrices(ea.prices)[0] : null;
+  const negativeSpot = profile.some((p) => p.spot !== null && p.spot < 0);
 
   return (
     <div>
@@ -155,8 +164,12 @@ export function TariffChart({
         {spot[hour]?.min !== null && spot[hour]?.min !== undefined && (
           <p className="mt-2 text-[12px] text-muted">
             Spotprisen er et gennemsnit over {spot[hour].days} dage for denne time; laveste dag {fixed((spot[hour].min as number) / 1000, 3)} kr., højeste{" "}
-            {fixed((spot[hour].max as number) / 1000, 3)} kr. (ekskl. moms). Det er ikke dagens pris. Elafgiften er nedsat til 0,8 øre/kWh i 2026–2027 (EA-001 i samme
-            prisliste).
+            {fixed((spot[hour].max as number) / 1000, 3)} kr. (ekskl. moms). Det er ikke dagens pris.
+          </p>
+        )}
+        {ea && eaValue !== null && (
+          <p className="mt-1 text-[12px] text-muted" data-testid="elafgift-note">
+            Elafgiften er <span data-figure="elafgift">{published(eaValue)}</span> kr./kWh ekskl. moms, {periodDa(ea.validFrom, ea.validTo)}.
           </p>
         )}
       </div>
@@ -194,6 +207,11 @@ export function TariffChart({
           <p className="mt-2 text-left text-[12px] text-muted">
             Kr. pr. kWh. Nettarif som offentliggjort, ekskl. moms. Spot er gennemsnittet for perioden, ekskl. moms. Energinet og elafgift er
             de samme i alle timer. «I alt» er inkl. 25 % moms.
+            {negativeSpot && (
+              <span data-testid="negative-spot-note">
+                {" "}I timer med negativ spotpris tegnes spotprisen under nullinjen; søjlen over nul er da summen af de øvrige dele og højere end «I alt».
+              </span>
+            )}
           </p>
         </div>
       </details>

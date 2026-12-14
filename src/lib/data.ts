@@ -6,4 +6,4 @@ export const data = raw as unknown as AppData;
 
 export const companyBySlug = (slug: string): Company | undefined => data.companies.find((c) => c.slug === slug);
 export const companyByNumber = (n: string): Company | undefined => data.companies.find((c) => c.number === n);
-export const DEFAULT_COMPANY = "791"; // Radius Elnet: the largest company by metering points in the kommune data
+export { DEFAULT_COMPANY } from "./constants";

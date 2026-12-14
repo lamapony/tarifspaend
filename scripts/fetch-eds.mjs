@@ -10,7 +10,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { addDays, checkedRow, conflictingDates, covers, currentRow } from "../src/lib/tariff-core.mjs";
+import { addDays, checkedPeriod, conflictingDates, covers, currentRow } from "../src/lib/tariff-core.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = path.join(ROOT, "data");
@@ -177,7 +177,7 @@ async function main() {
     const ccMeta = cc ? Object.fromEntries(Object.entries(cc).filter(([k]) => k !== "hours")) : null;
     companies.push({
       number, name, gln, slug: slugify(name), zone: null,
-      verified: Boolean(checkedRow(cc, rows)), crosscheck: ccMeta,
+      verified: Boolean(checkedPeriod(cc, rows, codes)), crosscheck: ccMeta,
       codes, issues,
     });
     tariffs[number] = { codes, rows, extras, ignored: wl?.ignored ?? {} };

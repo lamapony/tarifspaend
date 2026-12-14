@@ -18,6 +18,13 @@ npm run build && npm start   # serves out/ on :3000
 npm run e2e
 ```
 
+Data refresh: `.github/workflows/data-refresh.yml` re-fetches every Monday and on 1 January, 1 April and 1 October,
+re-runs every check and opens (or updates) one PR from `data-refresh/auto`. It never deploys. It needs the repository
+setting **Settings > Actions > General > Workflow permissions > "Allow GitHub Actions to create and approve pull
+requests"**; without it `gh pr create` fails with HTTP 403. Between refreshes the site decides which tariff is in force
+on the visitor's own Danish date (rows up to about a year ahead are in the snapshot) and says so when the snapshot is
+more than 10 days old.
+
 Docs: `docs/STATUS.md` (what was verified live, cross-checks, gaps), `docs/MODEL.md` (formula, constants, sources),
 `PRODUCT.md`, `DESIGN.md`.
 

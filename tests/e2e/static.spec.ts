@@ -1,9 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const out = path.resolve(__dirname, "../../out");
-const companies = JSON.parse(readFileSync(path.resolve(__dirname, "../../data/companies.json"), "utf8")).companies as { slug: string; name: string }[];
+import { companies, defaultCompany } from "./live-data";
+
+const other = companies.find((c) => c.number !== defaultCompany.number)!;
+const last = companies[companies.length - 1];
 
 test("static export contains every page, sitemap and robots", async () => {
   for (const f of ["index.html", "netselskaber.html", "metode.html", "404.html", "sitemap.xml", "robots.txt", "og.png", "icon.svg", "icon-32.png", "icon-64.png", "apple-touch-icon.png"]) expect(existsSync(path.join(out, f)), f).toBe(true);
@@ -16,7 +19,7 @@ test("static export contains every page, sitemap and robots", async () => {
 
 test("every page has a unique Danish title, description and canonical", async ({ page }) => {
   const seen = new Set<string>();
-  for (const p of ["/", "/netselskaber", "/metode", "/netselskab/radius-elnet", "/netselskab/cerius"]) {
+  for (const p of ["/", "/netselskaber", "/metode", `/netselskab/${defaultCompany.slug}`, `/netselskab/${other.slug}`]) {
     await page.goto(p);
     await expect(page.locator("html")).toHaveAttribute("lang", "da");
     const title = await page.title();
@@ -27,8 +30,9 @@ test("every page has a unique Danish title, description and canonical", async ({
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og\.png$/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   }
-  await page.goto("/netselskab/radius-elnet");
-  expect(await page.title()).toContain("Radius Elnet A/S: nettarif og vintertarif");
+  // The title names no season: which season's row is in force depends on the company and the date (review 20.11).
+  await page.goto(`/netselskab/${defaultCompany.slug}`);
+  expect(await page.title()).toBe(`${defaultCompany.name}: nettarif time for time | Tarifspænd`);
 });
 
 test("header shows the approved mark and pages link the favicons", async ({ page }) => {
@@ -55,8 +59,14 @@ test("unknown path shows the Danish 404 page", async ({ page }) => {
 });
 
 test("footer carries the independence line on every page type", async ({ page }) => {
-  for (const p of ["/", "/netselskaber", "/metode", "/netselskab/n1-131"]) {
+  for (const p of ["/", "/netselskaber", "/metode", `/netselskab/${last.slug}`]) {
     await page.goto(p);
     await expect(page.locator("footer")).toContainText("Uafhængigt værktøj. Ikke tilknyttet Energinet eller netselskaberne.");
   }
+});
+
+test("the static server answers a malformed URL with 400 and keeps serving", async ({ request }) => {
+  const bad = await request.get("/%E0%A4%A");
+  expect(bad.status()).toBe(400);
+  expect((await request.get("/")).status()).toBe(200);
 });

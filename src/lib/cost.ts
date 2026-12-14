@@ -4,6 +4,9 @@
 //   (spot_h + nettarif_h + transmission + system + elafgift) × (1 + moms)
 // spot_h is the snapshot average day-ahead price for the company's zone (DKK/MWh ÷ 1000).
 // The supplier's own markup and subscriptions are NOT included.
+//
+// Functions that take `asOf` take the date the screen is computed for: on the client that is effectiveDate() from
+// src/lib/today.ts (the visitor's Danish date, never before the snapshot); on static pages it is the snapshot date.
 import { addDays, currentRow, hourlyPrices, seasonOf } from "./tariff-core.mjs";
 import { MOMS } from "./constants";
 import { dateDa } from "./format";
@@ -46,9 +49,12 @@ export function chargesOn(energinet: AppData["energinet"], date: string): Charge
   return { transmission: flat(energinet.transmission), system: flat(energinet.system), elafgift: flat(energinet.elafgift) };
 }
 
-/** 24 hours of components for one tariff row. Energinet charges are taken on the row's own start date (or `asOf` if later). */
-export function dayProfile(row: PriceRow, spot: HourStat[], energinet: AppData["energinet"], asOf: string): Components[] {
-  const charges = chargesOn(energinet, row.validFrom > asOf ? row.validFrom : asOf);
+/** The day Energinet's charges are read for a tariff row shown on `date`: the row's own start date, or `date` if later. */
+export const chargeDate = (row: PriceRow, date: string): string => (row.validFrom > date ? row.validFrom : date);
+
+/** 24 hours of components for one tariff row. Energinet charges are taken on chargeDate(row, date). */
+export function dayProfile(row: PriceRow, spot: HourStat[], energinet: AppData["energinet"], date: string): Components[] {
+  const charges = chargesOn(energinet, chargeDate(row, date));
   const grid = hourlyPrices(row.prices);
   return grid.map((g, h) => hourComponents(spot[h]?.avg ?? null, g, charges));
 }

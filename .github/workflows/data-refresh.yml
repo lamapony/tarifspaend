@@ -1,12 +1,25 @@
 name: Data refresh
 
-# Weekly re-fetch from Energi Data Service. If a household C tariff, an Energinet tariff, elafgift or a validity date
-# changed, the workflow re-runs every check on the new data and opens a PR with the diff. Nothing is deployed.
-# A daily schedule can be switched on later by adding a second cron line, e.g. "40 8 * * *" (after DataHub's morning update).
+# Re-fetch from Energi Data Service. If a household C tariff, an Energinet tariff, elafgift, a validity date or the row
+# in force changed (or the spot snapshot is more than 28 days old), the workflow re-runs every check on the new data and
+# opens or updates ONE pull request (branch data-refresh/auto) with the diff against main. Nothing is deployed.
+#
+# Runs every Monday, plus on 1 January, 1 April and 1 October, the dates most tariffs change, so the snapshot date
+# (asOf) never lags a tariff change by up to a week. The site also decides "gælder nu" on the visitor's own date
+# (src/lib/today.ts), so a late merge shows the next published row, never an expired one as current.
+#
+# Needs the repository setting "Allow GitHub Actions to create and approve pull requests"
+# (Settings > Actions > General > Workflow permissions); without it `gh pr create` fails with a 403.
 on:
   schedule:
     - cron: "23 7 * * 1" # Mondays 07:23 UTC
+    - cron: "40 6 1 1,4,10 *" # 1 January, 1 April, 1 October 06:40 UTC (07:40/08:40 Danish time)
   workflow_dispatch:
+
+# One refresh at a time; a second trigger waits instead of racing on the same branch.
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,20 +29,26 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      BRANCH: data-refresh/auto
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: cp data/tariffs.json "$RUNNER_TEMP/tariffs.old.json"
+      - run: |
+          cp data/tariffs.json "$RUNNER_TEMP/tariffs.old.json"
+          cp data/spot.json "$RUNNER_TEMP/spot.old.json"
       - run: npm run data
-      - name: Compare with the committed tariffs
+      - name: Compare with the committed data
         id: diff
         run: |
           set +e
-          node scripts/data-changes.mjs "$RUNNER_TEMP/tariffs.old.json" > "$RUNNER_TEMP/summary.md"
+          node scripts/data-changes.mjs "$RUNNER_TEMP/tariffs.old.json" data/tariffs.json --old-spot "$RUNNER_TEMP/spot.old.json" > "$RUNNER_TEMP/summary.md"
           code=$?
           set -e
           if [ "$code" = "3" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
@@ -40,33 +59,40 @@ jobs:
       - name: Full checks on the new data
         if: steps.diff.outputs.changed == 'true'
         run: |
-          npm run data:build
           npm run data:check
+          npm run data:build
           npm run lint
           npm run typecheck
-          npm test
-          npm run build
+          npx vitest run
+          npx next build
           npx playwright install --with-deps chromium
           npm run e2e
-      - name: Open a pull request
+      - name: Open or update the data-refresh pull request
         if: steps.diff.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          branch="data-refresh/$(date -u +%Y-%m-%d)-${{ github.run_id }}"
-          title="Update Energi Data Service tariffs ($(date -u +%Y-%m-%d))"
+          today="$(date -u +%Y-%m-%d)"
+          title="Update Energi Data Service data ($today)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
+          git checkout -B "$BRANCH"
           git add data
           git commit -m "$title"
-          git push -u origin "$branch"
+          # The branch only ever holds the latest refresh on top of main: replace it instead of stacking weekly PRs.
+          git push --force origin "$BRANCH"
           {
-            echo "Energi Data Service changed these tariff rows (current or upcoming):"
+            echo "Energi Data Service changed these rows (current or upcoming) compared with main:"
             echo
             cat "$RUNNER_TEMP/summary.md"
             echo
             echo "All checks passed on the new data in [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
             echo "Before merging: check the 'review' list in data/manifest.json for new C-tariff-like codes, and re-check docs/STATUS.md cross-checks if a verified company changed. No deploy happens from this workflow."
           } > "$RUNNER_TEMP/body.md"
-          gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          open="$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            echo "Updated PR #$open"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi

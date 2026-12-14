@@ -3,17 +3,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CompanyFlags } from "@/components/CompanyFlags";
 import { Page } from "@/components/Site";
+import { SnapshotNotice } from "@/components/SnapshotNotice";
 import { SourceLine } from "@/components/SourceLine";
 import { TariffChart } from "@/components/TariffChart";
 import { TariffPeriod, runs } from "@/components/TariffTable";
-import { dayProfile, isChecked, leaderboard } from "@/lib/cost";
+import { chargeDate, dayProfile, isChecked, leaderboard } from "@/lib/cost";
 import { companyBySlug, data } from "@/lib/data";
-import { dateDa, fixed, hourRange, lastDayDa, published } from "@/lib/format";
-import { currentRow, hourlyPrices } from "@/lib/tariff-core.mjs";
+import { dateDa, fixed, hourRange, periodDa, published } from "@/lib/format";
+import { currentRow, hourlyPrices, seasonOf } from "@/lib/tariff-core.mjs";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
   return data.companies.map((c) => ({ slug: c.slug }));
+}
+
+/** The page title names no season: which season's row is in force depends on the date and the company. */
+const companyTitle = (name: string) => `${name}: nettarif time for time | Tarifspænd`;
+/** ", vinter- og sommertarif" only when the published periods really include both seasons. */
+function seasonsText(rows: { validFrom: string }[]) {
+  const s = new Set(rows.map((r) => seasonOf(r.validFrom)));
+  return s.size === 2 ? ", vinter- og sommertarif" : s.size === 1 ? `, ${[...s][0]}tarif` : "";
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -23,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const h = cur ? hourlyPrices(cur.prices) : null;
   const peak = h?.[18] ?? null;
   return {
-    title: `${c.name}: nettarif og vintertarif time for time | Tarifspænd`,
-    description: `${c.name} nettarif for husholdninger (C-kunder) gældende ${dateDa(data.asOf)}${peak !== null ? `: ${published(peak)} kr./kWh kl. 18 ekskl. moms` : ""}. Alle 24 timer, vinter- og sommertarif, pris pr. kWh inkl. spot, elafgift og moms.`,
+    title: companyTitle(c.name),
+    description: `${c.name} nettarif for husholdninger (C-kunder) gældende ${dateDa(data.asOf)}${peak !== null ? `: ${published(peak)} kr./kWh kl. 18 ekskl. moms` : ""}. Alle 24 timer${seasonsText(c.rows)}, pris pr. kWh inkl. spot, elafgift og moms.`,
     alternates: { canonical: `/netselskab/${c.slug}` },
   };
 }
@@ -49,7 +58,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
       <p className="mt-2 text-[16px]">
         {me?.status === "ranked" ? (
           <>
-            Nettariffen kl. 18–19 er <span data-figure="peak-now">{published(me.peak)}</span> kr./kWh ekskl. moms:{" "}
+            Nettariffen kl. 18–19 pr. {dateDa(data.asOf)} er <span data-figure="peak-now">{published(me.peak)}</span> kr./kWh ekskl. moms:{" "}
             <Link href="/netselskaber">
               nr. <span data-figure="rank">{me.rank}</span> af {ranked}
             </Link>{" "}
@@ -60,7 +69,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         )}
       </p>
       <p className="mt-1 text-[14px] text-muted">
-        Netselskab nr. {c.number}, GLN {c.gln}, elspotområde {c.zone} ({c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}).
+        Netselskab nr. {c.number}, {c.gln ? `GLN ${c.gln}` : "GLN ikke fundet i prislisten"}, elspotområde {c.zone} ({c.zone === "DK1" ? "Vestdanmark" : "Østdanmark"}).
       </p>
       <CompanyFlags company={c} />
 
@@ -68,9 +77,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby="nu" className="-mx-4 mt-6 border-y border-border bg-surface px-4 py-5 sm:mx-0 sm:rounded-[10px] sm:border sm:p-6">
           <h2 id="nu" className="text-[20px] font-semibold">Pris pr. kWh, time for time</h2>
           <p className="mt-1 text-[14px] text-muted">
-            Nettariffen, der gælder nu ({cur.code}, til og med {lastDayDa(cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
+            Nettariffen ({cur.code}, {periodDa(cur.validFrom, cur.validTo)}), spotpris som gennemsnit {dateDa(data.spot.from)} til {dateDa(data.spot.to)},
             Energinets tariffer, elafgift og moms.
           </p>
+          <SnapshotNotice validTo={cur.validTo} nextFrom={upcoming[0]?.validFrom ?? null} />
           <dl className="mt-4 grid grid-cols-2 divide-x divide-border">
             {[18, 2].map((h, i) => (
               <div key={h} className={i ? "pl-4" : "pr-4"}>
@@ -81,14 +91,17 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
               </div>
             ))}
           </dl>
-          <TariffChart profile={profile} spot={data.spot.zones[c.zone]} idPrefix="company" />
+          <TariffChart profile={profile} spot={data.spot.zones[c.zone]} chargeDate={chargeDate(cur, data.asOf)} idPrefix="company" />
           <p className="mt-4 text-[16px]">
             <Link href={`/#selskab=${c.slug}`}>Beregn, hvad du sparer ved at flytte elbil eller vask</Link>
           </p>
-          <SourceLine kinds={["pricelist", "spot"]} note={`Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
+          <SourceLine kinds={["pricelist", "spot"]} note={`Energinets tariffer (40000, 41000) og elafgift (EA-001) fra samme prisliste. Spotprisen er et dateret gennemsnit for ${c.zone}, ikke dagens pris. Elselskabets tillæg og abonnementer er ikke med.`} />
         </section>
       ) : (
-        <p className="mt-6">Ingen C-tarif gælder pr. {dateDa(data.asOf)} i prislisten.</p>
+        <>
+          <p className="mt-6">Ingen C-tarif gælder pr. {dateDa(data.asOf)} i prislisten.</p>
+          <SnapshotNotice />
+        </>
       )}
 
       <section aria-labelledby="perioder" className="mt-8">
@@ -97,7 +110,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           Husholdningstariffen (C-kunder, 0,4 kV), kode {c.codes.join(" og ")}. Kr. pr. kWh ekskl. moms, præcis som offentliggjort; timer med samme pris er slået sammen.
         </p>
         <div className="mt-4 space-y-6">
-          {cur && <TariffPeriod row={cur} label="Gælder nu" checked={isChecked(c, cur)} />}
+          {cur && <TariffPeriod row={cur} label={`Gælder pr. ${dateDa(data.asOf)}`} checked={isChecked(c, cur)} />}
           {upcoming.slice(0, 3).map((r) => (
             <TariffPeriod key={r.validFrom + r.code} row={r} label="Kommende" checked={isChecked(c, r)} />
           ))}
@@ -128,7 +141,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
             <ul className="mt-2 space-y-1 text-[14px]">
               {c.extras.map((e) => (
                 <li key={e.code + e.validFrom}>
-                  «{e.note ?? e.code}» ({e.code}), {dateDa(e.validFrom)} til og med {lastDayDa(e.validTo)}:{" "}
+                  «{e.note ?? e.code}» ({e.code}), {periodDa(e.validFrom, e.validTo)}:{" "}
                   {runs(e.prices)
                     .map((r) => `${String(r.from).padStart(2, "0")}–${r.to === 24 ? "24" : String(r.to).padStart(2, "0")} ${published(r.price)}`)
                     .join("; ")}{" "}
@@ -139,7 +152,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
           </div>
         )}
         {c.crosscheck?.result && <p className="mt-4 text-[14px] text-muted">Krydstjek: {c.crosscheck.result}</p>}
-        <SourceLine kinds={["pricelist"]} note={`GLN ${c.gln}, ChargeType D03.`} />
+        <SourceLine kinds={["pricelist"]} note={c.gln ? `GLN ${c.gln}, ChargeType D03.` : "ChargeType D03. Selskabets GLN blev ikke fundet i prislisten."} />
       </section>
     </Page>
   );

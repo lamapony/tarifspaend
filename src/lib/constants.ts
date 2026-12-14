@@ -120,5 +120,8 @@ export const PRESETS: Preset[] = [
   },
 ];
 
+/** Company shown before a choice: Radius Elnet, the largest company by metering points in the kommune data. */
+export const DEFAULT_COMPANY = "791";
+
 export const FOOTER_DISCLAIMER = "Uafhængigt værktøj. Ikke tilknyttet Energinet eller netselskaberne.";
 export const ADDRESS_FINDER_URL = "https://elnet.dk/nettilslutning/find-netselskab";

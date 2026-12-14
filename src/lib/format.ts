@@ -14,21 +14,35 @@ export const wholeKr = (v: number | null): string =>
 
 const MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
 
-/** "2026-10-01" -> "1. oktober 2026" */
+/** "2026-10-01" -> "1. oktober 2026". A missing date reads as unknown, never as a made-up date. */
 export function dateDa(d: string | null): string {
-  if (!d) return "ingen slutdato";
+  if (!d) return "ukendt dato";
   const [y, m, day] = d.slice(0, 10).split("-").map(Number);
   return `${day}. ${MONTHS[m - 1]} ${y}`;
 }
 
-/** The last day a row applies (ValidTo is exclusive): "2027-01-01" -> "31. december 2026". */
+/** The last day a row applies (ValidTo is exclusive): "2027-01-01" -> "31. december 2026". Open-ended: "uden slutdato". */
 export function lastDayDa(validTo: string | null): string {
-  if (!validTo) return "indtil videre";
+  if (!validTo) return "uden slutdato";
   const d = new Date(`${validTo}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
   return dateDa(d.toISOString().slice(0, 10));
 }
 
+/** "til og med 31. december 2026", or "uden slutdato" for an open-ended row (never "til og med uden slutdato"). */
+export const untilDa = (validTo: string | null): string => (validTo ? `til og med ${lastDayDa(validTo)}` : "uden slutdato");
+
+/** "1. oktober 2026 til og med 31. december 2026", or "fra 1. oktober 2026, uden slutdato" for an open-ended row. */
+export const periodDa = (validFrom: string, validTo: string | null): string =>
+  validTo ? `${dateDa(validFrom)} til og med ${lastDayDa(validTo)}` : `fra ${dateDa(validFrom)}, uden slutdato`;
+
 export const hh = (h: number) => String(h % 24).padStart(2, "0");
 /** 18 -> "18–19" */
 export const hourRange = (h: number) => `${hh(h)}–${hh(h + 1)}`;
+
+/** A typed amount (kWh per run, runs per week): a number above 0 and below 1,000, Danish or English decimal; else null. */
+export function parseNum(s: string): number | null {
+  const t = s.trim();
+  const v = Number(t.replace(",", "."));
+  return t !== "" && Number.isFinite(v) && v > 0 && v < 1000 ? v : null;
+}
